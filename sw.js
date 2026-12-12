@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v6';
+const CACHE_NAME = 'arg-pwa-otomatis-v7';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -9,7 +9,9 @@ const urlsToCache = [
     './animasi-menarik.gif',
     './icon-192.png',
     './icon-512.png',
-    './notifikasi.js'
+    './notifikasi.js',
+    './xp-core.js',
+    './glass.css'
 ];
 
 // 1. Proses Install & Langsung Aktif (Skip Waiting)

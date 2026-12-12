@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arena Argumen - Argumentasi</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="glass.css">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }</script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f1f5f9; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+        .card-q { touch-action: pan-y; transition: transform .25s cubic-bezier(.2,.9,.3,1.1), opacity .25s; will-change: transform; }
+        .timer-fill { transition: width .1s linear; }
+        .opt { transition: transform .15s, background .2s, border-color .2s; }
+        .opt:active { transform: scale(.97); }
+        .opt.benar { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .opt.salah { background: #fee2e2; border-color: #ef4444; color: #991b1b; animation: shake .35s; }
+        @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .combo-pop { animation: comboPop .4s cubic-bezier(.2,1.4,.4,1); }
+        @keyframes comboPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .confetti { position: fixed; top: -12px; width: 8px; height: 14px; z-index: 100001; pointer-events: none; animation: fall 2.2s linear forwards; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+<div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col sm:border-x border-slate-200 overflow-x-hidden">
+
+    <header class="bg-brand-green fixed w-full max-w-md z-50 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-3">
+            <a id="btnBack" href="index.html" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 active:scale-95 transition"><i class="fas fa-arrow-left text-sm"></i></a>
+            <h1 class="text-white font-bold text-sm tracking-wide">Arena Argumen</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btnSuara" onclick="toggleSuara()" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center text-xs"><i class="fas fa-volume-high"></i></button>
+            <span class="text-[11px] font-extrabold text-amber-900 bg-amber-300 rounded-full px-3 py-1.5"><i class="fas fa-star mr-1"></i><span id="hdXp">0</span></span>
+        </div>
+    </header>
+    <div class="h-[52px] bg-brand-green shrink-0"></div>
+
+    <!-- ============ BERANDA ARENA ============ -->
+    <section id="scrHome" class="flex-grow flex flex-col">
+        <div class="aurora px-4 pt-3 pb-14 text-white">
+            <div class="relative z-10">
+                <p class="text-[10px] uppercase tracking-[.2em] text-white/70 font-semibold">Game Belajar Kilat</p>
+                <h2 class="font-extrabold text-2xl leading-tight mt-0.5">Asah Nalar,<br>Menangkan XP!</h2>
+                <p class="text-[11px] text-white/80 mt-1.5 leading-relaxed">10 soal per ronde, 3 nyawa, berpacu dengan waktu. Berlatih membaca, menulis, dan bernalar teks argumentasi sambil bermain.</p>
+            </div>
+        </div>
+        <div class="-mt-8 px-4 relative z-20 pb-6 space-y-3">
+            <div class="glass rounded-2xl p-3 flex items-center justify-between rise">
+                <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-amber-400 text-amber-900 flex items-center justify-center"><i class="fas fa-bolt"></i></div><div><p class="text-[11px] font-extrabold text-slate-800 leading-tight">Kuota XP Arena Hari Ini</p><p class="text-[10px] text-slate-500"><span id="kuotaTxt">150</span> XP tersisa • batas harian agar adil</p></div></div>
+                <a href="hadiah.html" class="text-[10px] font-bold text-brand-green">Hadiah <i class="fas fa-chevron-right text-[8px]"></i></a>
+            </div>
+            <div id="modeList" class="space-y-3"></div>
+        </div>
+    </section>
+
+    <!-- ============ BERMAIN ============ -->
+    <section id="scrPlay" class="hidden flex-grow flex-col px-4 pt-3 pb-5">
+        <div class="flex items-center justify-between mb-2.5">
+            <div id="hearts" class="flex gap-1 text-rose-500 text-base"></div>
+            <div class="text-[11px] font-extrabold text-slate-600">Soal <span id="qNo">1</span>/<span id="qTot">10</span></div>
+            <div class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5"><i class="fas fa-star text-amber-500 mr-1"></i><span id="skorNow">0</span></div>
+        </div>
+        <div class="h-2.5 bg-slate-200 rounded-full overflow-hidden"><div id="timerBar" class="timer-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600" style="width:100%"></div></div>
+        <div class="h-7 mt-2 flex items-center justify-center"><span id="comboBadge" class="hidden text-[11px] font-black text-white bg-gradient-to-r from-orange-400 to-rose-500 rounded-full px-3 py-1 shadow"></span></div>
+
+        <div id="stage" class="flex-grow flex flex-col justify-center"></div>
+
+        <div id="feedback" class="hidden glass-pop rounded-2xl p-3.5 mt-3 border text-[11.5px] leading-relaxed" style="background:rgba(255,255,255,.9)">
+            <p id="fbJudul" class="font-extrabold text-sm"></p>
+            <p id="fbIsi" class="text-slate-600 mt-0.5"></p>
+            <button id="btnLanjut" onclick="lanjut()" class="mt-2.5 w-full bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl active:scale-95">Lanjut <i class="fas fa-arrow-right ml-1"></i></button>
+        </div>
+    </section>
+
+    <!-- ============ HASIL ============ -->
+    <section id="scrEnd" class="hidden flex-grow flex-col">
+        <div class="aurora px-4 pt-4 pb-14 text-white text-center">
+            <div class="relative z-10">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-400 text-amber-900 flex items-center justify-center text-4xl shadow-xl bob"><i id="endIc" class="fas fa-trophy"></i></div>
+                <h2 id="endJudul" class="font-extrabold text-xl mt-3">Ronde Selesai!</h2>
+                <p id="endSub" class="text-[11px] text-white/80 mt-0.5"></p>
+            </div>
+        </div>
+        <div class="-mt-8 px-4 relative z-20 pb-6 space-y-3">
+            <div class="grid grid-cols-3 gap-2 rise">
+                <div class="glass rounded-2xl p-3 text-center"><p id="endSkor" class="font-black text-xl text-emerald-700">0</p><p class="text-[9px] font-semibold text-slate-500">Skor</p></div>
+                <div class="glass rounded-2xl p-3 text-center"><p id="endAkurasi" class="font-black text-xl text-indigo-600">0%</p><p class="text-[9px] font-semibold text-slate-500">Akurasi</p></div>
+                <div class="glass rounded-2xl p-3 text-center"><p id="endCombo" class="font-black text-xl text-rose-500">0</p><p class="text-[9px] font-semibold text-slate-500">Combo Maks</p></div>
+            </div>
+            <div class="rounded-2xl p-4 text-center text-white shine rise" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">
+                <p class="text-[10px] uppercase tracking-widest text-white/80 font-bold">XP Didapat</p>
+                <p class="font-black text-3xl">+<span id="endXp">0</span></p>
+                <p id="endXpInfo" class="text-[10px] text-white/90 mt-0.5"></p>
+            </div>
+            <div id="endRekap" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-[11px] text-slate-600 leading-relaxed"></div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="mainLagi()" class="bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl active:scale-95"><i class="fas fa-rotate-right mr-1"></i> Main Lagi</button>
+                <button onclick="keBeranda()" class="bg-white border border-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl active:scale-95"><i class="fas fa-grip mr-1"></i> Pilih Mode</button>
+            </div>
+            <a href="rapor.html" class="block text-center text-[11px] font-bold text-brand-green">Lihat XP-mu di Buku Rapor <i class="fas fa-chevron-right text-[8px]"></i></a>
+        </div>
+    </section>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center shrink-0 mt-auto">
+        <img src="https://i.imgur.com/a9S8h2Z.png" alt="Logo" class="h-4 object-contain mx-auto mb-2 grayscale opacity-50">
+        <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi.</p>
+    </footer>
+</div>
+
+<script src="xp-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function acak(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+    /* ================== BANK SOAL ================== */
+    var FO = [
+        ['Indonesia memproklamasikan kemerdekaannya pada 17 Agustus 1945.', 'fakta', 'Tanggal ini tercatat dalam dokumen sejarah dan dapat dibuktikan.'],
+        ['Air membeku pada suhu 0 derajat Celsius pada tekanan udara normal.', 'fakta', 'Ini hasil pengukuran ilmiah yang bisa diuji ulang oleh siapa pun.'],
+        ['Candi Borobudur merupakan candi Buddha yang terletak di Magelang, Jawa Tengah.', 'fakta', 'Lokasi dan jenis candi dapat dibuktikan lewat catatan resmi dan sumber sejarah.'],
+        ['Bumi mengelilingi Matahari dalam waktu sekitar 365 hari.', 'fakta', 'Lama revolusi Bumi diukur dan dapat diverifikasi.'],
+        ['Gunung Bromo berada di wilayah Provinsi Jawa Timur.', 'fakta', 'Letak geografis dapat dicek pada peta resmi.'],
+        ['Teks argumentasi terdiri atas tesis, argumen, dan penegasan ulang.', 'fakta', 'Ini struktur baku teks argumentasi yang tercantum di buku pelajaran.'],
+        ['Piala Dunia FIFA U-17 tahun 2023 diselenggarakan di Indonesia.', 'fakta', 'Peristiwa ini tercatat resmi dan dapat dibuktikan lewat pemberitaan serta data FIFA.'],
+        ['Kota Surabaya dijuluki Kota Pahlawan.', 'fakta', 'Julukan ini tercatat resmi terkait peristiwa 10 November 1945.'],
+        ['Menurut Sensus Penduduk 2020 BPS, penduduk Indonesia berjumlah sekitar 270 juta jiwa.', 'fakta', 'Ada sumber data resmi (BPS) yang dapat diperiksa.'],
+        ['Sampah plastik membutuhkan waktu sangat lama untuk terurai di alam.', 'fakta', 'Pernyataan ini didukung banyak penelitian lingkungan.'],
+        ['Jakarta terletak di Pulau Jawa.', 'fakta', 'Lokasi geografis dapat dibuktikan di peta.'],
+        ['Sumpah Pemuda diikrarkan pada tanggal 28 Oktober 1928.', 'fakta', 'Tanggalnya tercatat dalam sejarah dan dapat diverifikasi.'],
+        ['Bahasa Indonesia adalah pelajaran paling menyenangkan di sekolah.', 'opini', 'Kata "paling menyenangkan" adalah penilaian pribadi, tiap orang bisa berbeda.'],
+        ['Seharusnya semua sekolah masuk lebih siang agar siswa tidak mengantuk.', 'opini', 'Kata "seharusnya" menandakan harapan atau pendapat, bukan sesuatu yang bisa diukur benar atau salah.'],
+        ['Sepak bola jauh lebih seru daripada bulu tangkis.', 'opini', 'Kata "seru" bersifat subjektif.'],
+        ['Menurut saya, film itu sangat membosankan.', 'opini', 'Frasa "menurut saya" dan "membosankan" menunjukkan penilaian pribadi.'],
+        ['Yogyakarta adalah kota paling indah di Indonesia.', 'opini', 'Kata "paling indah" tidak punya ukuran pasti, hanya penilaian.'],
+        ['Sebaiknya pemerintah menambah jumlah taman kota.', 'opini', 'Kata "sebaiknya" menyatakan saran atau pendapat.'],
+        ['Warna hijau adalah warna yang paling menenangkan.', 'opini', 'Rasa tenang berbeda pada tiap orang, jadi ini pendapat.'],
+        ['Pelajaran matematika terlalu sulit untuk siswa SMP.', 'opini', '"Terlalu sulit" adalah anggapan, bukan data yang terukur.'],
+        ['Membaca buku cetak jauh lebih baik daripada membaca buku digital.', 'opini', 'Kata "lebih baik" adalah penilaian tanpa ukuran pasti.'],
+        ['Batik tulis jauh lebih bernilai daripada batik cap.', 'opini', 'Nilai di sini bersifat penilaian pribadi, bukan fakta terukur.'],
+        ['Makanan tradisional pasti lebih lezat daripada makanan cepat saji.', 'opini', 'Rasa itu selera, bukan fakta.'],
+        ['Setiap siswa wajib merasa bangga memakai seragam sekolahnya.', 'opini', 'Kata "wajib merasa bangga" menyatakan harapan, bukan kenyataan yang dapat diuji.']
+    ].map(function (r) { return { t: r[0], j: r[1], pen: r[2] }; });
+
+    var ST = [
+        ['Sekolah sebaiknya menerapkan hari bebas kendaraan pribadi setiap pekan.', 'tesis', 'Kalimat ini memuat pendapat/posisi penulis ("sebaiknya"), itulah tesis.'],
+        ['Satu bus sekolah mampu menggantikan puluhan sepeda motor sehingga kemacetan di depan gerbang berkurang.', 'argumen', 'Kalimat ini memberi alasan dan bukti untuk mendukung tesis.'],
+        ['Oleh karena itu, hari bebas kendaraan pribadi layak diterapkan di sekolah kita.', 'kesimpulan', '"Oleh karena itu" menandai penegasan ulang pendapat di akhir teks.'],
+        ['Menurut penulis, membaca lima belas menit setiap hari perlu menjadi kebiasaan seluruh siswa.', 'tesis', 'Penulis menyatakan sikapnya di awal teks, itulah tesis.'],
+        ['Siswa yang rajin membaca memiliki kosakata lebih kaya sehingga lebih mudah menyusun gagasan.', 'argumen', 'Memberikan alasan logis yang menguatkan tesis.'],
+        ['Dengan demikian, kebiasaan membaca harian patut dibudayakan di sekolah.', 'kesimpulan', '"Dengan demikian" mengulang tesis sebagai simpulan.'],
+        ['Penggunaan kantong plastik sekali pakai harus dikurangi mulai sekarang.', 'tesis', 'Pernyataan pendapat yang tegas ("harus dikurangi") adalah tesis.'],
+        ['Sampah plastik yang menumpuk mencemari sungai dan membahayakan makhluk hidup di dalamnya.', 'argumen', 'Memberi dampak nyata sebagai alasan pendukung.'],
+        ['Karena itu, mengurangi kantong plastik adalah langkah nyata untuk menjaga lingkungan.', 'kesimpulan', 'Merangkum alasan sebelumnya menjadi simpulan akhir.'],
+        ['Kegiatan ekstrakurikuler seharusnya diikuti oleh setiap siswa.', 'tesis', 'Kata "seharusnya" menandakan posisi penulis, yaitu tesis.'],
+        ['Melalui ekstrakurikuler, siswa belajar bekerja sama dan mengelola waktu dengan baik.', 'argumen', 'Alasan yang mendukung pendapat di awal.'],
+        ['Jadi, keikutsertaan dalam ekstrakurikuler sepatutnya diwajibkan bagi seluruh siswa.', 'kesimpulan', '"Jadi" mengawali penegasan ulang tesis.'],
+        ['Saya berpendapat bahwa jumlah taman kota perlu diperbanyak.', 'tesis', '"Saya berpendapat" langsung menyatakan posisi penulis.'],
+        ['Ruang terbuka hijau menurunkan suhu udara dan menyediakan tempat bermain yang sehat bagi anak-anak.', 'argumen', 'Menjelaskan manfaat sebagai alasan pendukung.'],
+        ['Simpulannya, penambahan taman kota akan meningkatkan kualitas hidup warga.', 'kesimpulan', '"Simpulannya" jelas menandai bagian penutup.'],
+        ['Pekerjaan rumah sebaiknya tidak diberikan setiap hari.', 'tesis', '"Sebaiknya" menyatakan pendapat utama penulis.'],
+        ['Waktu istirahat yang cukup membuat siswa lebih fokus saat belajar di kelas.', 'argumen', 'Memberikan alasan yang menguatkan pendapat penulis.'],
+        ['Dengan demikian, pekerjaan rumah cukup diberikan secukupnya saja.', 'kesimpulan', 'Penegasan ulang pendapat di akhir teks.']
+    ].map(function (r) { return { t: r[0], j: r[1], pen: r[2] }; });
+
+    var FALASI = ['Generalisasi tergesa-gesa', 'Serangan pribadi (ad hominem)', 'Lereng licin (slippery slope)', 'Dilema palsu', 'Ikut-ikutan (bandwagon)', 'Sebab-akibat keliru', 'Dari ketidaktahuan', 'Orang-orangan sawah (straw man)', 'Otoritas tidak relevan'];
+    var SP = [
+        ['Dua temanku malas belajar, jadi semua siswa di kelas itu pasti malas.', 0, 'Menyimpulkan seluruh kelompok dari sedikit contoh disebut generalisasi tergesa-gesa.'],
+        ['Pendapatmu soal sampah tidak usah didengar, kamu kan sering membolos.', 1, 'Yang diserang adalah orangnya, bukan isi pendapatnya (ad hominem).'],
+        ['Kalau ponsel boleh dibawa hari ini, besok semua siswa main game di kelas lalu nilai semua anjlok.', 2, 'Meramalkan rentetan akibat buruk tanpa bukti disebut lereng licin.'],
+        ['Pilih saja: kamu dukung penuh program ini atau kamu tidak peduli lingkungan.', 3, 'Hanya menyediakan dua pilihan padahal masih ada pilihan lain (dilema palsu).'],
+        ['Semua orang membeli sepatu merek itu, jadi pasti sepatu itu yang terbaik.', 4, 'Menganggap benar sesuatu hanya karena banyak orang melakukannya (bandwagon).'],
+        ['Setiap aku memakai kaus hijau, tim kami menang. Jadi kaus hijau penyebab kemenangan.', 5, 'Dua kejadian beriringan belum tentu berhubungan sebab-akibat.'],
+        ['Belum ada yang bisa membuktikan hantu tidak ada, jadi hantu pasti ada.', 6, 'Menganggap sesuatu benar karena belum terbukti salah (argumen dari ketidaktahuan).'],
+        ['Kamu menolak aturan seragam baru? Berarti kamu ingin sekolah ini berantakan.', 7, 'Pendapat lawan dipelintir menjadi lebih ekstrem agar mudah dibantah (straw man).'],
+        ['Ayahku pengacara hebat, jadi pendapatnya tentang obat-obatan pasti benar.', 8, 'Keahlian di satu bidang tidak otomatis berlaku di bidang lain.'],
+        ['Dokter itu menyarankan olahraga, tapi badannya gemuk, jadi sarannya salah.', 1, 'Saran dinilai dari keadaan orangnya, bukan dari isi sarannya (ad hominem).']
+    ].map(function (r) { return { t: r[0], j: r[1], pen: r[2] }; });
+
+    var MODE = {
+        fo: { nama: 'Kilat Fakta atau Opini', ket: 'Geser kartu: kalimat ini fakta atau opini?', skill: 'Membaca & Menalar', ikon: 'fa-scale-unbalanced', warna: 'from-emerald-500 to-teal-600', waktu: 9 },
+        st: { nama: 'Susun Kerangka', ket: 'Tentukan peran kalimat: tesis, argumen, atau kesimpulan.', skill: 'Menulis Teks Argumentasi', ikon: 'fa-sitemap', warna: 'from-sky-500 to-indigo-600', waktu: 12 },
+        sp: { nama: 'Detektif Logika', ket: 'Temukan jenis sesat pikir pada kasus debat.', skill: 'Menyimak & Berpikir Kritis', ikon: 'fa-magnifying-glass', warna: 'from-amber-500 to-rose-600', waktu: 16 }
+    };
+    var RONDE = 10, NYAWA = 3;
+
+    /* ================== STATE ================== */
+    var G = null, timerId = null, suara = localStorage.getItem('arg_arena_suara') !== '0';
+    function best() { try { return JSON.parse(localStorage.getItem('arg_arena_best_v1') || '{}') || {}; } catch (e) { return {}; } }
+    function simpanBest(mode, skor) { var b = best(); if (skor > (b[mode] || 0)) { b[mode] = skor; localStorage.setItem('arg_arena_best_v1', JSON.stringify(b)); return true; } return false; }
+
+    function bunyi(f, d, tipe) {
+        if (!suara) return;
+        try {
+            var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            bunyi.c = bunyi.c || new C(); var c = bunyi.c, o = c.createOscillator(), g = c.createGain();
+            o.type = tipe || 'sine'; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(c.destination);
+            o.start(); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + d); o.stop(c.currentTime + d);
+        } catch (e) {}
+    }
+    window.toggleSuara = function () {
+        suara = !suara; localStorage.setItem('arg_arena_suara', suara ? '1' : '0');
+        $('btnSuara').innerHTML = '<i class="fas ' + (suara ? 'fa-volume-high' : 'fa-volume-xmark') + '"></i>'; if (suara) bunyi(660, .12);
+    };
+    function getar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+    function tampil(id) { ['scrHome', 'scrPlay', 'scrEnd'].forEach(function (s) { var el = $(s); if (s === id) { el.classList.remove('hidden'); el.classList.add('flex'); } else { el.classList.add('hidden'); el.classList.remove('flex'); } }); window.scrollTo(0, 0); }
+
+    function renderBeranda() {
+        var b = best();
+        $('hdXp').textContent = ArgXP.total();
+        $('kuotaTxt').textContent = ArgXP.sisaKuotaGame();
+        $('btnSuara').innerHTML = '<i class="fas ' + (suara ? 'fa-volume-high' : 'fa-volume-xmark') + '"></i>';
+        $('modeList').innerHTML = Object.keys(MODE).map(function (k, i) {
+            var m = MODE[k];
+            return '<button onclick="mulai(\'' + k + '\')" class="rise w-full text-left rounded-3xl p-4 text-white shadow-lg active:scale-[.98] transition relative overflow-hidden bg-gradient-to-br ' + m.warna + '" style="animation-delay:' + (i * 90) + 'ms">' +
+                '<div class="absolute -right-5 -bottom-5 text-[92px] opacity-15"><i class="fas ' + m.ikon + '"></i></div>' +
+                '<div class="relative z-10 flex items-start gap-3"><div class="w-12 h-12 rounded-2xl bg-white/25 border border-white/40 flex items-center justify-center text-xl shrink-0"><i class="fas ' + m.ikon + '"></i></div>' +
+                '<div class="min-w-0"><p class="font-extrabold text-[15px] leading-tight">' + esc(m.nama) + '</p><p class="text-[11px] text-white/90 mt-0.5 leading-snug">' + esc(m.ket) + '</p>' +
+                '<div class="flex flex-wrap gap-1.5 mt-2"><span class="text-[9px] font-bold bg-white/25 rounded-full px-2 py-0.5">' + esc(m.skill) + '</span><span class="text-[9px] font-bold bg-black/20 rounded-full px-2 py-0.5"><i class="fas fa-trophy text-amber-300 mr-1"></i>Terbaik ' + (b[k] || 0) + '</span></div></div></div></button>';
+        }).join('');
+    }
+
+    window.keBeranda = function () { clearInterval(timerId); tampil('scrHome'); renderBeranda(); };
+    window.mainLagi = function () { if (G) mulai(G.mode); };
+
+    /* ================== PERMAINAN ================== */
+    window.mulai = function (mode) {
+        var bank = mode === 'fo' ? FO : mode === 'st' ? ST : SP;
+        var soal = acak(bank).slice(0, RONDE).map(function (q) {
+            if (mode === 'sp') {
+                var salah = acak(FALASI.map(function (n, i) { return i; }).filter(function (i) { return i !== q.j; })).slice(0, 3);
+                var idx = acak([q.j].concat(salah));
+                return { t: q.t, pen: q.pen, opsi: idx.map(function (i) { return FALASI[i]; }), j: idx.indexOf(q.j) };
+            }
+            return q;
+        });
+        G = { mode: mode, soal: soal, i: 0, nyawa: NYAWA, skor: 0, combo: 0, maxCombo: 0, benar: 0, kunci: false, salahList: [], sisa: 0 };
+        tampil('scrPlay'); soalBerikut();
+    };
+
+    function renderNyawa() { var h = ''; for (var i = 0; i < NYAWA; i++) h += '<i class="fas fa-heart ' + (i < G.nyawa ? '' : 'opacity-20') + '"></i>'; $('hearts').innerHTML = h; }
+
+    function soalBerikut() {
+        if (G.i >= G.soal.length || G.nyawa <= 0) return selesai();
+        var q = G.soal[G.i], m = MODE[G.mode];
+        G.kunci = false; G.sisa = m.waktu;
+        $('qNo').textContent = G.i + 1; $('qTot').textContent = G.soal.length; $('skorNow').textContent = G.skor;
+        $('feedback').classList.add('hidden'); renderNyawa(); renderCombo();
+        var st = $('stage'), html;
+        if (G.mode === 'sp') {
+            html = '<div class="glass rounded-3xl p-4 mb-3 glass-pop" style="background:rgba(255,255,255,.8)"><p class="text-[10px] uppercase tracking-widest font-bold text-amber-600 mb-1.5"><i class="fas fa-comments mr-1"></i>Kasus Debat</p><p class="text-[14px] font-semibold text-slate-800 leading-relaxed">“' + esc(q.t) + '”</p></div><p class="text-[11px] font-bold text-slate-500 mb-2 text-center">Sesat pikir apa yang terjadi?</p><div class="space-y-2">' +
+                q.opsi.map(function (o, i) { return '<button class="opt w-full text-left bg-white border-2 border-slate-200 rounded-2xl px-4 py-3 text-[12.5px] font-bold text-slate-700" data-i="' + i + '" onclick="jawab(' + i + ')">' + esc(o) + '</button>'; }).join('') + '</div>';
+        } else if (G.mode === 'st') {
+            html = '<div class="glass rounded-3xl p-4 mb-3 glass-pop" style="background:rgba(255,255,255,.8)"><p class="text-[10px] uppercase tracking-widest font-bold text-sky-600 mb-1.5"><i class="fas fa-quote-left mr-1"></i>Kalimat dalam teks argumentasi</p><p class="text-[14px] font-semibold text-slate-800 leading-relaxed">' + esc(q.t) + '</p></div><p class="text-[11px] font-bold text-slate-500 mb-2 text-center">Kalimat ini berperan sebagai…</p><div class="grid grid-cols-3 gap-2">' +
+                [['tesis', 'Tesis', 'fa-flag', 'text-emerald-600'], ['argumen', 'Argumen', 'fa-shield-halved', 'text-sky-600'], ['kesimpulan', 'Kesimpulan', 'fa-circle-check', 'text-purple-600']].map(function (o) { return '<button class="opt bg-white border-2 border-slate-200 rounded-2xl py-3.5 text-center" data-k="' + o[0] + '" onclick="jawab(\'' + o[0] + '\')"><i class="fas ' + o[2] + ' ' + o[3] + ' text-lg"></i><p class="text-[11px] font-extrabold text-slate-700 mt-1">' + o[1] + '</p></button>'; }).join('') + '</div>';
+        } else {
+            html = '<p class="text-[11px] font-bold text-slate-500 mb-2 text-center">Geser kartu ke kiri <span class="text-rose-500">Opini</span> atau ke kanan <span class="text-emerald-600">Fakta</span>, atau tekan tombol</p>' +
+                '<div id="kartu" class="card-q glass rounded-3xl p-6 text-center glass-pop mx-1 relative" style="background:rgba(255,255,255,.88);min-height:170px;display:flex;align-items:center;justify-content:center"><span id="tagKiri" class="absolute top-3 left-3 text-[10px] font-black text-rose-500 border-2 border-rose-400 rounded-lg px-2 py-0.5 opacity-0">OPINI</span><span id="tagKanan" class="absolute top-3 right-3 text-[10px] font-black text-emerald-600 border-2 border-emerald-500 rounded-lg px-2 py-0.5 opacity-0">FAKTA</span><p class="text-[15px] font-bold text-slate-800 leading-relaxed">' + esc(q.t) + '</p></div>' +
+                '<div class="grid grid-cols-2 gap-3 mt-4"><button class="opt bg-white border-2 border-rose-200 rounded-2xl py-3.5 font-extrabold text-rose-600 text-sm" data-k="opini" onclick="jawab(\'opini\')"><i class="fas fa-arrow-left mr-1.5"></i>Opini</button><button class="opt bg-white border-2 border-emerald-200 rounded-2xl py-3.5 font-extrabold text-emerald-600 text-sm" data-k="fakta" onclick="jawab(\'fakta\')">Fakta<i class="fas fa-arrow-right ml-1.5"></i></button></div>';
+        }
+        st.innerHTML = html;
+        if (G.mode === 'fo') pasangGeser();
+        mulaiTimer();
+    }
+
+    function mulaiTimer() {
+        clearInterval(timerId); var total = MODE[G.mode].waktu * 10, tick = total, bar = $('timerBar');
+        bar.style.width = '100%'; bar.className = 'timer-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600';
+        timerId = setInterval(function () {
+            tick--; var p = Math.max(0, tick / total * 100); bar.style.width = p + '%';
+            if (p < 35) bar.className = 'timer-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500';
+            if (tick <= 0) { clearInterval(timerId); jawab(null); }
+        }, 100);
+    }
+
+    function renderCombo() {
+        var b = $('comboBadge');
+        if (G.combo >= 2) { b.textContent = '🔥 Combo x' + G.combo; b.classList.remove('hidden'); b.classList.remove('combo-pop'); void b.offsetWidth; b.classList.add('combo-pop'); } else b.classList.add('hidden');
+    }
+
+    function pasangGeser() {
+        if (pasangGeser._off) { pasangGeser._off(); pasangGeser._off = null; }
+        var k = $('kartu'); if (!k) return; var x0 = null, dx = 0;
+        function down(e) { if (G.kunci) return; x0 = (e.touches ? e.touches[0] : e).clientX; dx = 0; k.style.transition = 'none'; }
+        function move(e) { if (x0 == null) return; dx = (e.touches ? e.touches[0] : e).clientX - x0; k.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)'; $('tagKanan').style.opacity = dx > 20 ? Math.min(1, dx / 90) : 0; $('tagKiri').style.opacity = dx < -20 ? Math.min(1, -dx / 90) : 0; }
+        function up() { if (x0 == null) return; x0 = null; k.style.transition = ''; if (Math.abs(dx) > 90) { jawab(dx > 0 ? 'fakta' : 'opini'); } else { k.style.transform = ''; $('tagKanan').style.opacity = 0; $('tagKiri').style.opacity = 0; } }
+        k.addEventListener('touchstart', down, { passive: true }); k.addEventListener('touchmove', move, { passive: true }); k.addEventListener('touchend', up);
+        k.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+        pasangGeser._off = function () { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+    }
+
+    window.jawab = function (pilih) {
+        if (!G || G.kunci) return; G.kunci = true; clearInterval(timerId);
+        var q = G.soal[G.i], benar = pilih !== null && pilih === q.j;
+        document.querySelectorAll('#stage .opt').forEach(function (b) {
+            var val = b.getAttribute('data-k') != null ? b.getAttribute('data-k') : parseInt(b.getAttribute('data-i'), 10);
+            if (val === q.j) b.classList.add('benar'); else if (val === pilih) b.classList.add('salah'); b.disabled = true;
+        });
+        var fb = $('feedback'), jd = $('fbJudul'), kunciTeks = G.mode === 'sp' ? q.opsi[q.j] : String(q.j).toUpperCase();
+        if (benar) {
+            G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.benar++;
+            var poin = 10 + Math.min(G.combo - 1, 5) * 2;
+            G.skor += poin; $('skorNow').textContent = G.skor; renderCombo();
+            jd.innerHTML = '<span class="text-emerald-600"><i class="fas fa-circle-check mr-1"></i>Tepat! +' + poin + '</span>'; fb.style.borderColor = '#6ee7b7'; bunyi(784, .14); setTimeout(function () { bunyi(1046, .16); }, 110); getar(20);
+        } else {
+            G.combo = 0; G.nyawa--; renderNyawa(); renderCombo(); G.salahList.push({ t: q.t, kunci: kunciTeks, pen: q.pen });
+            jd.innerHTML = '<span class="text-rose-600"><i class="fas ' + (pilih === null ? 'fa-hourglass-end' : 'fa-circle-xmark') + ' mr-1"></i>' + (pilih === null ? 'Waktu habis!' : 'Kurang tepat') + '</span> <span class="text-slate-500 font-semibold text-[11px]">Jawaban: ' + esc(kunciTeks) + '</span>'; fb.style.borderColor = '#fca5a5'; bunyi(180, .3, 'sawtooth'); getar([60, 40, 60]);
+        }
+        $('fbIsi').textContent = q.pen;
+        $('btnLanjut').innerHTML = (G.i + 1 >= G.soal.length || G.nyawa <= 0) ? 'Lihat Hasil <i class="fas fa-flag-checkered ml-1"></i>' : 'Lanjut <i class="fas fa-arrow-right ml-1"></i>';
+        fb.classList.remove('hidden');
+    };
+    window.lanjut = function () { if (!G || !G.kunci) return; G.i++; soalBerikut(); };
+
+    function confetti() {
+        var w = ['#f59e0b', '#10b981', '#ec4899', '#6366f1', '#22d3ee', '#ef4444'];
+        for (var i = 0; i < 40; i++) { var s = document.createElement('span'); s.className = 'confetti'; s.style.left = Math.random() * 100 + 'vw'; s.style.background = w[i % w.length]; s.style.animationDelay = Math.random() * .5 + 's'; s.style.animationDuration = 1.8 + Math.random() * 1.3 + 's'; document.body.appendChild(s); setTimeout(function (el) { el.remove(); }.bind(null, s), 3500); }
+    }
+
+    function selesai() {
+        clearInterval(timerId);
+        var total = G.soal.length, jml = G.benar, akurasi = total ? Math.round(jml / total * 100) : 0;
+        var xpHitung = jml * 2 + Math.min(G.maxCombo, 6) + (jml === total ? 10 : 0);
+        xpHitung = Math.min(xpHitung, 40);
+        var xpMasuk = ArgXP.tambahGame(xpHitung, 'Arena: ' + MODE[G.mode].nama + ' (' + jml + '/' + total + ')');
+        // Sinkronisasi hasil permainan ke Grafik Nilaiku & Buku Rapor Digital
+        try {
+            var LOG_KEY = 'arg_grafik_nilaiku_log_v1';
+            var log = JSON.parse(localStorage.getItem(LOG_KEY) || '{"dailyLog":{},"recordedIds":{}}');
+            if (!log.dailyLog) log.dailyLog = {};
+            if (!log.recordedIds) log.recordedIds = {};
+            var dNow = new Date(), dateStr = dNow.toISOString().split('T')[0], hourNum = dNow.getHours();
+            var uId = 'arena_' + G.mode + '_' + Date.now();
+            log.recordedIds[uId] = { xp: xpMasuk, nilai: akurasi, date: dateStr, hour: hourNum, timestamp: Date.now() };
+            if (!log.dailyLog[dateStr]) log.dailyLog[dateStr] = { xp: 0, totalNilai: 0, countNilai: 0, maxNilai: 0, hours: {} };
+            var day = log.dailyLog[dateStr];
+            day.xp += xpMasuk;
+            if (akurasi > 0) { day.totalNilai += akurasi; day.countNilai += 1; day.maxNilai = Math.max(day.maxNilai, akurasi); }
+            var hKey = String(hourNum);
+            if (!day.hours[hKey]) day.hours[hKey] = { xp: 0, nilai: 0, count: 0 };
+            day.hours[hKey].xp += xpMasuk;
+            if (akurasi > 0) { day.hours[hKey].nilai = Math.max(day.hours[hKey].nilai, akurasi); day.hours[hKey].count += 1; }
+            localStorage.setItem(LOG_KEY, JSON.stringify(log));
+        } catch (e) {}
+        var rekor = simpanBest(G.mode, G.skor);
+        var menang = jml >= Math.ceil(total * 0.7) && G.nyawa > 0;
+        $('endIc').className = 'fas ' + (jml === total ? 'fa-crown' : menang ? 'fa-trophy' : 'fa-dumbbell');
+        $('endJudul').textContent = jml === total ? 'Sempurna! 🎉' : menang ? 'Hebat, Kamu Menang!' : G.nyawa <= 0 ? 'Nyawa Habis, Coba Lagi!' : 'Ronde Selesai!';
+        $('endSub').textContent = MODE[G.mode].nama + (rekor ? ' • Rekor baru!' : '');
+        $('endSkor').textContent = G.skor; $('endAkurasi').textContent = akurasi + '%'; $('endCombo').textContent = G.maxCombo;
+        $('endXp').textContent = xpMasuk;
+        $('endXpInfo').textContent = xpMasuk < xpHitung ? 'Kuota XP Arena hari ini hampir/sudah habis (maks. ' + ArgXP.GAME_DAILY_CAP + ' XP/hari)' : jml + ' benar × 2 + bonus combo' + (jml === total ? ' + bonus sempurna' : '');
+        $('endRekap').innerHTML = G.salahList.length ? '<p class="font-bold text-slate-700 mb-1.5"><i class="fas fa-lightbulb text-amber-500 mr-1"></i>Yang perlu diulang:</p>' + G.salahList.slice(0, 4).map(function (s) { return '<div class="border-t border-slate-100 pt-1.5 mt-1.5"><p class="text-slate-800 font-semibold">“' + esc(s.t) + '”</p><p class="text-emerald-700 font-bold text-[10.5px]">Jawaban: ' + esc(s.kunci) + '</p><p class="text-[10.5px]">' + esc(s.pen) + '</p></div>'; }).join('') : '<p class="text-center font-bold text-emerald-700"><i class="fas fa-circle-check mr-1"></i>Semua jawabanmu tepat. Pertahankan!</p>';
+        if (menang) confetti();
+        tampil('scrEnd'); $('hdXp').textContent = ArgXP.total();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (!G || $('scrPlay').classList.contains('hidden')) return;
+        if (G.kunci) { if (e.key === 'Enter' || e.key === ' ') lanjut(); return; }
+        if (G.mode === 'fo') { if (e.key === 'ArrowLeft') jawab('opini'); if (e.key === 'ArrowRight') jawab('fakta'); }
+    });
+    document.addEventListener('DOMContentLoaded', function () { renderBeranda(); tampil('scrHome'); });
+    window.addEventListener('beforeunload', function () { clearInterval(timerId); });
+})();
+</script>
+</body>
+</html>

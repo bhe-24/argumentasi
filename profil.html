@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Kartu Identitas Siswa - Argumentasi</title>
+    <link rel="stylesheet" href="glass.css">
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     
@@ -237,6 +238,28 @@
                     <i class="fas fa-camera text-sm"></i>
                     <span>Lanjut Verifikasi & Unggah Foto</span>
                 </button>
+            </div>
+
+            <!-- SECTION 2B: BUKU RAPOR, HADIAH & ARENA (tujuan XP) -->
+            <div id="sectionRapor" class="rounded-2xl overflow-hidden shadow-md border border-emerald-100">
+                <a href="rapor.html" class="block aurora p-4 text-white active:scale-[.99] transition">
+                    <div class="relative z-10 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/25 border border-white/40 flex items-center justify-center text-2xl shrink-0"><i class="fas fa-book-open-reader"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-extrabold text-sm leading-tight">Buku Rapor Digital</p>
+                            <p class="text-[10.5px] text-white/85 leading-snug mt-0.5">XP dan nilaimu dirangkum seperti rapor resmi, bisa diunduh PDF.</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-white/70 text-xs"></i>
+                    </div>
+                    <div class="relative z-10 glass-dark rounded-xl px-3 py-2 mt-3 flex items-center justify-between text-[11px] font-bold">
+                        <span><i class="fas fa-star text-amber-300 mr-1"></i><span id="raporXpMini">0</span> XP</span>
+                        <span id="raporLvMini" class="text-white/85">-</span>
+                    </div>
+                </a>
+                <div class="grid grid-cols-2 divide-x divide-slate-100 bg-white">
+                    <a href="hadiah.html" class="p-3 flex items-center gap-2.5 active:bg-slate-50"><div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center"><i class="fas fa-gift"></i></div><div><p class="text-[11px] font-extrabold text-slate-800 leading-tight">Hadiah</p><p class="text-[9px] text-slate-500">Bonus &amp; klaim</p></div></a>
+                    <a href="arena.html" class="p-3 flex items-center gap-2.5 active:bg-slate-50"><div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fas fa-bolt-lightning"></i></div><div><p class="text-[11px] font-extrabold text-slate-800 leading-tight">Arena Argumen</p><p class="text-[9px] text-slate-500">Game kilat</p></div></a>
+                </div>
             </div>
 
             <!-- SECTION 3: MENU KELOLA IDENTITAS SISWA (Item-Item Berbasis Ikon Hitam Murni Transparan) -->
@@ -565,6 +588,7 @@
     <!-- Cropper.js JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
+    <script src="xp-core.js"></script>
     <script>
         // --- KUNCI PENYIMPANAN LOCALSTORAGE ---
         const keys = {
@@ -592,7 +616,9 @@
             const xp1 = Number(localStorage.getItem('latihanPointsCendekia')) || 0;
             const xp2 = Number(localStorage.getItem('kreasiPointsArg')) || 0;
             const xp3 = Number(localStorage.getItem('kelasPointsArg')) || 0;
-            return xp1 + xp2 + xp3;
+            const xp4 = Number(localStorage.getItem('gamePointsArg')) || 0;
+            const xp5 = Number(localStorage.getItem('bonusPointsArg')) || 0;
+            return xp1 + xp2 + xp3 + xp4 + xp5;
         }
 
         function hitungRataNilai() {
@@ -613,7 +639,7 @@
                     if (count > 0) return Math.round(totalNilai / count);
                 }
             } catch(e) {}
-            return 85; // Default nilai latihan aktif jika belum ada riwayat
+            return 0; // Belum ada riwayat nilai
         }
 
         function formatTanggalIndo(dateObj) {
@@ -655,6 +681,7 @@
             document.getElementById('cardNilaiBadge').textContent = `Nilai: ${rataNilai} (${rataNilai}%)`;
             document.getElementById('cardXpBadge').textContent = `${totalXp} XP (${xpPercent}%)`;
             document.getElementById('cardUniqueId').textContent = `ID: ${dapatkanIdUnikSiswa()}`;
+            try { const _lv = ArgXP.level(totalXp); document.getElementById('raporXpMini').textContent = totalXp; document.getElementById('raporLvMini').textContent = `Lv.${_lv.no} ${_lv.nama}`; } catch (e) {}
 
             const cardPhoto = document.getElementById('cardUserPhoto');
             const photoPlaceholder = document.getElementById('cardPhotoPlaceholder');
@@ -1211,6 +1238,12 @@ Ayo uji kemampuan bernalar kritis dan asah keterampilan berargumentasi Anda di A
                 'latihanPointsCendekia',
                 'kreasiPointsArg',
                 'kelasPointsArg',
+        'gamePointsArg',
+        'bonusPointsArg',
+        'arg_xp_ledger_v1',
+        'arg_bonus_state_v1',
+        'arg_hadiah_klaim_v1',
+        'arg_hadiah_kirim_v1',
                 'arg_grafik_nilaiku_log_v1',
                 'kreasi_exercises_status',
                 'kreasi_karya',

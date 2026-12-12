@@ -623,7 +623,9 @@
             const xp1 = Number(localStorage.getItem('latihanPointsCendekia')) || 0;
             const xp2 = Number(localStorage.getItem('kreasiPointsArg')) || 0;
             const xp3 = Number(localStorage.getItem('kelasPointsArg')) || 0;
-            const totalXp = xp1 + xp2 + xp3;
+            const xp4 = Number(localStorage.getItem('gamePointsArg')) || 0;
+            const xp5 = Number(localStorage.getItem('bonusPointsArg')) || 0;
+            const totalXp = xp1 + xp2 + xp3 + xp4 + xp5;
             document.getElementById('xpSettingPill').textContent = totalXp + ' XP';
             document.getElementById('hapusTotalXp').textContent = totalXp;
 
@@ -850,6 +852,12 @@
                 'latihanPointsCendekia',
                 'kreasiPointsArg',
                 'kelasPointsArg',
+                'gamePointsArg',
+                'bonusPointsArg',
+                'arg_xp_ledger_v1',
+                'arg_bonus_state_v1',
+                'arg_hadiah_klaim_v1',
+                'arg_hadiah_kirim_v1',
                 'arg_grafik_nilaiku_log_v1',
                 'kreasi_exercises_status',
                 'kreasi_karya',

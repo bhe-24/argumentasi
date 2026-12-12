@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Buku Rapor Digital - Argumentasi</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="glass.css">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }</script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; } .hide-scrollbar { scrollbar-width: none; }
+        .bar-fill { width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+        .chip-A { background:#d1fae5;color:#065f46;border-color:#6ee7b7 } .chip-B { background:#dbeafe;color:#1e40af;border-color:#93c5fd }
+        .chip-C { background:#fef3c7;color:#92400e;border-color:#fcd34d } .chip-D { background:#fee2e2;color:#991b1b;border-color:#fca5a5 }
+        .chip-N { background:#f1f5f9;color:#64748b;border-color:#cbd5e1 }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+<div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col sm:border-x border-slate-200 overflow-x-hidden">
+
+    <header class="bg-brand-green fixed w-full max-w-md z-50 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-3">
+            <a href="profil.html" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 active:scale-95 transition"><i class="fas fa-arrow-left text-sm"></i></a>
+            <h1 class="text-white font-bold text-sm tracking-wide">Buku Rapor Digital</h1>
+        </div>
+        <a href="hadiah.html" class="text-[11px] font-bold text-white bg-white/20 hover:bg-white/30 rounded-full px-3 py-1.5 flex items-center gap-1.5"><i class="fas fa-gift text-amber-300"></i> Hadiah</a>
+    </header>
+    <div class="h-[52px] bg-brand-green shrink-0"></div>
+
+    <!-- HERO -->
+    <section class="aurora px-4 pt-2 pb-16 text-white">
+        <div class="relative z-10 flex items-center gap-3.5">
+            <div class="w-[68px] h-[68px] rounded-2xl bg-white/25 border border-white/50 overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
+                <img id="heroFoto" class="w-full h-full object-cover hidden" alt="Foto">
+                <i id="heroFotoIc" class="fas fa-user-graduate text-3xl text-white/90"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-[10px] uppercase tracking-[.18em] text-white/70 font-semibold" id="heroPeriode">Semester</p>
+                <h2 id="heroNama" class="font-extrabold text-lg leading-tight truncate">-</h2>
+                <p id="heroSekolah" class="text-[11px] text-white/80 truncate">-</p>
+            </div>
+        </div>
+        <div class="relative z-10 mt-4 glass-dark rounded-2xl p-3.5 rise">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-amber-900 flex items-center justify-center text-lg shadow"><i id="heroLvIc" class="fas fa-seedling"></i></div>
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-white/60">Gelar saat ini</p>
+                        <p id="heroLvNama" class="font-extrabold text-sm leading-tight">-</p>
+                    </div>
+                </div>
+                <div class="text-right"><p class="text-[9px] uppercase tracking-widest text-white/60">Total XP</p><p id="heroXp" class="font-black text-xl leading-none text-amber-300">0</p></div>
+            </div>
+            <div class="h-2.5 bg-white/20 rounded-full overflow-hidden mt-3"><div id="heroBar" class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-400"></div></div>
+            <p id="heroLvInfo" class="text-[10px] text-white/75 mt-1.5">-</p>
+        </div>
+    </section>
+
+    <main class="-mt-10 px-4 relative z-20 pb-6 space-y-4 flex-grow">
+
+        <!-- STATISTIK -->
+        <div class="grid grid-cols-4 gap-2 rise">
+            <div class="glass rounded-2xl p-2.5 text-center"><p id="stNilai" class="font-black text-lg text-emerald-700 leading-none">-</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Nilai Akhir</p></div>
+            <div class="glass rounded-2xl p-2.5 text-center"><p id="stPredikat" class="font-black text-lg text-indigo-600 leading-none">-</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Predikat</p></div>
+            <div class="glass rounded-2xl p-2.5 text-center"><p id="stAktif" class="font-black text-lg text-amber-600 leading-none">0</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Hari Aktif</p></div>
+            <div class="glass rounded-2xl p-2.5 text-center"><p id="stStreak" class="font-black text-lg text-rose-500 leading-none">0</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Streak</p></div>
+        </div>
+
+        <!-- UNTUK APA XP? -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 rise">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fas fa-circle-question text-amber-500"></i> Untuk apa XP ini?</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed mt-1.5">XP adalah <b>catatan usahamu</b>. Setiap latihan, kreasi, kelas, permainan, dan bonus harian menambah XP. XP dirangkum di Buku Rapor ini sebagai bukti perjalanan belajarmu, menaikkan gelar, dan membuka hadiah.</p>
+            <div class="flex items-center justify-between mt-3 text-center">
+                <div class="flex-1"><div class="w-9 h-9 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fas fa-pen-to-square text-sm"></i></div><p class="text-[9px] font-bold text-slate-600 mt-1">Belajar</p></div>
+                <i class="fas fa-chevron-right text-slate-300 text-[10px]"></i>
+                <div class="flex-1"><div class="w-9 h-9 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fas fa-star text-sm"></i></div><p class="text-[9px] font-bold text-slate-600 mt-1">Kumpul XP</p></div>
+                <i class="fas fa-chevron-right text-slate-300 text-[10px]"></i>
+                <div class="flex-1"><div class="w-9 h-9 mx-auto rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fas fa-book text-sm"></i></div><p class="text-[9px] font-bold text-slate-600 mt-1">Isi Rapor</p></div>
+                <i class="fas fa-chevron-right text-slate-300 text-[10px]"></i>
+                <div class="flex-1"><div class="w-9 h-9 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fas fa-gift text-sm"></i></div><p class="text-[9px] font-bold text-slate-600 mt-1">Dapat Hadiah</p></div>
+            </div>
+        </section>
+
+        <!-- A. CAPAIAN KOMPETENSI -->
+        <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden rise">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">A. Capaian Kompetensi</h3>
+                <span class="text-[9px] text-slate-400 font-semibold">Tuntas ≥ 75</span>
+            </div>
+            <div id="listKompetensi" class="divide-y divide-slate-100"></div>
+        </section>
+
+        <!-- B. XP -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 rise">
+            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-3">B. Asal XP Kamu</h3>
+            <div id="listXp" class="space-y-2.5"></div>
+        </section>
+
+        <!-- C. Penghargaan -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 rise">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">C. Penghargaan</h3>
+                <a href="hadiah.html" class="text-[10px] font-bold text-brand-green">Lihat semua <i class="fas fa-chevron-right text-[8px]"></i></a>
+            </div>
+            <div id="listLencana" class="grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- D. Aktivitas -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 rise">
+            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-3">D. Aktivitas Terakhir</h3>
+            <div id="listAktivitas" class="space-y-2"></div>
+        </section>
+
+        <!-- E. Catatan -->
+        <section class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 rise">
+            <h3 class="font-bold text-emerald-900 text-xs uppercase tracking-wider mb-1.5"><i class="fas fa-comment-dots mr-1"></i> E. Catatan Pembimbing</h3>
+            <p id="catatan" class="text-[11.5px] text-emerald-900/90 leading-relaxed"></p>
+        </section>
+
+        <div class="grid grid-cols-1 gap-2.5">
+            <button id="btnPdf" onclick="unduhPdf()" class="shine w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                <i class="fas fa-file-pdf"></i> <span id="btnPdfTxt">Unduh Rapor (PDF)</span>
+            </button>
+            <a href="latihan.html" class="w-full bg-white border border-slate-200 text-slate-700 font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 active:scale-95 transition"><i class="fas fa-gamepad text-purple-500"></i> Tambah nilai lewat Latihan</a>
+        </div>
+        <p class="text-[9.5px] text-slate-400 text-center leading-relaxed px-3">Rapor ini dibuat otomatis dari data belajar yang tersimpan di perangkatmu. Nilai dan XP bersifat catatan belajar mandiri, bukan pengganti rapor resmi sekolah.</p>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center shrink-0">
+        <img src="https://i.imgur.com/a9S8h2Z.png" alt="Logo" class="h-4 object-contain mx-auto mb-2 grayscale opacity-50">
+        <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi.</p>
+    </footer>
+</div>
+
+<div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100000] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl max-w-[90%] text-center"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="xp-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    var KKM = 75;
+    var MODUL = [
+        { key: 'pilgan',   nama: 'Pilihan Ganda',            elemen: 'Membaca & Menyimak',            ikon: 'fa-list-check',       warna: '#10b981' },
+        { key: 'struktur', nama: 'Analisis Struktur',        elemen: 'Membaca',                       ikon: 'fa-sitemap',          warna: '#0ea5e9' },
+        { key: 'esai',     nama: 'Esai Argumentasi',         elemen: 'Menulis & Berbicara',           ikon: 'fa-pen-nib',          warna: '#8b5cf6' },
+        { key: 'kritis',   nama: 'Berpikir Kritis',          elemen: 'Menyimak & Menalar',            ikon: 'fa-scale-balanced',   warna: '#f59e0b' },
+        { key: 'arena',    nama: 'Arena Argumen (Permainan)',elemen: 'Fakta/Opini, Struktur & Logika',ikon: 'fa-bolt-lightning',   warna: '#eab308' },
+        { key: 'kreasi',   nama: 'Ruang Kreasi & Lainnya',   elemen: 'Mencipta',                      ikon: 'fa-lightbulb',        warna: '#ec4899' }
+    ];
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 3200); }
+    function predikat(n) { return n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : 'D'; }
+    var NAMA_PRED = { A: 'Sangat Baik', B: 'Baik', C: 'Cukup', D: 'Perlu Bimbingan' };
+    var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    function tglIndo(d) { return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
+
+    function periode() {
+        var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+        return m >= 7 ? { smt: 'Ganjil', ta: y + '/' + (y + 1) } : { smt: 'Genap', ta: (y - 1) + '/' + y };
+    }
+
+    /* ---------- Kumpulkan data nilai dari log grafik ---------- */
+    function kumpulData() {
+        var log = {}; try { log = JSON.parse(localStorage.getItem('arg_grafik_nilaiku_log_v1') || '{}') || {}; } catch (e) {}
+        var rec = log.recordedIds || {}, daily = log.dailyLog || {};
+        var per = {}; MODUL.forEach(function (m) { per[m.key] = []; });
+        Object.keys(rec).forEach(function (id) {
+            var v = rec[id] || {}, nilai = Number(v.nilai) || 0;
+            if (nilai <= 0) return;
+            var mt = /^lat_utama_.*_(pilgan|struktur|esai|kritis)_s\d+_x\d+$/.exec(id);
+            if (mt) per[mt[1]].push(nilai);
+            else if (/^arena_/.test(id)) per.arena.push(nilai);
+            else if (/^(latarg_|kreasi)/.test(id)) per.kreasi.push(nilai);
+        });
+        var aktif = 0; Object.keys(daily).forEach(function (k) { var d = daily[k] || {}; if ((d.xp || 0) > 0 || (d.countNilai || 0) > 0) aktif++; });
+        return { per: per, aktif: aktif };
+    }
+
+    function deskripsiKomp(m, rata, maks, n) {
+        var p = predikat(rata);
+        var dasar = {
+            A: 'Menunjukkan penguasaan sangat baik pada ' + m.nama.toLowerCase() + ' (' + m.elemen + ').',
+            B: 'Menunjukkan penguasaan yang baik pada ' + m.nama.toLowerCase() + ' (' + m.elemen + ').',
+            C: 'Cukup menguasai ' + m.nama.toLowerCase() + ' (' + m.elemen + '), masih perlu memperkuat ketelitian.',
+            D: 'Perlu bimbingan dan latihan ulang pada ' + m.nama.toLowerCase() + ' (' + m.elemen + ').'
+        }[p];
+        return dasar + ' Skor tertinggi ' + maks + ' dari ' + n + ' percobaan.';
+    }
+
+    function hitung() {
+        var d = kumpulData(), baris = [], semuaNilai = [];
+        MODUL.forEach(function (m) {
+            var arr = d.per[m.key];
+            if (!arr.length) { baris.push({ m: m, n: 0 }); return; }
+            var jml = arr.reduce(function (a, b) { return a + b; }, 0), rata = Math.round(jml / arr.length), maks = Math.max.apply(null, arr);
+            baris.push({ m: m, n: arr.length, rata: rata, maks: maks, pred: predikat(rata), tuntas: rata >= KKM, desk: deskripsiKomp(m, rata, maks, arr.length) });
+            semuaNilai.push(rata);
+        });
+        var akhir = semuaNilai.length ? Math.round(semuaNilai.reduce(function (a, b) { return a + b; }, 0) / semuaNilai.length) : null;
+        return { baris: baris, akhir: akhir, aktif: d.aktif };
+    }
+
+    function catatanOtomatis(sw, h, lv, xp) {
+        var nama = sw.nama || 'Ananda', ada = h.baris.filter(function (b) { return b.n > 0; });
+        if (!ada.length) return nama + ' belum mengerjakan latihan bernilai. Mulailah dari Latihan Analisis, lalu kumpulkan XP untuk mengisi rapor ini. Bonus harian juga bisa diklaim di halaman Hadiah.';
+        var kuat = ada.slice().sort(function (a, b) { return b.rata - a.rata; })[0], lemah = ada.slice().sort(function (a, b) { return a.rata - b.rata; })[0];
+        var s = nama + ' telah mengumpulkan ' + xp + ' XP dan berada pada gelar ' + lv.nama + '. Capaian terkuat ada pada ' + kuat.m.nama + ' (rata-rata ' + kuat.rata + ').';
+        if (lemah !== kuat) s += ' Disarankan memperkuat ' + lemah.m.nama + ' (rata-rata ' + lemah.rata + ') dengan membaca pembahasan dan mengulang latihan.';
+        else s += ' Pertahankan semangat dan coba jenis latihan lain agar kemampuan makin merata.';
+        s += lv.berikut ? ' Sedikit lagi menuju gelar ' + lv.berikut.nama + ' (' + lv.sisa + ' XP lagi).' : ' Gelar tertinggi sudah diraih. Luar biasa!';
+        return s;
+    }
+
+    var DATA = null;
+
+    function render() {
+        var sw = ArgXP.siswa(), xp = ArgXP.total(), lv = ArgXP.level(xp), h = hitung(), per = periode(), rin = ArgXP.rincian();
+        DATA = { sw: sw, xp: xp, lv: lv, h: h, per: per, rin: rin };
+
+        $('heroNama').textContent = sw.nama || 'Siswa Argumentasi';
+        $('heroSekolah').textContent = (sw.sekolah || 'Sekolah belum diisi') + '  •  ' + sw.id;
+        $('heroPeriode').textContent = 'Semester ' + per.smt + ' • T.A. ' + per.ta;
+        if (sw.foto && /^data:image\//.test(sw.foto)) { $('heroFoto').src = sw.foto; $('heroFoto').classList.remove('hidden'); $('heroFotoIc').classList.add('hidden'); }
+        $('heroLvIc').className = 'fas ' + lv.ikon;
+        $('heroLvNama').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
+        $('heroXp').textContent = xp;
+        $('heroLvInfo').textContent = lv.berikut ? lv.sisa + ' XP lagi menuju ' + lv.berikut.nama : 'Gelar tertinggi tercapai 🎉';
+        setTimeout(function () { $('heroBar').style.width = lv.persen + '%'; }, 120);
+
+        $('stNilai').textContent = h.akhir == null ? '-' : h.akhir;
+        $('stPredikat').textContent = h.akhir == null ? '-' : predikat(h.akhir);
+        $('stAktif').textContent = h.aktif;
+        $('stStreak').textContent = ArgXP.streakAktif();
+
+        $('listKompetensi').innerHTML = h.baris.map(function (b) {
+            var m = b.m;
+            var ic = '<div class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm shrink-0" style="background:' + m.warna + '"><i class="fas ' + m.ikon + '"></i></div>';
+            if (!b.n) return '<div class="p-3.5 flex items-center gap-3 opacity-70">' + ic + '<div class="flex-1 min-w-0"><p class="font-bold text-[12px] text-slate-700">' + esc(m.nama) + '</p><p class="text-[10px] text-slate-400">' + esc(m.elemen) + ' • belum ada nilai</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border chip-N">-</span></div>';
+            return '<div class="p-3.5"><div class="flex items-center gap-3">' + ic + '<div class="flex-1 min-w-0"><p class="font-bold text-[12px] text-slate-800">' + esc(m.nama) + '</p><p class="text-[10px] text-slate-400">' + esc(m.elemen) + ' • ' + b.n + ' percobaan</p></div><div class="text-right"><p class="font-black text-lg leading-none text-slate-800">' + b.rata + '</p><span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border chip-' + b.pred + '">' + b.pred + ' • ' + NAMA_PRED[b.pred] + '</span></div></div><div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5"><div class="bar-fill h-full rounded-full" style="background:' + m.warna + '" data-w="' + b.rata + '"></div></div><p class="text-[10px] text-slate-500 leading-snug mt-1.5">' + esc(b.desk) + '</p></div>';
+        }).join('');
+
+        var totalXp = Math.max(xp, 1);
+        $('listXp').innerHTML = Object.keys(ArgXP.SUMBER_LABEL).map(function (s) {
+            var v = rin[s] || 0, p = Math.round(v / totalXp * 100);
+            return '<div><div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>' + esc(ArgXP.SUMBER_LABEL[s]) + '</span><span class="text-amber-600">' + v + ' XP</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400" data-w="' + p + '"></div></div></div>';
+        }).join('');
+
+        $('listLencana').innerHTML = ArgXP.HADIAH.map(function (hd) {
+            var buka = xp >= hd.xp;
+            return '<div class="rounded-xl border p-2 text-center ' + (buka ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-slate-100 opacity-55') + '"><div class="w-9 h-9 mx-auto rounded-full flex items-center justify-center text-white text-sm" style="background:' + (buka ? hd.warna : '#cbd5e1') + '"><i class="fas ' + (buka ? hd.ikon : 'fa-lock') + '"></i></div><p class="text-[9px] font-bold text-slate-700 leading-tight mt-1.5">' + esc(hd.nama) + '</p><p class="text-[8.5px] text-slate-400">' + hd.xp + ' XP</p></div>';
+        }).join('');
+
+        var led = ArgXP.ledger().slice(-6).reverse();
+        $('listAktivitas').innerHTML = led.length ? led.map(function (l) {
+            var d = new Date(l.t);
+            return '<div class="flex items-center gap-2.5 text-[11px]"><div class="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="fas fa-star text-[10px]"></i></div><div class="flex-1 min-w-0"><p class="font-semibold text-slate-700 truncate">' + esc(l.k || ArgXP.SUMBER_LABEL[l.s] || 'XP') + '</p><p class="text-[9px] text-slate-400">' + esc(ArgXP.SUMBER_LABEL[l.s] || '') + ' • ' + tglIndo(d) + '</p></div><span class="font-extrabold text-emerald-600">+' + (Number(l.xp) || 0) + '</span></div>';
+        }).join('') : '<p class="text-[11px] text-slate-400 text-center py-3">Belum ada aktivitas XP tercatat. Klaim bonus harian di halaman Hadiah atau mainkan Arena Argumen.</p>';
+
+        $('catatan').textContent = catatanOtomatis(sw, h, lv, xp);
+        setTimeout(function () { document.querySelectorAll('[data-w]').forEach(function (el) { el.style.width = el.getAttribute('data-w') + '%'; }); }, 200);
+    }
+
+    /* ---------- PDF (pdfmake) ---------- */
+    function buatDokumen(denganFoto) {
+        var D = DATA, sw = D.sw, h = D.h, now = new Date();
+        var hijau = '#065f46', abu = '#475569';
+        var idRows = [
+            ['Nama Peserta Didik', sw.nama || '-'], ['Asal Sekolah', sw.sekolah || '-'], ['Nomor ID Argumentasi', sw.id],
+            ['Tanggal Lahir', sw.tglLahir || '-'], ['Status Kartu', sw.verified ? 'Terverifikasi' : 'Belum diverifikasi'],
+            ['Semester / Tahun Ajaran', D.per.smt + ' / ' + D.per.ta], ['Mata Pelajaran', 'Bahasa Indonesia – Teks Argumentasi']
+        ].map(function (r) { return [{ text: r[0], color: abu }, { text: ':', alignment: 'center' }, { text: String(r[1]), bold: true }]; });
+
+        var kompBody = [[
+            { text: 'No', style: 'th' }, { text: 'Kompetensi', style: 'th' }, { text: 'Latihan', style: 'th' }, { text: 'Nilai', style: 'th' }, { text: 'Predikat', style: 'th' }, { text: 'Deskripsi Capaian', style: 'th' }
+        ]];
+        h.baris.forEach(function (b, i) {
+            kompBody.push([
+                { text: String(i + 1), alignment: 'center' },
+                { text: [{ text: b.m.nama + '\n', bold: true }, { text: b.m.elemen, fontSize: 8, color: abu }] },
+                { text: String(b.n), alignment: 'center' },
+                { text: b.n ? String(b.rata) : '-', alignment: 'center', bold: true },
+                { text: b.n ? b.pred + ' (' + NAMA_PRED[b.pred] + ')' : '-', alignment: 'center', fontSize: 8.5 },
+                { text: b.n ? b.desk : 'Belum ada nilai tercatat.', fontSize: 8.5 }
+            ]);
+        });
+        kompBody.push([{ text: 'Nilai Akhir (rata-rata kompetensi)', colSpan: 3, bold: true, alignment: 'right' }, {}, {}, { text: h.akhir == null ? '-' : String(h.akhir), bold: true, alignment: 'center', fillColor: '#ecfdf5' }, { text: h.akhir == null ? '-' : predikat(h.akhir), bold: true, alignment: 'center', fillColor: '#ecfdf5' }, { text: h.akhir == null ? '' : (h.akhir >= KKM ? 'Tuntas (KKM ' + KKM + ')' : 'Belum tuntas (KKM ' + KKM + ')'), fontSize: 8.5, fillColor: '#ecfdf5' }]);
+
+        var xpBody = [[{ text: 'Sumber XP', style: 'th' }, { text: 'Perolehan', style: 'th', alignment: 'center' }]];
+        Object.keys(ArgXP.SUMBER_LABEL).forEach(function (s) { xpBody.push([ArgXP.SUMBER_LABEL[s], { text: (D.rin[s] || 0) + ' XP', alignment: 'center' }]); });
+        xpBody.push([{ text: 'TOTAL XP', bold: true }, { text: D.xp + ' XP', bold: true, alignment: 'center', fillColor: '#fef3c7' }]);
+
+        var buka = ArgXP.HADIAH.filter(function (x) { return D.xp >= x.xp; });
+        var klaim = ArgXP.klaimMap();
+        var hadiahList = buka.length ? { ul: buka.map(function (x) { return x.nama + ' (' + x.xp + ' XP, ' + (x.tipe === 'fisik' ? (klaim[x.id] ? 'sudah diklaim' : 'siap diklaim') : 'lencana digital') + ')'; }), fontSize: 9.5 } : { text: 'Belum ada penghargaan yang terbuka.', italics: true, color: abu, fontSize: 9.5 };
+
+        var kiri = { width: '*', stack: [{ table: { widths: [105, 8, '*'], body: idRows }, layout: 'noBorders', fontSize: 9.5 }] };
+        var kolomId = [kiri];
+        if (denganFoto && sw.foto && /^data:image\/(png|jpe?g);base64,/.test(sw.foto)) kolomId.push({ width: 70, image: sw.foto, fit: [70, 90], alignment: 'right' });
+
+        return {
+            pageSize: 'A4', pageMargins: [40, 48, 40, 52],
+            info: { title: 'Buku Rapor Digital - ' + (sw.nama || 'Siswa'), author: 'Platform Argumentasi' },
+            content: [
+                { text: 'BUKU RAPOR DIGITAL', style: 'judul', alignment: 'center' },
+                { text: 'PLATFORM ARGUMENTASI • PEMBELAJARAN TEKS ARGUMENTASI', alignment: 'center', fontSize: 9, color: abu, margin: [0, 2, 0, 8] },
+                { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 2, lineColor: hijau }], margin: [0, 0, 0, 10] },
+                { text: 'IDENTITAS PESERTA DIDIK', style: 'bab' },
+                { columns: kolomId, columnGap: 10, margin: [0, 0, 0, 10] },
+                { text: 'A. CAPAIAN KOMPETENSI', style: 'bab' },
+                { table: { headerRows: 1, widths: [22, 105, 38, 34, 62, '*'], body: kompBody }, layout: 'lightHorizontalLines', fontSize: 9, margin: [0, 0, 0, 10] },
+                { text: 'B. PENCAPAIAN XP & GELAR', style: 'bab' },
+                { text: 'Gelar saat ini: Lv.' + D.lv.no + ' ' + D.lv.nama + (D.lv.berikut ? '   •   ' + D.lv.sisa + ' XP lagi menuju ' + D.lv.berikut.nama : ''), fontSize: 9.5, margin: [0, 0, 0, 4] },
+                { table: { widths: ['*', 110], body: xpBody }, layout: 'lightHorizontalLines', fontSize: 9.5, margin: [0, 0, 0, 10] },
+                { text: 'C. KEAKTIFAN BELAJAR', style: 'bab' },
+                { text: 'Hari belajar aktif: ' + h.aktif + ' hari   •   Streak saat ini: ' + ArgXP.streakAktif() + ' hari   •   Streak terbaik: ' + ArgXP.state().terbaik + ' hari', fontSize: 9.5, margin: [0, 0, 0, 10] },
+                { text: 'D. PENGHARGAAN', style: 'bab' },
+                Object.assign({ margin: [0, 0, 0, 10] }, hadiahList),
+                { text: 'E. CATATAN PEMBIMBING', style: 'bab' },
+                { text: catatanOtomatis(sw, h, D.lv, D.xp), fontSize: 9.5, margin: [0, 0, 0, 16], alignment: 'justify' },
+                { text: 'Dicetak pada ' + tglIndo(now), alignment: 'right', fontSize: 9, margin: [0, 0, 0, 10] },
+                {
+                    columns: ['Orang Tua / Wali', 'Peserta Didik', 'Guru / Pembimbing'].map(function (r, i) {
+                        return { width: '*', alignment: 'center', stack: [{ text: r, fontSize: 9.5 }, { text: '\n\n\n', fontSize: 9 }, { text: i === 1 ? '( ' + (sw.nama || '...........................') + ' )' : '( ........................... )', fontSize: 9.5 }] };
+                    }), unbreakable: true
+                }
+            ],
+            styles: {
+                judul: { fontSize: 20, bold: true, color: hijau },
+                bab: { fontSize: 10.5, bold: true, color: hijau, margin: [0, 4, 0, 4] },
+                th: { bold: true, fillColor: '#d1fae5', color: hijau, fontSize: 9, alignment: 'center' }
+            },
+            footer: function (cur, tot) { return { text: 'Dokumen dibuat otomatis oleh Platform Argumentasi • Halaman ' + cur + ' dari ' + tot, alignment: 'center', fontSize: 8, color: '#94a3b8', margin: [0, 14, 0, 0] }; }
+        };
+    }
+
+    window.unduhPdf = function () {
+        var btn = $('btnPdf'), txt = $('btnPdfTxt');
+        if (!window.pdfMake || !DATA) { toast('Pustaka PDF belum siap. Periksa koneksi internet lalu coba lagi.'); return; }
+        btn.disabled = true; txt.textContent = 'Menyusun rapor…';
+        var nama = 'Rapor-Argumentasi-' + ((DATA.sw.nama || 'Siswa').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'Siswa') + '.pdf';
+        function selesai(ok) { btn.disabled = false; txt.textContent = 'Unduh Rapor (PDF)'; if (ok) toast('Rapor berhasil dibuat ✔'); }
+        function coba(foto) {
+            try {
+                pdfMake.createPdf(buatDokumen(foto)).download(nama, function () { selesai(true); });
+                setTimeout(function () { if (btn.disabled) selesai(true); }, 4000);
+            } catch (e) {
+                console.error(e);
+                if (foto) { coba(false); } else { selesai(false); toast('Gagal membuat PDF. Coba muat ulang halaman.'); }
+            }
+        }
+        setTimeout(function () { coba(true); }, 60);
+    };
+
+    document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

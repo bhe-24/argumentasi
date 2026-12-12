@@ -63,7 +63,7 @@
             hari(kunci) { if (kunci === undefined || kunci === null) { const a = L.aktif(); return a ? S.hari[a] : null; } return S.hari[kunci] || null; },
             nama: () => localStorage.getItem('namaSiswaCendekia') || 'Siswa',
             xp: () => (parseInt(localStorage.getItem('latihanPointsCendekia') || '0') + parseInt(localStorage.getItem('kelasPointsArg') || '0')),
-            tambahXp(n) { localStorage.setItem('latihanPointsCendekia', String(parseInt(localStorage.getItem('latihanPointsCendekia') || '0') + n)); },
+            tambahXp(n) { localStorage.setItem('latihanPointsCendekia', String(parseInt(localStorage.getItem('latihanPointsCendekia') || '0') + n)); try { var _l = JSON.parse(localStorage.getItem('arg_xp_ledger_v1') || '[]'); _l.push({ t: Date.now(), s: 'latihan', xp: n, k: 'Latihan Analisis' }); localStorage.setItem('arg_xp_ledger_v1', JSON.stringify(_l.slice(-150))); } catch (e) {} },
             fmt(s) { s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); },
             menit: s => Math.max(1, Math.round(s / 60)),
             toast(msg, err) {

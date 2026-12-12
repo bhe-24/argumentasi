@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hadiah &amp; Bonus XP - Argumentasi</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="glass.css">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }</script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        .bar-fill { width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+        .road { position: relative; }
+        .road::before { content: ""; position: absolute; left: 23px; top: 8px; bottom: 8px; width: 3px; background: repeating-linear-gradient(to bottom, #cbd5e1 0 6px, transparent 6px 12px); }
+        .confetti { position: fixed; top: -12px; width: 8px; height: 14px; z-index: 100001; pointer-events: none; animation: fall 2.2s linear forwards; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+        .sheet-bg { background: rgba(2, 20, 15, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+<div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col sm:border-x border-slate-200 overflow-x-hidden">
+
+    <header class="bg-brand-green fixed w-full max-w-md z-50 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 active:scale-95 transition"><i class="fas fa-arrow-left text-sm"></i></a>
+            <h1 class="text-white font-bold text-sm tracking-wide">Hadiah &amp; Bonus XP</h1>
+        </div>
+        <a href="rapor.html" class="text-[11px] font-bold text-white bg-white/20 hover:bg-white/30 rounded-full px-3 py-1.5 flex items-center gap-1.5"><i class="fas fa-book text-amber-300"></i> Rapor</a>
+    </header>
+    <div class="h-[52px] bg-brand-green shrink-0"></div>
+
+    <!-- HERO: DOMPET XP + BONUS HARIAN -->
+    <section class="aurora px-4 pt-2 pb-16 text-white">
+        <div class="relative z-10 glass-dark rounded-3xl p-4 rise">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[.2em] text-white/65 font-semibold">Dompet XP</p>
+                    <p class="font-black text-4xl leading-none text-amber-300 mt-1"><span id="xpTotal">0</span><span class="text-sm font-bold text-white/70 ml-1">XP</span></p>
+                    <p id="lvNama" class="text-[11px] font-bold mt-1.5 text-white/90">-</p>
+                </div>
+                <div class="w-16 h-16 rounded-2xl bg-amber-400 text-amber-900 flex items-center justify-center text-3xl shadow-lg bob"><i id="lvIc" class="fas fa-seedling"></i></div>
+            </div>
+            <div class="h-2.5 bg-white/20 rounded-full overflow-hidden mt-3.5"><div id="lvBar" class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-400"></div></div>
+            <p id="lvInfo" class="text-[10px] text-white/75 mt-1.5">-</p>
+        </div>
+    </section>
+
+    <main class="-mt-10 px-4 relative z-20 pb-6 space-y-4 flex-grow">
+
+        <!-- BONUS HARIAN -->
+        <section class="glass rounded-3xl p-4 rise">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 text-white flex items-center justify-center shadow"><i class="fas fa-fire"></i></div>
+                    <div><p class="font-extrabold text-sm text-slate-800 leading-tight">Bonus Harian</p><p id="streakTxt" class="text-[10px] text-slate-500">Streak 0 hari</p></div>
+                </div>
+                <button id="btnHarian" onclick="klaimHarian()" class="shine bg-gradient-to-r from-amber-400 to-orange-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md active:scale-95 transition pulse-ring">Klaim +<span id="bonusXp">5</span> XP</button>
+            </div>
+            <div id="streakRow" class="grid grid-cols-7 gap-1.5 mt-3.5"></div>
+            <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">Buka aplikasi dan klaim setiap hari. Makin panjang streak, makin besar bonus. Bonus ekstra di hari ke-<b>3, 7, 14, dan 30</b>.</p>
+        </section>
+
+        <!-- JALUR HADIAH -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-4 rise">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fas fa-route text-emerald-500"></i> Jalur Hadiah</h2>
+                <span id="hadiahCount" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">0/6</span>
+            </div>
+            <div id="road" class="road space-y-3"></div>
+        </section>
+
+        <!-- CARA DAPAT XP -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-4 rise">
+            <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-3"><i class="fas fa-bolt text-amber-500"></i> Cara Mengumpulkan XP</h2>
+            <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+                <a href="latihan.html" class="rounded-2xl p-3 bg-purple-50 border border-purple-100 active:scale-95 transition"><i class="fas fa-gamepad text-purple-500 text-lg"></i><p class="font-bold text-slate-800 mt-1.5">Latihan Analisis</p><p class="text-slate-500 text-[10px] leading-snug">Semakin tinggi skor, semakin banyak XP.</p></a>
+                <a href="arena.html" class="rounded-2xl p-3 bg-emerald-50 border border-emerald-100 active:scale-95 transition"><i class="fas fa-bolt-lightning text-emerald-500 text-lg"></i><p class="font-bold text-slate-800 mt-1.5">Arena Argumen</p><p class="text-slate-500 text-[10px] leading-snug">Game kilat, maks. <span id="capGame">150</span> XP/hari.</p></a>
+                <a href="kreasi/index.html" class="rounded-2xl p-3 bg-rose-50 border border-rose-100 active:scale-95 transition"><i class="fas fa-lightbulb text-rose-500 text-lg"></i><p class="font-bold text-slate-800 mt-1.5">Ruang Kreasi</p><p class="text-slate-500 text-[10px] leading-snug">Menulis dan berkarya dengan bantuan AI.</p></a>
+                <a href="class.html" class="rounded-2xl p-3 bg-cyan-50 border border-cyan-100 active:scale-95 transition"><i class="fas fa-door-open text-cyan-500 text-lg"></i><p class="font-bold text-slate-800 mt-1.5">Masuk Kelas</p><p class="text-slate-500 text-[10px] leading-snug">Selesaikan misi dari gurumu, bonus dari guru juga bisa masuk.</p></a>
+            </div>
+        </section>
+
+        <section class="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-[10.5px] text-amber-900 leading-relaxed rise">
+            <p class="font-bold mb-1"><i class="fas fa-circle-info mr-1"></i>Ketentuan Hadiah</p>
+            <ul class="list-disc pl-4 space-y-0.5">
+                <li>Lencana digital otomatis muncul di Buku Rapor.</li>
+                <li>Hadiah fisik diklaim dengan <b>Kode Klaim</b>, lalu diverifikasi dan dikirim tim Argumentasi (melalui sekolah/pengumuman resmi).</li>
+                <li>Pelanggaran seperti memanipulasi XP dapat membatalkan hadiah.</li>
+                <li>Pengumuman cara pengambilan hadiah dikirim lewat Notifikasi aplikasi.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center shrink-0">
+        <img src="https://i.imgur.com/a9S8h2Z.png" alt="Logo" class="h-4 object-contain mx-auto mb-2 grayscale opacity-50">
+        <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi.</p>
+    </footer>
+</div>
+
+<!-- SHEET KACA KLAIM -->
+<div id="sheet" class="fixed inset-0 z-[9999] hidden sheet-bg items-end sm:items-center justify-center p-3" onclick="if(event.target===this)tutupSheet()">
+    <div class="glass-pop glass w-full max-w-sm rounded-3xl p-5 text-center" style="background:rgba(255,255,255,.82)">
+        <div id="shIc" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg bob"></div>
+        <h3 id="shJudul" class="font-extrabold text-slate-800 mt-3 text-base"></h3>
+        <p id="shKet" class="text-[11px] text-slate-500 mt-1 leading-relaxed"></p>
+        <div id="shKodeBox" class="mt-3.5 hidden">
+            <p class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Kode Klaim</p>
+            <div class="mt-1 bg-white border-2 border-dashed border-emerald-300 rounded-xl py-2 font-black text-emerald-700 tracking-wider text-sm select-all" id="shKode"></div>
+            <div class="mt-3 text-left space-y-2 bg-white/75 border border-slate-200 rounded-2xl p-3">
+                <p class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500"><i class="fas fa-truck-fast text-emerald-600 mr-1"></i>Data Pengiriman Hadiah</p>
+                <input id="shNama" type="text" placeholder="Nama lengkap penerima" class="w-full text-[11px] font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-emerald-500">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="shSekolah" type="text" placeholder="Sekolah / Kelas" class="w-full text-[11px] font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-emerald-500">
+                    <input id="shWa" type="tel" placeholder="No. WhatsApp" class="w-full text-[11px] font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-emerald-500">
+                </div>
+                <textarea id="shAlamat" rows="2" placeholder="Alamat lengkap pengiriman hadiah (jalan, kel/kec, kota, kode pos)..." class="w-full text-[11px] font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-2 outline-none focus:border-emerald-500 resize-none"></textarea>
+            </div>
+            <p class="text-[9.5px] text-slate-500 mt-2 leading-relaxed">Lengkapi data pengiriman lalu salin bukti klaim untuk dikirim ke tim/guru Argumentasi. Pantau Notifikasi untuk jadwal pengiriman.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+            <button onclick="tutupSheet()" class="bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl active:scale-95">Tutup</button>
+            <button id="shAksi" class="bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl active:scale-95"></button>
+        </div>
+    </div>
+</div>
+<div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100000] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl max-w-[90%] text-center"></div>
+
+<script src="xp-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 3000); }
+    function confetti() {
+        var warna = ['#f59e0b', '#10b981', '#ec4899', '#6366f1', '#22d3ee', '#ef4444'];
+        for (var i = 0; i < 44; i++) {
+            var s = document.createElement('span'); s.className = 'confetti';
+            s.style.left = Math.random() * 100 + 'vw'; s.style.background = warna[i % warna.length];
+            s.style.animationDelay = (Math.random() * 0.6) + 's'; s.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+            s.style.borderRadius = i % 3 ? '2px' : '50%';
+            document.body.appendChild(s); setTimeout(function (el) { el.remove(); }.bind(null, s), 3600);
+        }
+    }
+
+    function render() {
+        var xp = ArgXP.total(), lv = ArgXP.level(xp), st = ArgXP.state();
+        $('xpTotal').textContent = xp;
+        $('lvNama').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
+        $('lvIc').className = 'fas ' + lv.ikon;
+        $('lvInfo').textContent = lv.berikut ? lv.sisa + ' XP lagi menuju ' + lv.berikut.nama : 'Gelar tertinggi tercapai 🎉';
+        setTimeout(function () { $('lvBar').style.width = lv.persen + '%'; }, 120);
+        $('capGame').textContent = ArgXP.GAME_DAILY_CAP;
+
+        // Bonus harian
+        var streak = ArgXP.streakAktif(), sudah = ArgXP.sudahKlaimHariIni();
+        $('streakTxt').textContent = 'Streak ' + streak + ' hari' + (st.terbaik ? ' • terbaik ' + st.terbaik : '');
+        var btn = $('btnHarian'), nextStreak = sudah ? streak : streak + 1;
+        $('bonusXp').textContent = ArgXP.bonusHarianXp(Math.max(nextStreak, 1));
+        if (sudah) { btn.disabled = true; btn.className = 'bg-slate-200 text-slate-500 font-extrabold text-xs px-4 py-2.5 rounded-xl'; btn.textContent = 'Sudah diklaim ✔'; }
+        var row = ''; var mulai = sudah ? Math.max(streak - 6, 1) : Math.max(streak + 1 - 3, 1);
+        for (var i = 0; i < 7; i++) {
+            var hari = mulai + i, selesai = hari <= streak, hariIni = hari === (sudah ? streak : streak + 1);
+            var ms = ArgXP.STREAK_MILESTONE.filter(function (m) { return m.hari === hari; })[0];
+            row += '<div class="rounded-xl py-1.5 text-center border ' + (selesai ? 'bg-amber-100 border-amber-300' : hariIni ? 'bg-white border-orange-400' : 'bg-white/70 border-slate-200') + '"><p class="text-[8.5px] font-bold ' + (selesai ? 'text-amber-700' : 'text-slate-400') + '">H' + hari + '</p><i class="fas ' + (selesai ? 'fa-circle-check text-amber-500' : ms ? 'fa-gift text-rose-400' : 'fa-circle text-slate-200') + ' text-[13px] my-0.5"></i><p class="text-[8px] font-bold text-slate-500">' + (ms ? '+' + ms.xp : '+' + ArgXP.bonusHarianXp(hari)) + '</p></div>';
+        }
+        $('streakRow').innerHTML = row;
+
+        // Jalur hadiah
+        var klaim = ArgXP.klaimMap(), buka = 0;
+        var nextIdx = -1; ArgXP.HADIAH.forEach(function (h, i) { if (xp < h.xp && nextIdx < 0) nextIdx = i; });
+        $('road').innerHTML = ArgXP.HADIAH.map(function (h, i) {
+            var ok = xp >= h.xp, sdh = !!klaim[h.id]; if (ok) buka++;
+            var persen = ok ? 100 : (i === nextIdx ? Math.round(Math.max(0, (xp - (i ? ArgXP.HADIAH[i - 1].xp : 0)) / (h.xp - (i ? ArgXP.HADIAH[i - 1].xp : 0))) * 100) : 0);
+            var aksi;
+            if (!ok) aksi = '<span class="text-[10px] font-bold text-slate-400"><i class="fas fa-lock mr-1"></i>' + (h.xp - xp) + ' XP lagi</span>';
+            else if (h.tipe === 'digital') aksi = '<span class="text-[10px] font-bold text-emerald-600"><i class="fas fa-circle-check mr-1"></i>Terbuka di Rapor</span>';
+            else if (sdh) aksi = '<button onclick="bukaKlaim(\'' + h.id + '\')" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">Lihat Kode</button>';
+            else aksi = '<button onclick="bukaKlaim(\'' + h.id + '\')" class="shine text-[10px] font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1.5 rounded-lg shadow pulse-ring">Klaim</button>';
+            return '<div class="relative flex gap-3 items-center ' + (ok ? '' : 'opacity-80') + '"><div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-lg shrink-0 z-10 shadow ' + (ok ? '' : 'grayscale') + '" style="background:' + h.warna + '"><i class="fas ' + (ok ? h.ikon : 'fa-lock') + '"></i></div><div class="flex-1 min-w-0 glass rounded-2xl px-3 py-2.5" style="background:rgba(255,255,255,.7)"><div class="flex items-center justify-between gap-2"><p class="font-extrabold text-[12px] text-slate-800 leading-tight truncate">' + esc(h.nama) + '</p><span class="text-[9px] font-black text-amber-600 shrink-0">' + h.xp + ' XP</span></div><p class="text-[10px] text-slate-500 leading-snug mt-0.5">' + esc(h.ket) + '</p><div class="flex items-center justify-between mt-1.5 gap-2"><div class="h-1.5 bg-slate-100 rounded-full overflow-hidden flex-1"><div class="bar-fill h-full rounded-full" style="background:' + h.warna + '" data-w="' + persen + '"></div></div>' + aksi + '</div><span class="inline-block mt-1 text-[8.5px] font-bold px-1.5 py-0.5 rounded-full ' + (h.tipe === 'fisik' ? 'bg-rose-50 text-rose-600' : 'bg-sky-50 text-sky-600') + '">' + (h.tipe === 'fisik' ? 'Hadiah Fisik' : 'Lencana Digital') + '</span></div></div>';
+        }).join('');
+        $('hadiahCount').textContent = buka + '/' + ArgXP.HADIAH.length;
+        setTimeout(function () { document.querySelectorAll('[data-w]').forEach(function (el) { el.style.width = el.getAttribute('data-w') + '%'; }); }, 200);
+    }
+
+    window.klaimHarian = function () {
+        var r = ArgXP.klaimHarian();
+        if (!r.ok) { toast('Bonus hari ini sudah diklaim. Kembali lagi besok!'); return; }
+        confetti();
+        toast('+' + (r.xp + r.xpExtra) + ' XP' + (r.milestone.length ? ' • ' + r.milestone[0].label + ' tercapai! 🎉' : ' • Streak ' + r.streak + ' hari 🔥'));
+        render();
+    };
+
+    var aktifId = null;
+    window.bukaKlaim = function (id) {
+        var h = ArgXP.HADIAH.filter(function (x) { return x.id === id; })[0]; if (!h) return;
+        var r = ArgXP.klaim(id);
+        if (!r.ok) { toast(r.alasan || 'Tidak bisa klaim.'); return; }
+        aktifId = id;
+        $('shIc').style.background = h.warna; $('shIc').innerHTML = '<i class="fas ' + h.ikon + '"></i>';
+        $('shJudul').textContent = r.sudah ? h.nama : 'Selamat! ' + h.nama;
+        $('shKet').textContent = h.ket;
+        $('shKode').textContent = r.data.kode; $('shKodeBox').classList.remove('hidden');
+        var sw = ArgXP.siswa(), kirim = {};
+        try { kirim = JSON.parse(localStorage.getItem('arg_hadiah_kirim_v1') || '{}') || {}; } catch (e) {}
+        $('shNama').value = kirim.nama || sw.nama || '';
+        $('shSekolah').value = kirim.sekolah || sw.sekolah || '';
+        $('shWa').value = kirim.wa || localStorage.getItem('noHpSiswaCendekia') || '';
+        $('shAlamat').value = kirim.alamat || '';
+        var a = $('shAksi'); a.innerHTML = '<i class="fas fa-copy mr-1"></i>Simpan & Salin';
+        a.onclick = function () {
+            var dataKirim = {
+                nama: ($('shNama').value || '').trim(),
+                sekolah: ($('shSekolah').value || '').trim(),
+                wa: ($('shWa').value || '').trim(),
+                alamat: ($('shAlamat').value || '').trim()
+            };
+            try { localStorage.setItem('arg_hadiah_kirim_v1', JSON.stringify(dataKirim)); } catch (e) {}
+            var teksBukti = 'KLAIM HADIAH ARGUMENTASI\nHadiah: ' + h.nama + ' (' + h.xp + ' XP)\nKode Klaim: ' + r.data.kode + '\nNama: ' + (dataKirim.nama || '-') + '\nSekolah/Kelas: ' + (dataKirim.sekolah || '-') + '\nNo. WA: ' + (dataKirim.wa || '-') + '\nAlamat: ' + (dataKirim.alamat || '-');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teksBukti).then(function () { toast('Data disimpan & bukti klaim disalin ✔'); }, function () { toast('Data disimpan. Kode: ' + r.data.kode); });
+            else toast('Data disimpan. Kode: ' + r.data.kode);
+        };
+        $('sheet').classList.remove('hidden'); $('sheet').classList.add('flex');
+        if (!r.sudah) { confetti(); render(); }
+    };
+    window.tutupSheet = function () { $('sheet').classList.add('hidden'); $('sheet').classList.remove('flex'); };
+
+    document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>
