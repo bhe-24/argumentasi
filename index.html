@@ -80,6 +80,42 @@
         .splash-transition {
             transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
         }
+
+        /* ===== TUR PETUNJUK APLIKASI (SPOTLIGHT + BLUR) ===== */
+        .tour-blur-panel {
+            position: fixed;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 100050;
+            transition: opacity 0.25s ease;
+        }
+        .tour-spotlight-ring {
+            position: fixed;
+            z-index: 100055;
+            border-radius: 16px;
+            border: 2.5px solid #10b981;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 0 0 8px rgba(16, 185, 129, 0.32), 0 12px 28px rgba(0, 0, 0, 0.25);
+            background: transparent;
+            transition: top 0.32s cubic-bezier(0.22, 1, 0.36, 1), left 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tour-ring-pulse 2s ease-in-out infinite;
+        }
+        @keyframes tour-ring-pulse {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 0 0 7px rgba(16, 185, 129, 0.32), 0 10px 24px rgba(0, 0, 0, 0.22); }
+            50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.98), 0 0 0 11px rgba(16, 185, 129, 0.45), 0 14px 30px rgba(5, 150, 105, 0.32); }
+        }
+        .tour-tooltip {
+            position: fixed;
+            z-index: 100060;
+            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1), left 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        .tour-arrow-float {
+            animation: tour-arrow-bob 1.25s ease-in-out infinite;
+        }
+        @keyframes tour-arrow-bob {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-4px); }
+        }
     </style>
 </head>
 <body class="flex justify-center min-h-screen relative">
@@ -108,7 +144,7 @@
     </script>
     <!-- ======================================================== -->
 
-    <div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col overflow-x-hidden sm:border-x border-slate-200">
+    <div id="appMainFrame" class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col overflow-x-hidden sm:border-x border-slate-200">
 
         <header class="bg-brand-green fixed w-full max-w-md z-50 px-4 py-3 flex items-center gap-3 shadow-md" id="topHeader">
             <a href="index.html" class="shrink-0 bg-white/90 p-1 rounded-lg shadow-sm">
@@ -184,15 +220,15 @@
             </div>
         </div>
 
-        <div class="flex-grow overflow-y-auto hide-scrollbar pb-10">
+        <div id="homeScrollContainer" class="flex-grow overflow-y-auto hide-scrollbar pb-10">
             <div class="px-4 mt-6">
                 <div class="text-center mb-3">
                     <span class="bg-brand-light text-brand-dark text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider">Belajar Mandiri</span>
                 </div>
                 <!-- 2 Baris Atas Bawah (5 Kolom per Baris) -->
-                <div class="grid grid-cols-5 gap-y-4 gap-x-1">
+                <div id="gridBelajarMandiri" class="grid grid-cols-5 gap-y-4 gap-x-1">
                     <!-- 1. Teks Argumen -->
-                    <a href="teks.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="teks.html" data-tour="teks" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-brand-green">
                             <i class="fas fa-layer-group text-xl text-emerald-500"></i>
                         </div>
@@ -200,7 +236,7 @@
                     </a>
 
                     <!-- 2. Materi Umum -->
-                    <a href="materi.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="materi.html" data-tour="materi" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-indigo-400">
                             <i class="fas fa-book-bookmark text-xl text-indigo-500"></i>
                         </div>
@@ -208,7 +244,7 @@
                     </a>
 
                     <!-- 3. Artikel Berita -->
-                    <a href="artikel.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="artikel.html" data-tour="artikel" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-blue-400">
                             <i class="fas fa-newspaper text-xl text-blue-500"></i>
                         </div>
@@ -216,7 +252,7 @@
                     </a>
 
                     <!-- 4. Latihan Analisis -->
-                    <a href="latihan.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="latihan.html" data-tour="latihan" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-purple-400">
                             <i class="fas fa-gamepad text-xl text-purple-500"></i>
                         </div>
@@ -224,7 +260,7 @@
                     </a>
 
                     <!-- 5. Handout Buku -->
-                    <a href="handout.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="handout.html" data-tour="handout" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-amber-400">
                             <i class="fas fa-file-pdf text-xl text-amber-500"></i>
                         </div>
@@ -232,7 +268,7 @@
                     </a>
 
                     <!-- 6. Flipbook -->
-                    <a href="koleksi-flipbook.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="koleksi-flipbook.html" data-tour="flipbook" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-orange-400">
                             <i class="fas fa-book-open text-xl text-orange-500"></i>
                         </div>
@@ -240,7 +276,7 @@
                     </a>
 
                     <!-- 7. Ruang Kreasi -->
-                    <a href="kreasi/index.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="kreasi/index.html" data-tour="kreasi" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-rose-400">
                             <i class="fas fa-lightbulb text-xl text-rose-500"></i>
                         </div>
@@ -248,7 +284,7 @@
                     </a>
 
                     <!-- 8. Masuk Kelas -->
-                    <a href="class.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="class.html" data-tour="kelas" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-cyan-400">
                             <i class="fas fa-door-open text-xl text-cyan-500"></i>
                         </div>
@@ -256,7 +292,7 @@
                     </a>
 
                     <!-- 9. Profil (Langsung masuk ke profil.html) -->
-                    <a href="profil.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="profil.html" data-tour="profil" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-emerald-400">
                             <i class="fas fa-user-astronaut text-xl text-emerald-600"></i>
                         </div>
@@ -264,7 +300,7 @@
                     </a>
 
                     <!-- 10. Portal Guru -->
-                    <a href="login.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                    <a href="login.html" data-tour="guru" class="flex flex-col items-center group active:scale-95 transition-transform">
                         <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1 group-hover:border-slate-800">
                             <i class="fas fa-user-shield text-xl text-slate-700"></i>
                         </div>
@@ -456,6 +492,132 @@
         </div>
     </div>
 
+    <!-- ==================== POP-UP SELAMAT DATANG & INFO APLIKASI (PERTAMA KALI) ==================== -->
+    <div id="modalWelcomeTour" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm hidden z-[100050] flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div id="welcomeTourBox" class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-emerald-100 transform scale-95 transition-transform duration-300">
+            <!-- Header visual dengan GIF animasi + badge info (i) -->
+            <div class="bg-gradient-to-br from-emerald-600 via-brand-green to-teal-600 px-5 pt-5 pb-4 text-white relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+                <div class="absolute -left-4 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+                <div class="relative flex items-center gap-3.5">
+                    <div class="relative shrink-0">
+                        <img src="animasi-menarik.gif" alt="Animasi Argumentasi App" class="w-16 h-16 rounded-2xl object-cover bg-white shadow-lg border-2 border-white/80">
+                        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 border-2 border-white shadow-md flex items-center justify-center text-[11px] font-black absolute -bottom-1.5 -right-1.5" title="Informasi Aplikasi">
+                            <i class="fas fa-info"></i>
+                        </span>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1 text-[9.5px] font-extrabold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">
+                            <i class="fas fa-circle-info text-[10px]"></i> Info Aplikasi
+                        </span>
+                        <h3 class="font-extrabold text-base leading-snug mt-1">Selamat Datang di Argumentasi App!</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Isi informasi ringkas aplikasi -->
+            <div class="p-5">
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 text-sm shadow-xs mt-0.5">
+                        <i class="fas fa-info"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 leading-snug">Aplikasi Apa Ini?</p>
+                        <p class="text-[11px] text-slate-600 leading-relaxed mt-1">
+                            <strong>Argumentasi App</strong> adalah ruang belajar interaktif <strong>Teks Argumentasi</strong> untuk membaca contoh teks & berita, mengasah logika lewat <strong>Latihan HOTS & XP</strong>, menulis di Ruang Kreasi, hingga terhubung ke kelas gurumu.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl py-2 px-1.5">
+                        <i class="fas fa-book-open text-emerald-500 text-xs"></i>
+                        <p class="text-[9.5px] font-bold text-slate-700 mt-1 leading-tight">Baca & Pahami</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl py-2 px-1.5">
+                        <i class="fas fa-gamepad text-purple-500 text-xs"></i>
+                        <p class="text-[9.5px] font-bold text-slate-700 mt-1 leading-tight">Latihan HOTS</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl py-2 px-1.5">
+                        <i class="fas fa-door-open text-cyan-500 text-xs"></i>
+                        <p class="text-[9.5px] font-bold text-slate-700 mt-1 leading-tight">Ruang Kelas</p>
+                    </div>
+                </div>
+
+                <p class="text-[10.5px] text-slate-400 text-center mt-3.5 leading-snug">
+                    Ingin kenalan singkat dengan menu <strong class="text-slate-600">Belajar Mandiri</strong>?
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <button type="button" onclick="lewatiWelcomeTour()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs active:scale-95 transition">
+                        Skip
+                    </button>
+                    <button type="button" onclick="mulaiTurBelajarMandiri()" class="py-3 rounded-xl bg-brand-green hover:bg-brand-dark text-white font-bold text-xs shadow-md shadow-emerald-600/25 active:scale-95 transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-compass text-xs"></i> Ikuti Tur
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY TUR TERPANDU (SPOTLIGHT + BLUR + PANAH) ==================== -->
+    <div id="tourOverlay" class="hidden" aria-live="polite">
+        <!-- 4 Panel Blur mengelilingi kotak sorotan agar target tetap tajam & berwarna asli -->
+        <div id="tourBlurTop" class="tour-blur-panel"></div>
+        <div id="tourBlurBottom" class="tour-blur-panel"></div>
+        <div id="tourBlurLeft" class="tour-blur-panel"></div>
+        <div id="tourBlurRight" class="tour-blur-panel"></div>
+
+        <!-- Bingkai sorotan di atas ikon aktif (juga mencegah tap tidak sengaja keluar halaman) -->
+        <div id="tourSpotlightRing" class="tour-spotlight-ring" onclick="pantulTooltipTur()"></div>
+
+        <!-- Kartu Petunjuk & Panah Penunjuk -->
+        <div id="tourTooltip" class="tour-tooltip opacity-0">
+            <!-- Panah Penunjuk Dinamis (otomatis mengarah ke ikon yang disorot) -->
+            <div id="tourArrow" class="absolute pointer-events-none tour-arrow-float flex flex-col items-center">
+                <svg id="tourArrowSvg" width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+                    <path d="M14 2L25 16H3L14 2Z" fill="#ffffff" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xl border-2 border-emerald-400/90 p-4">
+                <!-- Baris atas: badge nomor langkah + tombol kembali -->
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div id="tourStepIconWrap" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm shrink-0 border border-emerald-100">
+                            <i id="tourStepIcon" class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span id="tourStepBadge" class="text-[9.5px] font-extrabold uppercase tracking-wider text-brand-green block leading-none">Belajar Mandiri · 1 / 10</span>
+                            <h4 id="tourStepTitle" class="font-extrabold text-slate-800 text-sm leading-tight truncate mt-0.5">Teks Argumen</h4>
+                        </div>
+                    </div>
+                    <button id="btnTourPrev" type="button" onclick="langkahTurSebelum()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-[11px] shrink-0 active:scale-95 transition hidden" title="Langkah sebelumnya">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+
+                <!-- Penjelasan fungsi ikon -->
+                <p id="tourStepDesc" class="text-[11.5px] text-slate-600 leading-relaxed"></p>
+
+                <!-- Bilah progres langkah -->
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
+                    <div id="tourProgressBar" class="h-full bg-brand-green rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Tombol aksi: Skip (langsung ke akhir) & Terus (langkah demi langkah) -->
+                <div class="flex items-center justify-between gap-2 mt-3.5">
+                    <button type="button" onclick="lewatiTur()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs active:scale-95 transition">
+                        Skip
+                    </button>
+                    <button id="btnTourNext" type="button" onclick="langkahTurBerikut()" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-green hover:bg-brand-dark text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+                        <span>Terus</span> <i class="fas fa-arrow-right text-[11px]"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL PUSAT NOTIFIKASI ==================== -->
     <div id="modalPusatNotifikasi" class="fixed inset-0 bg-black/60 hidden modal-z flex items-end sm:items-center justify-center opacity-0 transition-opacity duration-300 pb-0 sm:pb-10" onclick="if(event.target === this) NotifikasiApp.tutupPusatNotifikasi()">
         <div id="notifDrawerBox" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 transform translate-y-full sm:translate-y-0 transition-transform duration-300 relative max-h-[85vh] flex flex-col">
@@ -618,10 +780,14 @@
                     setTimeout(() => {
                         splashScreen.remove();
                         sessionStorage.setItem('splashSudahDilihat', 'true');
+                        if (typeof window.cekTampilkanWelcomeTour === 'function') window.cekTampilkanWelcomeTour();
                     }, 600);
                 }, 1200);
-            } else if (splashScreen) {
-                splashScreen.remove();
+            } else {
+                if (splashScreen) splashScreen.remove();
+                setTimeout(() => {
+                    if (typeof window.cekTampilkanWelcomeTour === 'function') window.cekTampilkanWelcomeTour();
+                }, 320);
             }
         });
 
@@ -642,6 +808,7 @@
         let deferredPrompt;
         const installPopup = document.getElementById('installPopup');
         const btnInstall = document.getElementById('btnInstall');
+        let tourSedangAktif = false;
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -652,8 +819,10 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            installPopup.classList.remove('popup-hide');
-            installPopup.classList.add('popup-show');
+            if (!tourSedangAktif) {
+                installPopup.classList.remove('popup-hide');
+                installPopup.classList.add('popup-show');
+            }
         });
 
         btnInstall.addEventListener('click', async () => {
@@ -670,6 +839,352 @@
             installPopup.classList.remove('popup-show');
             installPopup.classList.add('popup-hide');
         };
+
+        /* ==================== POP-UP SELAMAT DATANG & TUR PETUNJUK BELAJAR MANDIRI ==================== */
+        const TOUR_DONE_KEY = 'arg_tour_welcome_done_v1';
+        const TOUR_STEPS = [
+            {
+                key: 'teks',
+                title: 'Teks Argumen',
+                icon: 'fa-layer-group',
+                iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                desc: 'Kumpulan contoh teks argumentasi pilihan. Kamu bisa membaca, mempelajari struktur tesis-argumen-kesimpulan, dan melihat rangkuman AI.'
+            },
+            {
+                key: 'materi',
+                title: 'Materi Umum',
+                icon: 'fa-book-bookmark',
+                iconBoxCls: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+                desc: 'Pusat pencarian materi dan referensi edukasi terpercaya untuk memperluas pemahamanmu tentang konsep teks argumentasi.'
+            },
+            {
+                key: 'artikel',
+                title: 'Artikel Berita',
+                icon: 'fa-newspaper',
+                iconBoxCls: 'bg-blue-50 text-blue-600 border-blue-100',
+                desc: 'Bacaan artikel & berita faktual terkini agar kamu terlatih membedakan fakta objektif dan opini di kehidupan sehari-hari.'
+            },
+            {
+                key: 'latihan',
+                title: 'Latihan Analisis',
+                icon: 'fa-gamepad',
+                iconBoxCls: 'bg-purple-50 text-purple-600 border-purple-100',
+                desc: 'Latihan harian dengan Gacha materi! Berisi Pilihan Ganda HOTS, Bedah Struktur, Esai AI, dan Uji Berpikir Kritis untuk mengumpulkan XP.'
+            },
+            {
+                key: 'handout',
+                title: 'Handout Buku',
+                icon: 'fa-file-pdf',
+                iconBoxCls: 'bg-amber-50 text-amber-600 border-amber-100',
+                desc: 'Koleksi modul ajar dan handout PDF resmi yang bisa kamu baca maupun unduh sebagai bahan belajar pendamping.'
+            },
+            {
+                key: 'flipbook',
+                title: 'Flipbook',
+                icon: 'fa-book-open',
+                iconBoxCls: 'bg-orange-50 text-orange-600 border-orange-100',
+                desc: 'Buku bacaan digital interaktif yang halamannya dapat dibolak-balik secara visual layaknya membuka buku cetak.'
+            },
+            {
+                key: 'kreasi',
+                title: 'Ruang Kreasi',
+                icon: 'fa-lightbulb',
+                iconBoxCls: 'bg-rose-50 text-rose-600 border-rose-100',
+                desc: 'Tempat menuangkan gagasan dan menulis teks argumentasimu sendiri lengkap dengan evaluasi otomatis dan saran perbaikan.'
+            },
+            {
+                key: 'kelas',
+                title: 'Masuk Kelas',
+                icon: 'fa-door-open',
+                iconBoxCls: 'bg-cyan-50 text-cyan-600 border-cyan-100',
+                desc: 'Gabung ke ruang kelas gurumu menggunakan kode 6 digit atau pindai QR untuk mengerjakan misi dan latihan kelas.'
+            },
+            {
+                key: 'profil',
+                title: 'Profil',
+                icon: 'fa-user-astronaut',
+                iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                desc: 'Atur nama, foto profil, lihat Kartu Pelajar Digital, pantau total XP, serta akses menu Pengaturan aplikasi.'
+            },
+            {
+                key: 'guru',
+                title: 'Portal Guru',
+                icon: 'fa-user-shield',
+                iconBoxCls: 'bg-slate-100 text-slate-700 border-slate-200',
+                desc: 'Akses khusus untuk guru dan pendidik mengelola ruang kelas, mengunggah bahan ajar, serta memantau nilai siswa.'
+            }
+        ];
+
+        let tourStepIdx = -1;
+        let tourRafId = null;
+
+        function sembunyikanInstallSaatTur() {
+            if (installPopup && installPopup.classList.contains('popup-show')) {
+                installPopup.classList.remove('popup-show');
+                installPopup.classList.add('popup-hide');
+            }
+        }
+
+        function pulihkanInstallSetelahTur() {
+            if (deferredPrompt && installPopup && !tourSedangAktif) {
+                installPopup.classList.remove('popup-hide');
+                installPopup.classList.add('popup-show');
+            }
+        }
+
+        window.cekTampilkanWelcomeTour = function() {
+            const params = new URLSearchParams(window.location.search);
+            const forceParam = params.get('tour') === '1';
+            const forceSession = sessionStorage.getItem('arg_force_tour_once') === '1';
+            if (forceSession) sessionStorage.removeItem('arg_force_tour_once');
+
+            if (forceParam) {
+                try {
+                    params.delete('tour');
+                    const cleanQuery = params.toString();
+                    const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+                    window.history.replaceState({}, '', cleanUrl);
+                } catch (e) {}
+            }
+
+            const sudahSelesai = localStorage.getItem(TOUR_DONE_KEY) === 'true';
+            if (forceParam || forceSession || !sudahSelesai) {
+                bukaWelcomeTour();
+            }
+        };
+
+        window.bukaWelcomeTour = function() {
+            tourSedangAktif = true;
+            sembunyikanInstallSaatTur();
+            const modal = document.getElementById('modalWelcomeTour');
+            const box = document.getElementById('welcomeTourBox');
+            if (!modal || !box) return;
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            });
+        };
+
+        function tutupWelcomeTourModal() {
+            const modal = document.getElementById('modalWelcomeTour');
+            const box = document.getElementById('welcomeTourBox');
+            if (!modal || !box) return;
+            modal.classList.add('opacity-0');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 260);
+        }
+
+        window.lewatiWelcomeTour = function() {
+            localStorage.setItem(TOUR_DONE_KEY, 'true');
+            tutupWelcomeTourModal();
+            tourSedangAktif = false;
+            setTimeout(pulihkanInstallSetelahTur, 400);
+            showToast('Tur dilewati. Kamu bisa membukanya lagi di menu Pengaturan.');
+        };
+
+        window.mulaiTurBelajarMandiri = function() {
+            tutupWelcomeTourModal();
+            tourSedangAktif = true;
+            tourStepIdx = 0;
+
+            const scrollBox = document.getElementById('homeScrollContainer');
+            if (scrollBox) scrollBox.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                const overlay = document.getElementById('tourOverlay');
+                if (overlay) overlay.classList.remove('hidden');
+                tampilkanLangkahTur(0);
+            }, 260);
+        };
+
+        function getTargetIkonTur(idx) {
+            const step = TOUR_STEPS[idx];
+            if (!step) return null;
+            return document.querySelector(`#gridBelajarMandiri a[data-tour="${step.key}"]`) ||
+                   document.querySelectorAll('#gridBelajarMandiri > a')[idx] || null;
+        }
+
+        function posisikanTour() {
+            if (!tourSedangAktif || tourStepIdx < 0) return;
+            const target = getTargetIkonTur(tourStepIdx);
+            const ring = document.getElementById('tourSpotlightRing');
+            const tooltip = document.getElementById('tourTooltip');
+            const arrow = document.getElementById('tourArrow');
+            const arrowSvg = document.getElementById('tourArrowSvg');
+            const blurTop = document.getElementById('tourBlurTop');
+            const blurBottom = document.getElementById('tourBlurBottom');
+            const blurLeft = document.getElementById('tourBlurLeft');
+            const blurRight = document.getElementById('tourBlurRight');
+            if (!target || !ring || !tooltip) return;
+
+            const rect = target.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const padX = 6;
+            const padY = 6;
+
+            const L = Math.max(0, Math.round(rect.left - padX));
+            const T = Math.max(0, Math.round(rect.top - padY));
+            const R = Math.min(vw, Math.round(rect.right + padX));
+            const B = Math.min(vh, Math.round(rect.bottom + padY));
+            const W = Math.max(24, R - L);
+            const H = Math.max(24, B - T);
+
+            // 4 Panel Blur presisi (area di dalam [L..R, T..B] dibiarkan 100% tajam tanpa blur)
+            blurTop.style.cssText = `top:0;left:0;width:100vw;height:${T}px;`;
+            blurBottom.style.cssText = `top:${B}px;left:0;width:100vw;height:${Math.max(0, vh - B)}px;`;
+            blurLeft.style.cssText = `top:${T}px;left:0;width:${L}px;height:${H}px;`;
+            blurRight.style.cssText = `top:${T}px;left:${R}px;width:${Math.max(0, vw - R)}px;height:${H}px;`;
+
+            ring.style.left = `${L}px`;
+            ring.style.top = `${T}px`;
+            ring.style.width = `${W}px`;
+            ring.style.height = `${H}px`;
+
+            // Hitung batas horizontal mengikuti frame aplikasi agar rapi di HP maupun desktop
+            const appFrame = document.getElementById('appMainFrame');
+            const frameRect = appFrame ? appFrame.getBoundingClientRect() : { left: 0, right: vw };
+            const boundLeft = Math.max(12, frameRect.left + 12);
+            const boundRight = Math.min(vw - 12, frameRect.right - 12);
+            const tipWidth = Math.min(340, Math.max(250, boundRight - boundLeft));
+            tooltip.style.width = `${tipWidth}px`;
+
+            const targetCenterX = L + W / 2;
+            const tipLeft = Math.round(Math.max(boundLeft, Math.min(boundRight - tipWidth, targetCenterX - tipWidth / 2)));
+
+            const tipHeight = tooltip.offsetHeight || 190;
+            const gap = 18;
+            let placeBelow = true;
+            let tipTop = B + gap;
+
+            if (tipTop + tipHeight > vh - 12 && T - gap - tipHeight >= 12) {
+                placeBelow = false;
+                tipTop = Math.round(T - gap - tipHeight);
+            } else {
+                tipTop = Math.round(Math.min(vh - tipHeight - 12, Math.max(12, tipTop)));
+            }
+
+            tooltip.style.left = `${tipLeft}px`;
+            tooltip.style.top = `${tipTop}px`;
+            tooltip.classList.remove('opacity-0');
+
+            // Arahkan ujung panah tepat ke titik tengah horizontal ikon yang sedang disorot
+            if (arrow && arrowSvg) {
+                const arrowLeft = Math.round(Math.max(24, Math.min(tipWidth - 24, targetCenterX - tipLeft)));
+                arrow.style.left = `${arrowLeft}px`;
+                if (placeBelow) {
+                    arrow.style.top = '-15px';
+                    arrow.style.bottom = 'auto';
+                    arrowSvg.style.transform = 'rotate(0deg)';
+                } else {
+                    arrow.style.top = 'auto';
+                    arrow.style.bottom = '-15px';
+                    arrowSvg.style.transform = 'rotate(180deg)';
+                }
+            }
+        }
+
+        function tampilkanLangkahTur(idx) {
+            if (idx < 0 || idx >= TOUR_STEPS.length) return;
+            tourStepIdx = idx;
+            const step = TOUR_STEPS[idx];
+            const total = TOUR_STEPS.length;
+
+            document.getElementById('tourStepBadge').textContent = `Belajar Mandiri · ${idx + 1} / ${total}`;
+            document.getElementById('tourStepTitle').textContent = step.title;
+            document.getElementById('tourStepDesc').textContent = step.desc;
+            document.getElementById('tourProgressBar').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+            const iconWrap = document.getElementById('tourStepIconWrap');
+            const iconEl = document.getElementById('tourStepIcon');
+            if (iconWrap) iconWrap.className = `w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0 border ${step.iconBoxCls}`;
+            if (iconEl) iconEl.className = `fas ${step.icon}`;
+
+            const btnPrev = document.getElementById('btnTourPrev');
+            if (btnPrev) btnPrev.classList.toggle('hidden', idx === 0);
+
+            const btnNext = document.getElementById('btnTourNext');
+            if (btnNext) {
+                if (idx === total - 1) {
+                    btnNext.innerHTML = '<span>Selesai</span> <i class="fas fa-circle-check text-xs"></i>';
+                } else {
+                    btnNext.innerHTML = '<span>Terus</span> <i class="fas fa-arrow-right text-[11px]"></i>';
+                }
+            }
+
+            const target = getTargetIkonTur(idx);
+            if (target) {
+                const r = target.getBoundingClientRect();
+                if (r.top < 70 || r.bottom > window.innerHeight - 160) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(posisikanTour, 260);
+                }
+            }
+            requestAnimationFrame(posisikanTour);
+        }
+
+        window.langkahTurBerikut = function() {
+            if (tourStepIdx < TOUR_STEPS.length - 1) {
+                tampilkanLangkahTur(tourStepIdx + 1);
+            } else {
+                selesaiTur(false);
+            }
+        };
+
+        window.langkahTurSebelum = function() {
+            if (tourStepIdx > 0) {
+                tampilkanLangkahTur(tourStepIdx - 1);
+            }
+        };
+
+        window.lewatiTur = function() {
+            selesaiTur(true);
+        };
+
+        window.pantulTooltipTur = function() {
+            const tip = document.getElementById('tourTooltip');
+            if (!tip) return;
+            tip.style.transform = 'scale(1.02)';
+            setTimeout(() => { tip.style.transform = ''; }, 160);
+        };
+
+        function selesaiTur(isSkipped) {
+            localStorage.setItem(TOUR_DONE_KEY, 'true');
+            tourSedangAktif = false;
+            tourStepIdx = -1;
+            const overlay = document.getElementById('tourOverlay');
+            const tooltip = document.getElementById('tourTooltip');
+            if (tooltip) tooltip.classList.add('opacity-0');
+            if (overlay) overlay.classList.add('hidden');
+            setTimeout(pulihkanInstallSetelahTur, 350);
+            if (isSkipped) {
+                showToast('Tur selesai dilewati. Putar ulang kapan saja di Pengaturan.');
+            } else {
+                showToast('🎉 Tur Belajar Mandiri selesai! Selamat belajar.');
+            }
+        }
+
+        function jadwalkanPosisiTur() {
+            if (!tourSedangAktif || tourStepIdx < 0) return;
+            cancelAnimationFrame(tourRafId);
+            tourRafId = requestAnimationFrame(posisikanTour);
+        }
+
+        window.addEventListener('resize', jadwalkanPosisiTur);
+        window.addEventListener('scroll', jadwalkanPosisiTur, { passive: true });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', jadwalkanPosisiTur);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const scrollBox = document.getElementById('homeScrollContainer');
+            if (scrollBox) {
+                scrollBox.addEventListener('scroll', jadwalkanPosisiTur, { passive: true });
+            }
+        });
 
         /* ==================== FUNGSI LAINNYA ==================== */
         function cariMateri() {
