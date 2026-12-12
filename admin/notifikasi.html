@@ -209,7 +209,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, getDoc, deleteDoc, doc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // Konfigurasi Firebase
         const firebaseConfig = {
@@ -222,7 +223,21 @@
             measurementId: "G-590P9LLK7J"
         };
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getFirestore(app);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // Guard Autentikasi Admin
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = '../login.html'; return; }
+            try {
+                const uSnap = await getDoc(doc(db, 'users', user.uid));
+                const role = String((uSnap.exists() && uSnap.data().role) || '').toLowerCase();
+                if (!['admin', 'teacher', 'guru'].includes(role)) {
+                    window.location.href = '../index.html';
+                }
+            } catch (e) { window.location.href = '../login.html'; }
+        });
 
         // Periksa izin notifikasi perangkat saat ini
         function periksaIzin() {
@@ -274,9 +289,10 @@
 
                 let apiSuccess = false;
                 try {
+                    const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
                     const apiResp = await fetch('/api/notifikasi', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: 'Bearer ' + idToken } : {}) },
                         body: JSON.stringify(payload)
                     });
                     if (apiResp.ok) apiSuccess = true;
@@ -445,11 +461,11 @@
                             ${getCategoryPill(item.category)}
                             <span class="text-[9px] text-slate-400">${tgl}</span>
                         </div>
-                        <h4 class="text-xs font-bold text-slate-800 leading-snug mt-1">${item.title}</h4>
-                        <p class="text-[11px] text-slate-600 line-clamp-2">${item.body}</p>
+                        <h4 class="text-xs font-bold text-slate-800 leading-snug mt-1">${esc(item.title)}</h4>
+                        <p class="text-[11px] text-slate-600 line-clamp-2">${esc(item.body)}</p>
                         <div class="flex items-center justify-between pt-1 mt-1 border-t border-slate-200/50 text-[10px] text-slate-400">
-                            <span><i class="fas fa-link mr-1"></i>${item.url || 'index.html'}</span>
-                            <button onclick="hapusNotifikasi('${item.id}')" class="text-red-500 hover:text-red-700 p-1 font-semibold" title="Hapus Siaran">
+                            <span><i class="fas fa-link mr-1"></i>${esc(item.url || 'index.html')}</span>
+                            <button onclick="hapusNotifikasi('${esc(item.id)}')" class="text-red-500 hover:text-red-700 p-1 font-semibold" title="Hapus Siaran">
                                 <i class="fas fa-trash-can"></i>
                             </button>
                         </div>
@@ -459,14 +475,18 @@
                 container.innerHTML = html;
 
             } catch(err) {
-                container.innerHTML = `<p class="text-xs text-center text-red-500 py-4">Gagal memuat: ${err.message}</p>`;
+                container.innerHTML = `<p class="text-xs text-center text-red-500 py-4">Gagal memuat: ${esc(err.message)}</p>`;
             }
         };
 
         window.hapusNotifikasi = async function(id) {
             if (!confirm('Hapus siaran notifikasi ini?')) return;
             try {
-                await fetch(`/api/notifikasi?id=${id}`, { method: 'DELETE' });
+                const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+                await fetch(`/api/notifikasi?id=${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: idToken ? { Authorization: 'Bearer ' + idToken } : {}
+                });
                 try {
                     await deleteDoc(doc(db, "notifications", id));
                 } catch(e){}

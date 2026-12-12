@@ -1302,21 +1302,24 @@
             
             if(historyList.length > 0) {
                 let html = "";
+                const escHome = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                 historyList.forEach(cls => {
                     const isSelesai = (cls.status || '').toLowerCase() === 'selesai';
                     const bgClass = isSelesai ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600';
                     const borderHover = isSelesai ? 'hover:border-red-500' : 'hover:border-brand-green';
                     const statusText = isSelesai ? '<span class="text-red-500 font-bold ml-1">(Ditutup)</span>' : '';
                     const iconClass = isSelesai ? 'fa-door-closed' : 'fa-door-open';
+                    const safeId = escHome(cls.id);
+                    const safeNama = escHome(cls.nama || ('Kelas ' + cls.id));
 
                     html += `
-                    <button onclick="bukaOpsiKelas('${cls.id}', '${cls.nama || 'Kelas ' + cls.id}')" class="bg-white border border-slate-200 rounded-xl p-3 min-w-[200px] flex items-center gap-3 shadow-sm ${borderHover} transition-colors text-left active:scale-95 shrink-0">
+                    <button onclick="bukaOpsiKelas('${safeId}', '${safeNama}')" class="bg-white border border-slate-200 rounded-xl p-3 min-w-[200px] flex items-center gap-3 shadow-sm ${borderHover} transition-colors text-left active:scale-95 shrink-0">
                         <div class="w-10 h-10 ${bgClass} rounded-lg flex items-center justify-center shrink-0">
                             <i class="fas ${iconClass}"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <h4 class="font-bold text-slate-800 text-xs truncate">${cls.nama || 'Kelas ' + cls.id}</h4>
-                            <p class="text-[9px] text-slate-400 mt-0.5">Kode: ${cls.id} ${statusText}</p>
+                            <h4 class="font-bold text-slate-800 text-xs truncate">${safeNama}</h4>
+                            <p class="text-[9px] text-slate-400 mt-0.5">Kode: ${safeId} ${statusText}</p>
                         </div>
                     </button>`;
                 });

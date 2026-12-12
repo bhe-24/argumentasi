@@ -68,6 +68,68 @@
         #judulMateri { font-size: clamp(1.2rem, 5.4vw, 1.6rem); text-align: left; word-break: normal; overflow-wrap: break-word; }
         /* Cover menyesuaikan tiap HP */
         .cover-box { aspect-ratio: 16 / 10; max-height: 34dvh; }
+
+        /* ===== KURAWAL WARNA STRUKTUR ARGUMENTASI PADA TEKS ===== */
+        .struktur-group {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+            margin: 0.35rem 0 0.9rem;
+            padding: 0.55rem 0.7rem 0.55rem 0.35rem;
+            border-radius: 0.85rem;
+            background: var(--sg-bg, #ecfdf5);
+            border: 1px solid var(--sg-bd, #a7f3d0);
+            transition: all 0.25s ease;
+        }
+        .struktur-brace-col {
+            width: 18px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: stretch;
+        }
+        .struktur-brace-svg {
+            width: 16px;
+            height: 100%;
+            min-height: 46px;
+            display: block;
+            overflow: visible;
+        }
+        .struktur-body-col {
+            flex: 1;
+            min-width: 0;
+        }
+        .struktur-body-col p:last-child {
+            margin-bottom: 0;
+        }
+        .struktur-tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: var(--sg-accent, #059669);
+            padding: 2px 8px;
+            border-radius: 9999px;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+        }
+        .struktur-note {
+            font-family: 'Poppins', sans-serif;
+            font-size: 10px;
+            line-height: 1.45;
+            color: #475569;
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px dashed var(--sg-bd, #cbd5e1);
+            text-indent: 0 !important;
+        }
     </style>
 </head>
 <body class="flex justify-center min-h-screen bg-slate-50 sm:bg-slate-200">
@@ -129,6 +191,18 @@
                     <p class="text-[9px] text-slate-400 text-center mt-2 px-2"><i class="fab fa-youtube text-red-500 mr-1"></i> Video Referensi Materi</p>
                 </div>
 
+                <!-- Legenda Kurawal Struktur (muncul otomatis saat Bedah Struktur aktif) -->
+                <div id="strukturLegendBar" class="hidden mx-5 mb-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[9.5px] font-bold">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">{ Tesis</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">{ Argumen</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">{ Kesimpulan</span>
+                    </div>
+                    <button type="button" id="btnToggleKurawal" onclick="toggleKurawalStruktur()" class="shrink-0 text-[9.5px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:border-brand-green active:scale-95 transition">
+                        Sembunyikan
+                    </button>
+                </div>
+
                 <article id="readingContent" class="font-reading text-[1rem] content-body px-5"></article>
 
                 <div class="px-5 mt-6 pt-5 border-t border-slate-200">
@@ -142,26 +216,44 @@
                 </div>
 
                 <div class="mx-5 mt-3">
-                    <div id="resumeResult" class="hidden mb-3 bg-amber-50/60 border border-amber-100 rounded-xl p-4">
-                        <div class="flex items-center gap-2 mb-2.5 pb-2 border-b border-amber-100">
-                            <i class="fas fa-check-circle text-emerald-600 text-sm"></i>
-                            <h3 class="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex-1">Hasil Ringkasan AI</h3>
-                            <span id="resumeInfo" class="text-[8px] text-slate-400"></span>
+                    <div id="resumeResult" class="hidden mb-3 bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 pb-2 border-b border-emerald-200/70">
+                            <i class="fas fa-sitemap text-brand-green text-sm"></i>
+                            <h3 class="font-bold text-slate-800 text-[11px] uppercase tracking-wider flex-1">Bedah Struktur &amp; Ciri Teks</h3>
+                            <span id="resumeInfo" class="text-[8.5px] text-slate-400 font-semibold"></span>
                         </div>
-                        <h4 class="text-amber-600 font-bold text-[11px] mb-1 flex items-center gap-1.5"><i class="fas fa-list-ul"></i> Poin Utama</h4>
-                        <ul id="resumePoints" class="text-slate-600 text-[11px] space-y-1 list-disc pl-4 leading-relaxed marker:text-emerald-500 mb-3"></ul>
-                        <h4 class="text-brand-green font-bold text-[11px] mb-1 flex items-center gap-1.5"><i class="fas fa-info-circle"></i> Makna Bacaan</h4>
-                        <p id="resumeMakna" class="text-slate-600 text-[11px] leading-relaxed bg-white p-3 border border-slate-100 rounded-lg"></p>
+
+                        <div>
+                            <h4 class="text-brand-green font-bold text-[11px] mb-1.5 flex items-center gap-1.5"><i class="fas fa-route"></i> Susunan &amp; Pola Teks</h4>
+                            <p id="resumeMakna" class="text-slate-700 text-[11px] leading-relaxed bg-white p-3 border border-emerald-100 rounded-xl"></p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h4 class="text-blue-700 font-bold text-[11px] flex items-center gap-1.5"><i class="fas fa-code"></i> Peta Letak Struktur (Kurawal Warna)</h4>
+                                <button type="button" onclick="gulirKeTeksKurawal()" class="text-[9.5px] font-bold text-brand-green hover:underline">Lihat di Teks ↑</button>
+                            </div>
+                            <div id="strukturListSummary" class="space-y-1.5"></div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-amber-700 font-bold text-[11px] mb-1.5 flex items-center gap-1.5"><i class="fas fa-fingerprint"></i> Ciri-Ciri Teks Contoh Ini</h4>
+                            <ul id="resumePoints" class="text-slate-700 text-[11px] space-y-1.5 list-disc pl-4 leading-relaxed marker:text-emerald-500"></ul>
+                        </div>
                     </div>
+
                     <div id="resumeLoading" class="hidden mb-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
-                        <p class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2"><i class="fas fa-circle-notch fa-spin text-emerald-600"></i> Sedang meringkas...</p>
+                        <p class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2"><i class="fas fa-circle-notch fa-spin text-emerald-600"></i> Membedah struktur &amp; ciri teks argumentasi…</p>
                         <div class="space-y-2"><div class="sk h-3 w-full"></div><div class="sk h-3 w-5/6"></div><div class="sk h-3 w-4/6"></div></div>
                     </div>
-                    <p id="resumeError" class="hidden mb-3 text-[11px] text-red-500 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5"><i class="fas fa-exclamation-triangle mr-1"></i> Gagal meringkas. Silakan coba lagi.</p>
+                    <p id="resumeError" class="hidden mb-3 text-[11px] text-red-500 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5"><i class="fas fa-exclamation-triangle mr-1"></i> Gagal membedah struktur teks. Silakan coba lagi.</p>
 
                     <div class="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between shadow-sm">
-                        <div class="flex-1 mr-2"><p class="text-[11px] font-bold text-slate-800 leading-tight">Intisari Teks AI</p><p class="text-[9px] text-slate-500 mt-0.5">Ringkas poin penting bacaan ini.</p></div>
-                        <button id="btnResume" onclick="prosesResumeRealAPI()" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-4 py-2 rounded-lg transition-all active:scale-95 shadow flex items-center gap-1.5"><i class="fas fa-bolt text-amber-400 text-sm"></i> <span id="btnResumeLabel">Ringkas</span></button>
+                        <div class="flex-1 mr-2">
+                            <p class="text-[11px] font-bold text-slate-800 leading-tight">Bedah Struktur &amp; Ciri Teks</p>
+                            <p class="text-[9.5px] text-slate-500 mt-0.5">Tampilkan kurawal warna Tesis, Argumen, &amp; Kesimpulan di teks.</p>
+                        </div>
+                        <button id="btnResume" onclick="prosesResumeRealAPI()" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3.5 py-2 rounded-lg transition-all active:scale-95 shadow flex items-center gap-1.5"><i class="fas fa-wand-magic-sparkles text-amber-400 text-xs"></i> <span id="btnResumeLabel">Bedah Teks</span></button>
                     </div>
                 </div>
 
@@ -274,15 +366,178 @@
             root.querySelectorAll('img').forEach(i => i.setAttribute('draggable', 'false'));
         }
 
+        function sanitizeHtml(rawHtml) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = String(rawHtml || '');
+            tpl.content.querySelectorAll('script, object, embed, link, meta, style, form, input, button, textarea').forEach(el => el.remove());
+            tpl.content.querySelectorAll('*').forEach(el => {
+                [...el.attributes].forEach(attr => {
+                    const name = attr.name.toLowerCase();
+                    const val = String(attr.value || '').trim();
+                    if (name.startsWith('on') || name === 'srcdoc') {
+                        el.removeAttribute(attr.name);
+                    } else if ((name === 'href' || name === 'src') && /^\s*(javascript|vbscript):/i.test(val)) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+                if (el.tagName === 'IFRAME' && !youtubeId(el.getAttribute('src'))) {
+                    el.remove();
+                }
+            });
+            return tpl.innerHTML;
+        }
+
         const TTL = 24 * 60 * 60 * 1000;
-        const kunciRingkas = id => 'ringkasan_' + id;
+        const kunciRingkas = id => 'bedah_struktur_v2_' + id;
+        const STRUKTUR_STYLE = {
+            tesis:      { label: 'Tesis (Pendahuluan)',        short: 'Tesis',      accent: '#059669', bg: '#ecfdf5', bd: '#a7f3d0', chip: 'bg-emerald-600 text-white' },
+            argumen:    { label: 'Argumen & Bukti',            short: 'Argumen',    accent: '#2563eb', bg: '#eff6ff', bd: '#bfdbfe', chip: 'bg-blue-600 text-white' },
+            kesimpulan: { label: 'Kesimpulan (Penegasan Ulang)', short: 'Kesimpulan', accent: '#9333ea', bg: '#faf5ff', bd: '#e9d5ff', chip: 'bg-purple-600 text-white' }
+        };
+
+        let cachedRawReadingHtml = '';
+        let cachedBedahData = null;
+        let kurawalAktif = true;
+
+        function ambilDaftarParagrafBaca() {
+            const root = document.getElementById('readingContent');
+            if (!root) return [];
+            const nodes = [...root.children].filter(el => {
+                if (el.classList.contains('struktur-group')) return false;
+                if (el.tagName === 'P' || el.tagName === 'BLOCKQUOTE') {
+                    return el.textContent.replace(/\s+/g, ' ').trim().length >= 25;
+                }
+                return false;
+            });
+            return nodes;
+        }
+
+        function bukaBungkusKurawal() {
+            const root = document.getElementById('readingContent');
+            if (!root || !cachedRawReadingHtml) return;
+            root.innerHTML = cachedRawReadingHtml;
+        }
+
+        function buatSvgKurawal(color) {
+            // Kurawal kiri "{" presisi yang otomatis memanjang mengikuti tinggi kelompok paragraf
+            return `<svg class="struktur-brace-svg" viewBox="0 0 16 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M14,2 C7,2 7,9 7,18 L7,42 C7,47 4,50 1,50 C4,50 7,53 7,58 L7,82 C7,91 7,98 14,98" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>`;
+        }
+
+        function terapkanKurawalKeTeks(strukturParagraf) {
+            bukaBungkusKurawal();
+            if (!Array.isArray(strukturParagraf) || !strukturParagraf.length) return;
+            const paraNodes = ambilDaftarParagrafBaca();
+            if (!paraNodes.length) return;
+
+            const byIdx = new Map();
+            strukturParagraf.forEach(item => {
+                if (item && Number.isInteger(Number(item.index))) {
+                    const b = ['tesis', 'argumen', 'kesimpulan'].includes(item.bagian) ? item.bagian : 'argumen';
+                    byIdx.set(Number(item.index), { bagian: b, alasan: item.alasan || '' });
+                }
+            });
+
+            // Kelompokkan paragraf bersebelahan yang memiliki bagian struktur sama agar kurawal membungkus utuh
+            const groups = [];
+            paraNodes.forEach((node, idx) => {
+                const info = byIdx.get(idx) || { bagian: idx === 0 ? 'tesis' : (idx === paraNodes.length - 1 ? 'kesimpulan' : 'argumen'), alasan: '' };
+                const prev = groups[groups.length - 1];
+                if (prev && prev.bagian === info.bagian && prev.nodes[prev.nodes.length - 1].nextElementSibling === node) {
+                    prev.nodes.push(node);
+                    if (info.alasan && !prev.alasan.includes(info.alasan)) prev.alasan.push(info.alasan);
+                } else {
+                    groups.push({ bagian: info.bagian, firstIdx: idx, nodes: [node], alasan: info.alasan ? [info.alasan] : [] });
+                }
+            });
+
+            groups.forEach((g, gi) => {
+                const st = STRUKTUR_STYLE[g.bagian] || STRUKTUR_STYLE.argumen;
+                const wrap = document.createElement('div');
+                wrap.className = 'struktur-group';
+                wrap.id = `strukturGroup_${gi}`;
+                wrap.style.setProperty('--sg-accent', st.accent);
+                wrap.style.setProperty('--sg-bg', st.bg);
+                wrap.style.setProperty('--sg-bd', st.bd);
+
+                const braceCol = document.createElement('div');
+                braceCol.className = 'struktur-brace-col';
+                braceCol.innerHTML = buatSvgKurawal(st.accent);
+
+                const bodyCol = document.createElement('div');
+                bodyCol.className = 'struktur-body-col';
+                const tag = document.createElement('span');
+                tag.className = 'struktur-tag-pill';
+                tag.innerHTML = `<span>${esc(st.label)}</span>`;
+                bodyCol.appendChild(tag);
+
+                const firstNode = g.nodes[0];
+                firstNode.parentNode.insertBefore(wrap, firstNode);
+                g.nodes.forEach(n => bodyCol.appendChild(n));
+
+                if (g.alasan.length) {
+                    const note = document.createElement('div');
+                    note.className = 'struktur-note';
+                    note.innerHTML = `<b style="color:${st.accent}">Alasan:</b> ${esc(g.alasan[0])}`;
+                    bodyCol.appendChild(note);
+                }
+
+                wrap.appendChild(braceCol);
+                wrap.appendChild(bodyCol);
+            });
+        }
+
+        window.toggleKurawalStruktur = function() {
+            kurawalAktif = !kurawalAktif;
+            const btn = document.getElementById('btnToggleKurawal');
+            if (kurawalAktif && cachedBedahData) {
+                terapkanKurawalKeTeks(cachedBedahData.strukturParagraf);
+                if (btn) btn.textContent = 'Sembunyikan';
+            } else {
+                bukaBungkusKurawal();
+                if (btn) btn.textContent = 'Tampilkan Kurawal';
+            }
+        };
+
+        window.gulirKeTeksKurawal = function(groupIdx) {
+            const el = groupIdx !== undefined
+                ? document.getElementById(`strukturGroup_${groupIdx}`)
+                : document.getElementById('strukturLegendBar');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
         function tampilRingkasan(d, ts) {
-            document.getElementById('resumePoints').innerHTML = d.points.length ? d.points.map(p => `<li>${esc(p)}</li>`).join('') : '<li>Rangkuman berhasil diekstrak.</li>';
-            document.getElementById('resumeMakna').innerText = d.meaning || 'Teks telah berhasil dianalisis.';
+            cachedBedahData = d;
+            const ciriList = Array.isArray(d.ciriCiri) && d.ciriCiri.length ? d.ciriCiri : (Array.isArray(d.points) ? d.points : []);
+            document.getElementById('resumePoints').innerHTML = ciriList.length ? ciriList.map(p => `<li>${esc(p)}</li>`).join('') : '<li>Ciri teks argumentasi berhasil dianalisis.</li>';
+            document.getElementById('resumeMakna').innerText = d.susunan || d.meaning || 'Struktur teks telah berhasil dibedah.';
+
+            const sp = Array.isArray(d.strukturParagraf) ? d.strukturParagraf : [];
+            const sumEl = document.getElementById('strukturListSummary');
+            if (sumEl) {
+                sumEl.innerHTML = sp.length ? sp.map(item => {
+                    const st = STRUKTUR_STYLE[item.bagian] || STRUKTUR_STYLE.argumen;
+                    return `<div class="bg-white border rounded-xl p-2.5 flex items-start gap-2.5" style="border-color:${st.bd}">
+                        <span class="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full ${st.chip}">P${Number(item.index) + 1} · ${st.short}</span>
+                        <p class="text-[10.5px] text-slate-600 leading-snug flex-1">${esc(item.alasan || st.label)}</p>
+                    </div>`;
+                }).join('') : '<p class="text-[10.5px] text-slate-400">Penandaan kurawal aktif pada paragraf teks di atas.</p>';
+            }
+
+            if (sp.length) {
+                kurawalAktif = true;
+                terapkanKurawalKeTeks(sp);
+                const legend = document.getElementById('strukturLegendBar');
+                if (legend) legend.classList.remove('hidden');
+                const btnTgl = document.getElementById('btnToggleKurawal');
+                if (btnTgl) btnTgl.textContent = 'Sembunyikan';
+            }
+
             const sisa = Math.max(1, Math.round((TTL - (Date.now() - ts)) / 3600000));
             document.getElementById('resumeInfo').innerText = `Tersimpan ± ${sisa} jam`;
             document.getElementById('resumeResult').classList.remove('hidden');
-            document.getElementById('btnResumeLabel').innerText = 'Ringkas Ulang';
+            document.getElementById('btnResumeLabel').innerText = 'Bedah Ulang';
         }
         function muatRingkasanTersimpan(id) {
             try {
@@ -293,7 +548,7 @@
             } catch (e) {}
         }
         function bersihkanRingkasanLama() {
-            try { Object.keys(localStorage).filter(k => k.startsWith('ringkasan_')).forEach(k => { const o = JSON.parse(localStorage.getItem(k)); if (!o || Date.now() - o.ts > TTL) localStorage.removeItem(k); }); } catch (e) {}
+            try { Object.keys(localStorage).filter(k => k.startsWith('ringkasan_') || k.startsWith('bedah_struktur_v2_')).forEach(k => { const o = JSON.parse(localStorage.getItem(k)); if (!o || Date.now() - o.ts > TTL) localStorage.removeItem(k); }); } catch (e) {}
         }
     </script>
 
@@ -372,8 +627,9 @@
                 }
 
                 const body = document.getElementById('readingContent');
-                body.innerHTML = data.isi || data.konten || "<p>Isi teks belum dimasukkan.</p>";
+                body.innerHTML = sanitizeHtml(data.isi || data.konten || "<p>Isi teks belum dimasukkan.</p>");
                 rapikanKonten(body);
+                cachedRawReadingHtml = body.innerHTML;
 
                 const pustaka = (data.daftarPustaka || '').trim();
                 document.getElementById('daftarPustakaText').innerHTML = pustaka ? esc(pustaka).replace(/\n/g, '<br>') : '-';
@@ -442,18 +698,35 @@
             document.getElementById('resumeError').classList.add('hidden');
             document.getElementById('resumeLoading').classList.remove('hidden');
             try {
+                // Pastikan membaca teks murni tanpa catatan kurawal sebelumnya
+                bukaBungkusKurawal();
+                const paraNodes = ambilDaftarParagrafBaca();
+                const paragraf = paraNodes.map(el => el.textContent.replace(/\s+/g, ' ').trim());
                 const rawText = document.getElementById('readingContent').innerText || '';
                 const res = await fetch('/api/central', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ materiId: art.id || 'unknown', teksJudul: art.judul || '', teksIsi: rawText.trim().slice(0, 5000), action: "summarize" }),
+                    body: JSON.stringify({
+                        materiId: art.id || 'unknown',
+                        teksJudul: art.judul || '',
+                        teksIsi: rawText.trim().slice(0, 5000),
+                        paragraf,
+                        action: "summarize"
+                    }),
                     signal: AbortSignal.timeout(30000)
                 });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.detail_error || 'Server Error');
-                const hasil = { points: Array.isArray(data.points) ? data.points : [], meaning: data.meaning || '' };
+                const hasil = {
+                    susunan: data.susunan || data.meaning || '',
+                    ciriCiri: Array.isArray(data.ciriCiri) ? data.ciriCiri : (Array.isArray(data.points) ? data.points : []),
+                    strukturParagraf: Array.isArray(data.strukturParagraf) ? data.strukturParagraf : [],
+                    points: Array.isArray(data.points) ? data.points : [],
+                    meaning: data.meaning || ''
+                };
                 const ts = Date.now();
                 try { localStorage.setItem(kunciRingkas(art.id), JSON.stringify({ ts, data: hasil })); } catch (e) {}
                 tampilRingkasan(hasil, ts);
+                gulirKeTeksKurawal();
             } catch (e) {
                 console.error(e);
                 document.getElementById('resumeError').classList.remove('hidden');

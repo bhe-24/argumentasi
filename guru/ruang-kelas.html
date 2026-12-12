@@ -2,294 +2,757 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pusat Kendali Kelas - Argumentasi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pusat Kendali Kelas Guru - Argumentasi</title>
     <link rel="icon" type="image/png" href="../icon-192.png">
     <link rel="apple-touch-icon" href="../icon-192.png">
-    
-    <!-- Tailwind CSS -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                        display: ['Playfair Display', 'serif'],
-                    },
-                    colors: { 
-                        brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } 
-                    }
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], display: ['Playfair Display', 'serif'] },
+                    colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } }
                 }
             }
         }
     </script>
 
     <style>
-        body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; margin: 0; }
         .font-display { font-family: 'Playfair Display', serif; }
-        .texture-dots { background-image: radial-gradient(rgba(0,0,0,0.05) 1px, transparent 1px); background-size: 16px 16px; }
-
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Skeleton Animation */
-        .skeleton-pulse { animation: skeleton-loading 1.2s ease-in-out infinite alternate; }
-        @keyframes skeleton-loading { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+        .mobile-frame { width: 100%; max-width: 448px; height: 100vh; height: 100dvh; background: #f8fafc; display: flex; flex-direction: column; position: relative; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); overflow: hidden; }
+        .sk { position: relative; overflow: hidden; background: #e2e8f0; border-radius: .5rem; }
+        .sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: shimmer 1.4s infinite; }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+        .tab-btn { color: #64748b; border-bottom: 2.5px solid transparent; transition: all 0.2s; cursor: pointer; }
+        .tab-btn.active { color: #059669; border-bottom-color: #059669; font-weight: 700; }
+
+        .journey-line { position: relative; }
+        .journey-line::before { content: ''; position: absolute; top: 36px; bottom: 36px; left: 21px; width: 4px; background: #e2e8f0; border-radius: 10px; z-index: 0; }
+
+        .swipe-container { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .swipe-panel { width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; height: 100%; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; }
+
+        .rank-1 { background: linear-gradient(135deg, #fef08a, #f59e0b); color: #78350f; }
+        .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #1e293b; }
+        .rank-3 { background: linear-gradient(135deg, #fed7aa, #ea580c); color: #431407; }
+
+        .modal-backdrop { position: fixed; inset: 0; z-index: 99999; background: rgba(15,23,42,.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-backdrop.open { display: flex; }
+        #qrBox img, #qrBox canvas { margin: auto; border-radius: 8px; }
     </style>
 </head>
-<body class="flex justify-center h-screen h-[100dvh] overflow-hidden bg-slate-100">
+<body class="flex justify-center min-h-screen bg-slate-100">
 
-    <!-- CONTAINER UTAMA -->
-    <div class="w-full max-w-md bg-slate-50 relative h-full shadow-2xl flex flex-col sm:border-x border-slate-200 overflow-hidden">
-
-        <!-- HEADER STICKY -->
-        <header class="flex-shrink-0 bg-slate-900 border-b-4 border-amber-500 relative z-40">
-            <div class="absolute inset-0 texture-dots opacity-20 pointer-events-none"></div>
-            <div class="px-4 py-3 flex items-center justify-between relative z-10">
-                <a href="index.html" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors active:scale-95 border border-white/20">
-                    <i class="fas fa-arrow-left text-sm"></i>
-                </a>
-                
-                <div class="flex flex-col items-center flex-1 overflow-hidden px-2">
-                    <span class="text-[9px] font-bold text-amber-400 uppercase tracking-widest mb-0.5">Ruang Kelas Aktif</span>
-                    
-                    <!-- Skeleton Nama Kelas -->
-                    <div id="skeletonClassName" class="w-24 h-4 bg-white/20 rounded skeleton-pulse"></div>
-                    <!-- Real Nama Kelas -->
-                    <h1 class="font-bold text-white text-sm tracking-wide leading-tight truncate w-full text-center hidden" id="navClassName">Memuat...</h1>
+    <div class="mobile-frame sm:border-x border-slate-200">
+        <!-- HEADER KENDALI GURU (Selaras dengan Ruang Belajar Siswa) -->
+        <header class="shrink-0 bg-brand-green text-white px-3.5 py-3 flex items-center justify-between gap-2 shadow-md relative z-40">
+            <a href="index.html" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center shrink-0 active:scale-95 transition" aria-label="Kembali">
+                <i class="fas fa-chevron-left text-sm"></i>
+            </a>
+            <div class="flex-1 min-w-0 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                    <span class="text-[9px] font-extrabold text-emerald-100 uppercase tracking-widest">Kendali Guru</span>
+                    <span id="hdrStatusBadge" class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-white/20 text-white">Aktif</span>
                 </div>
-
-                <div class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm" title="Kode Kelas">
-                    <i class="fas fa-key text-emerald-400 text-xs"></i>
-                    <span class="text-white font-bold text-xs tracking-widest" id="classCodeDisplay">------</span>
-                </div>
+                <h1 id="navClassName" class="text-sm font-bold leading-tight truncate mt-0.5">Memuat Kelas…</h1>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="salinKode()" class="h-8 px-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white font-black text-[11px] tracking-widest active:scale-95 transition flex items-center gap-1" title="Salin Kode Kelas">
+                    <span id="classCodeDisplay">------</span>
+                    <i class="far fa-copy text-[9px]"></i>
+                </button>
+                <button type="button" onclick="bukaModalQR()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center active:scale-95 transition" title="QR Code Kelas">
+                    <i class="fas fa-qrcode text-xs"></i>
+                </button>
             </div>
         </header>
 
-        <!-- KONTEN UTAMA: SCROLLABLE AREA -->
-        <main class="flex-grow overflow-y-auto hide-scrollbar relative z-20 flex flex-col bg-slate-50">
-            
-            <!-- STATE: DASHBOARD KELAS -->
-            <div id="dashboardState" class="hidden w-full p-4 pb-10">
+        <!-- BAR STATISTIK & AKSI CEPAT GURU -->
+        <section class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2.5">
+            <div class="grid grid-cols-3 gap-2 text-center mb-2">
+                <div class="bg-slate-50 rounded-xl py-1.5 px-2 border border-slate-100">
+                    <span class="text-[8.5px] font-bold text-slate-400 uppercase block">Siswa</span>
+                    <b id="statTotalSiswa" class="text-xs font-extrabold text-slate-800">0</b>
+                </div>
+                <div class="bg-emerald-50/70 rounded-xl py-1.5 px-2 border border-emerald-100">
+                    <span class="text-[8.5px] font-bold text-emerald-600 uppercase block">Rata-Rata</span>
+                    <b id="statAvgSkor" class="text-xs font-extrabold text-emerald-800">0</b>
+                </div>
+                <div class="bg-amber-50/70 rounded-xl py-1.5 px-2 border border-amber-100">
+                    <span class="text-[8.5px] font-bold text-amber-600 uppercase block">Lulus ≥70</span>
+                    <b id="statLulusPct" class="text-xs font-extrabold text-amber-800">0%</b>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="btnPreviewSiswa" href="#" target="_blank" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i class="fas fa-eye text-emerald-400"></i> Pratinjau Siswa
+                </a>
+                <button id="btnToggleStatusKelas" type="button" onclick="toggleStatusKelas()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i class="fas fa-box-archive"></i> Arsipkan Kelas
+                </button>
+            </div>
+        </section>
 
-                <!-- BAGIAN: INFO KELAS (CP/TP) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5">
-                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-3 pb-2 border-b border-slate-100">
-                        <i class="fas fa-info-circle text-blue-500"></i> Informasi Target Pembelajaran
-                    </h3>
-                    <div class="space-y-3">
-                        <div>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Capaian Pembelajaran</p>
-                            <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed" id="infoCP">Memuat...</p>
+        <!-- 3 TAB SELARAS RUANG BELAJAR SISWA -->
+        <div class="flex border-b border-slate-200 bg-white shrink-0 sticky top-0 z-30">
+            <button type="button" onclick="switchTab('misi')" id="tabMisi" class="flex-1 py-2.5 text-[11px] font-semibold tab-btn active">6 Misi &amp; Soal</button>
+            <button type="button" onclick="switchTab('materi')" id="tabMateri" class="flex-1 py-2.5 text-[11px] font-semibold tab-btn">Materi &amp; Rubrik</button>
+            <button type="button" onclick="switchTab('klasemen')" id="tabKlasemen" class="flex-1 py-2.5 text-[11px] font-semibold tab-btn">Klasemen &amp; Nilai</button>
+        </div>
+
+        <!-- AREA SWIPE 3 PANEL -->
+        <main class="flex-1 min-h-0 relative overflow-hidden">
+            <div id="swipeContainer" class="swipe-container hide-scrollbar">
+
+                <!-- TAB 1: PETA 6 MISI & KONTROL GURU -->
+                <div id="panelMisi" class="swipe-panel px-4 py-4 hide-scrollbar bg-slate-50">
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl p-3.5 text-white mb-4 shadow-sm flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-sm">
+                            <i class="fas fa-sliders"></i>
                         </div>
-                        <div>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Tujuan Pembelajaran</p>
-                            <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed whitespace-pre-line" id="infoTP">Memuat...</p>
+                        <div class="min-w-0">
+                            <h2 class="font-display font-bold text-sm leading-tight">Kendali 6 Misi Belajar Siswa</h2>
+                            <p class="text-[10.5px] text-emerald-50 mt-0.5 leading-relaxed">Tinjau, tambah, atau sunting soal pada tiap misi. Anda juga dapat mengunci atau membuka misi secara langsung.</p>
                         </div>
+                    </div>
+
+                    <div id="missionControlsContainer" class="journey-line space-y-3.5 pb-6">
+                        <div class="sk h-24 w-full rounded-2xl"></div>
+                        <div class="sk h-24 w-full rounded-2xl"></div>
+                        <div class="sk h-24 w-full rounded-2xl"></div>
                     </div>
                 </div>
-                
-                <!-- BAGIAN: MATERI AI -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5">
-                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-1">
-                        <i class="fas fa-wand-magic-sparkles text-violet-500"></i> Kelola Materi & Latihan
-                    </h3>
-                    <p class="text-[10px] text-slate-500 mb-4 pb-2 border-b border-slate-100 leading-relaxed">Review, tambahkan, atau ubah soal yang dihasilkan AI untuk menyesuaikan dengan kebutuhan siswa.</p>
-                    
-                    <div class="grid grid-cols-2 gap-3" id="aiModulesContainer">
-                        <!-- Skeleton Loading Level -->
-                        <div class="bg-slate-50 h-28 rounded-xl skeleton-pulse border border-slate-100"></div>
-                        <div class="bg-slate-50 h-28 rounded-xl skeleton-pulse border border-slate-100"></div>
-                        <div class="bg-slate-50 h-28 rounded-xl skeleton-pulse border border-slate-100"></div>
-                        <div class="bg-slate-50 h-28 rounded-xl skeleton-pulse border border-slate-100"></div>
+
+                <!-- TAB 2: MATERI, PENGUMUMAN & RUBRIK GURU -->
+                <div id="panelMateri" class="swipe-panel px-4 py-4 hide-scrollbar bg-slate-50 space-y-4 pb-8">
+
+                    <!-- Pengumuman Guru ke Siswa -->
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                <i class="fas fa-bullhorn text-brand-green"></i> Pengumuman Guru untuk Siswa
+                            </h3>
+                            <span class="text-[9px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">Tampil di Ruang Siswa</span>
+                        </div>
+                        <textarea id="inPengumuman" rows="2" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-green bg-slate-50 focus:bg-white" placeholder="Tulis pesan/arahan (misal: Kerjakan Misi 1-3 sebelum pukul 14.00 WIB)…"></textarea>
+                        <button type="button" onclick="simpanPengumuman()" id="btnSimpanPengumuman" class="w-full py-2.5 rounded-xl bg-brand-green hover:bg-brand-dark text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-paper-plane text-[11px]"></i> Siarkan ke Ruang Kelas Siswa
+                        </button>
+                    </div>
+
+                    <!-- Akses Modul & PDF -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+                        <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 pb-2 border-b border-slate-100">
+                            <i class="fas fa-book-open text-blue-500"></i> Bahan Ajar &amp; Modul Kelas
+                        </h3>
+                        <div id="modulLinksBox" class="space-y-2">
+                            <div class="sk h-12 w-full rounded-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Kurikulum (CP, TP, Rubrik Esai AI, Ringkasan) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+                        <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 pb-2 border-b border-slate-100">
+                            <i class="fas fa-graduation-cap text-amber-500"></i> Sunting Target Kurikulum &amp; Rubrik AI
+                        </h3>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Capaian Pembelajaran (CP)</label>
+                            <textarea id="editCP" rows="2" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-green bg-slate-50 focus:bg-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tujuan Pembelajaran (TP)</label>
+                            <textarea id="editTP" rows="3" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-green bg-slate-50 focus:bg-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Rubrik Penilaian Esai AI Guru</label>
+                            <textarea id="editRubrik" rows="3" class="w-full text-xs p-2.5 rounded-xl border border-emerald-200 focus:outline-none focus:border-brand-green bg-emerald-50/40 focus:bg-white" placeholder="Kriteria penilaian khusus untuk AI saat memeriksa esai siswa…"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Ringkasan Modul Pintar</label>
+                            <textarea id="editRingkasan" rows="2" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-green bg-slate-50 focus:bg-white"></textarea>
+                        </div>
+                        <button type="button" onclick="simpanKurikulum()" id="btnSimpanKurikulum" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-save"></i> Simpan Kurikulum &amp; Rubrik
+                        </button>
                     </div>
                 </div>
 
-                <!-- BAGIAN: PAPAN PRESTASI (LEADERBOARD) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 p-3 flex items-center justify-between text-white">
-                        <h3 class="font-bold text-xs flex items-center gap-2"><i class="fas fa-trophy text-amber-300"></i> Papan Peringkat Siswa</h3>
+                <!-- TAB 3: KLASEMEN, PANTAUAN & REKAP NILAI -->
+                <div id="panelKlasemen" class="swipe-panel px-4 py-4 hide-scrollbar bg-slate-50 space-y-4 pb-8">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800 leading-tight">Klasemen &amp; Rekap Siswa</h3>
+                            <p class="text-[10px] text-slate-500">Ketuk nama siswa untuk lihat 6 nilai, beri bonus XP, atau kelola.</p>
+                        </div>
+                        <button type="button" onclick="eksporRekapCsv()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] px-3 py-2 rounded-xl shadow-xs active:scale-95 transition flex items-center gap-1.5">
+                            <i class="fas fa-file-excel"></i> Ekspor CSV
+                        </button>
                     </div>
-                    <div class="p-3 space-y-2" id="leaderboardList">
-                        <!-- Skeleton Leaderboard -->
-                        <div class="bg-slate-50 h-10 rounded-lg skeleton-pulse border border-slate-100"></div>
-                        <div class="bg-slate-50 h-10 rounded-lg skeleton-pulse border border-slate-100"></div>
+
+                    <!-- Top 3 Podium -->
+                    <div id="podiumBox" class="flex justify-center items-end gap-2 h-40 pt-4">
+                        <div class="sk h-full w-full rounded-2xl"></div>
+                    </div>
+
+                    <!-- Daftar Seluruh Siswa -->
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                        <div class="bg-slate-50 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Seluruh Siswa Kelas</span>
+                            <span id="countSiswaLbl" class="text-[10px] font-bold text-emerald-700">0 Siswa</span>
+                        </div>
+                        <div id="studentsListBox" class="divide-y divide-slate-100 p-2 space-y-1">
+                            <div class="sk h-12 w-full rounded-xl"></div>
+                        </div>
                     </div>
                 </div>
 
             </div>
         </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-slate-200 py-3 text-center shrink-0">
+            <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi · Pusat Kendali Guru</p>
+        </footer>
     </div>
 
-    <!-- Notifikasi Toast -->
-    <div id="toastContainer" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[100] flex flex-col gap-3 pointer-events-none w-[90%] max-w-sm"></div>
+    <!-- MODAL QR CODE -->
+    <div id="modalQR" class="modal-backdrop" onclick="if(event.target===this) tutupModal('modalQR')">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl relative">
+            <button type="button" onclick="tutupModal('modalQR')" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fas fa-times"></i></button>
+            <h3 id="qrTitle" class="font-bold text-slate-800 text-sm mt-1 truncate px-6">QR Kelas</h3>
+            <p class="text-[10px] text-slate-500 mt-0.5 mb-4">Minta siswa pindai QR atau masukkan kode</p>
+            <div class="bg-white p-3 rounded-2xl border-4 border-emerald-100 inline-block mb-3"><div id="qrBox" class="w-[180px] h-[180px] flex items-center justify-center"></div></div>
+            <div class="bg-slate-100 rounded-xl py-2 px-4 mb-4 border border-slate-200">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Kode Akses</span>
+                <b id="qrCodeTxt" class="text-2xl font-black text-slate-800 tracking-[0.2em]">------</b>
+            </div>
+            <button type="button" onclick="unduhQR()" class="w-full py-2.5 rounded-xl bg-brand-green text-white font-bold text-xs active:scale-95 transition"><i class="fas fa-download mr-1.5"></i>Unduh Gambar QR</button>
+        </div>
+    </div>
 
-    <!-- SCRIPT LOGIC (Multi-Page Navigation & Firebase) -->
+    <!-- MODAL DETAIL & KUASA GURU ATAS SISWA -->
+    <div id="modalSiswa" class="modal-backdrop" onclick="if(event.target===this) tutupModal('modalSiswa')">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl relative max-h-[88vh] flex flex-col">
+            <button type="button" onclick="tutupModal('modalSiswa')" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fas fa-times"></i></button>
+            <div class="text-center pb-3 border-b border-slate-100 shrink-0">
+                <div id="msAvatar" class="w-14 h-14 rounded-full mx-auto mb-2 overflow-hidden bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow"></div>
+                <h3 id="msNama" class="font-bold text-slate-800 text-base leading-tight">Nama Siswa</h3>
+                <p class="text-[11px] font-extrabold text-amber-600 mt-0.5"><i class="fas fa-bolt mr-1"></i><span id="msXp">0</span> XP · Rata-rata: <span id="msAvg">0</span></p>
+            </div>
+
+            <div class="overflow-y-auto hide-scrollbar py-3 space-y-3 flex-1">
+                <div>
+                    <p class="text-[9.5px] font-bold text-slate-400 uppercase tracking-wider mb-2">Rincian Nilai 6 Misi</p>
+                    <div id="msMisiList" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Bonus XP Guru -->
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2">
+                    <p class="text-[10px] font-bold text-amber-800 flex items-center gap-1.5"><i class="fas fa-gift"></i> Apresiasi Bonus XP Guru</p>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="beriBonusXp(10)" class="py-1.5 rounded-lg bg-white border border-amber-200 text-amber-800 font-bold text-[11px] hover:bg-amber-100 active:scale-95 transition">+10 XP</button>
+                        <button type="button" onclick="beriBonusXp(25)" class="py-1.5 rounded-lg bg-white border border-amber-200 text-amber-800 font-bold text-[11px] hover:bg-amber-100 active:scale-95 transition">+25 XP</button>
+                        <button type="button" onclick="beriBonusXp(50)" class="py-1.5 rounded-lg bg-white border border-amber-200 text-amber-800 font-bold text-[11px] hover:bg-amber-100 active:scale-95 transition">+50 XP</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 shrink-0">
+                <button type="button" onclick="keluarkanSiswaTerpilih()" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-user-minus"></i> Keluarkan Siswa dari Kelas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100000] flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, collection, query, orderBy, onSnapshot, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", projectId: "mading-cf676" };
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", authDomain: "mading-cf676.firebaseapp.com", projectId: "mading-cf676" });
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let classCodeGlobal = null;
-        let classDataGlobal = null;
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        // Custom Toast (Tidak menggunakan default Alert Browser)
-        window.showToast = function(msg, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-blue-600' : 'bg-slate-800');
-            const iconClass = type === 'error' ? 'fa-exclamation-circle' : (type === 'info' ? 'fa-info-circle' : 'fa-check-circle text-emerald-400');
-            
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center justify-center gap-2 transform translate-y-5 opacity-0 transition-all duration-300 pointer-events-auto w-full text-center`;
-            toast.innerHTML = `<i class="fas ${iconClass}"></i> ${msg}`;
-            
-            container.appendChild(toast);
-            
-            requestAnimationFrame(() => toast.classList.remove('translate-y-5', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-y-5', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+        const BAGIAN_MISI = [
+            { key: 'pilgan',   n: 'Pilihan Ganda',    type: 'Pemahaman', ic: 'fa-list-check',      bg: 'bg-emerald-50 text-emerald-600', dot: 'bg-emerald-500' },
+            { key: 'struktur', n: 'Bedah Struktur',   type: 'Analisis',  ic: 'fa-sitemap',         bg: 'bg-blue-50 text-blue-600',       dot: 'bg-blue-500' },
+            { key: 'esai',     n: 'Esai Argumentasi', type: 'Kreasi',    ic: 'fa-pen-fancy',       bg: 'bg-purple-50 text-purple-600',   dot: 'bg-purple-500' },
+            { key: 'kritis',   n: 'Uji Berpikir',     type: 'Kritis',    ic: 'fa-brain',           bg: 'bg-rose-50 text-rose-600',       dot: 'bg-rose-500' },
+            { key: 'peta',     n: 'Peta Argumen',     type: 'Teks',      ic: 'fa-diagram-project', bg: 'bg-amber-50 text-amber-600',     dot: 'bg-amber-500' },
+            { key: 'ilmiah',   n: 'Kata Ilmiah',      type: 'Kosa Kata', ic: 'fa-flask',           bg: 'bg-cyan-50 text-cyan-600',       dot: 'bg-cyan-500' }
+        ];
+        const MISI_KEYS = BAGIAN_MISI.map(b => b.key);
+        const XP_FIELDS = ['xp', 'xpTotal', 'totalXp', 'totalXP', 'points', 'poin', 'kelasPointsArg', 'kelasPoints', 'xpKelas'];
+
+        let classId = null;
+        let classData = null;
+        let studentsList = [];
+        let selectedStudent = null;
+
+        window.showToast = function(msg, isErr = false) {
+            const c = $('toastContainer');
+            const t = document.createElement('div');
+            t.className = `${isErr ? 'bg-red-600' : 'bg-slate-800'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-300 pointer-events-auto text-center`;
+            t.innerHTML = `<i class="fas ${isErr ? 'fa-exclamation-circle' : 'fa-check-circle text-emerald-400'}"></i> <span>${esc(msg)}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
         };
 
-        // 1. INIT: MENGAMBIL DATA KELAS DARI URL
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                const urlParams = new URLSearchParams(window.location.search);
-                classCodeGlobal = urlParams.get('id');
+        window.tutupModal = id => $(id).classList.remove('open');
 
-                if(!classCodeGlobal) {
-                    window.location.href = "index.html"; 
+        /* ===== TAB NAVIGASI SWIPE (Selaras Ruang Belajar Siswa) ===== */
+        const TABS = ['misi', 'materi', 'klasemen'];
+        let activeTab = 'misi';
+        window.switchTab = function(name) {
+            const idx = TABS.indexOf(name);
+            if (idx < 0) return;
+            activeTab = name;
+            TABS.forEach(t => {
+                const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                $('tab' + cap).classList.toggle('active', t === name);
+            });
+            const sc = $('swipeContainer');
+            sc.scrollTo({ left: idx * sc.clientWidth, behavior: 'smooth' });
+        };
+        $('swipeContainer').addEventListener('scroll', () => {
+            const sc = $('swipeContainer');
+            if (!sc.clientWidth) return;
+            const idx = Math.max(0, Math.min(2, Math.round(sc.scrollLeft / sc.clientWidth)));
+            if (TABS[idx] !== activeTab) {
+                activeTab = TABS[idx];
+                TABS.forEach(t => {
+                    const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                    $('tab' + cap).classList.toggle('active', t === activeTab);
+                });
+            }
+        }, { passive: true });
+
+        /* ===== PEMBACA XP & MISI FLEKSIBEL (IDENTIK DENGAN SISWA) ===== */
+        function sumXp(node, depth = 0) {
+            if (!node || typeof node !== 'object' || depth > 8) return 0;
+            let t = 0;
+            for (const k in node) {
+                const v = node[k];
+                if (k === 'xp' && (typeof v === 'number' || (typeof v === 'string' && v !== '' && !isNaN(v)))) t += Number(v);
+                else if (v && typeof v === 'object') t += sumXp(v, depth + 1);
+            }
+            return t;
+        }
+        function extractXp(d) {
+            let best = 0;
+            for (const k in d) {
+                const v = d[k];
+                let c = 0;
+                if (typeof v === 'number' || (typeof v === 'string' && v !== '' && !isNaN(v))) {
+                    if (XP_FIELDS.includes(k)) c = Number(v) || 0;
+                } else if (v && typeof v === 'object') {
+                    c = sumXp(v);
+                }
+                if (c > best) best = c;
+            }
+            return best + (Number(d.bonusXpGuru) || 0);
+        }
+        function collectMisi(node, out, depth = 0) {
+            if (!node || typeof node !== 'object' || depth > 8) return;
+            for (const k in node) {
+                const v = node[k];
+                if (v && typeof v === 'object') {
+                    if (MISI_KEYS.includes(k) && ('xp' in v || 'skor' in v)) {
+                        const old = out[k];
+                        if (!old || (Number(v.xp) || 0) >= (Number(old.xp) || 0)) out[k] = v;
+                    } else collectMisi(v, out, depth + 1);
+                }
+            }
+        }
+        function extractLatihan(d) {
+            const out = {};
+            collectMisi(d, out);
+            return out;
+        }
+        function avgSkorSiswa(lat) {
+            const vals = MISI_KEYS.map(k => lat[k] && Number(lat[k].skor)).filter(n => typeof n === 'number' && !isNaN(n));
+            return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        }
+
+        /* ===== AUTH & INIT ===== */
+        onAuthStateChanged(auth, async user => {
+            if (!user) { location.href = '../login.html'; return; }
+            classId = new URLSearchParams(location.search).get('id');
+            if (!classId) { location.href = 'index.html'; return; }
+
+            try {
+                const [cSnap, uSnap] = await Promise.all([
+                    getDoc(doc(db, 'classes', classId)),
+                    getDoc(doc(db, 'users', user.uid))
+                ]);
+                if (!cSnap.exists()) { location.href = 'index.html'; return; }
+                classData = cSnap.data();
+                const role = String((uSnap.exists() && uSnap.data().role) || '').toLowerCase();
+                if (role !== 'admin' && classData.guruId !== user.uid) {
+                    location.href = 'index.html';
                     return;
                 }
 
-                // Ambil Data Kelas
-                const docRef = doc(db, "classes", classCodeGlobal);
-                const docSnap = await getDoc(docRef);
-
-                if(docSnap.exists()) {
-                    classDataGlobal = docSnap.data();
-                    
-                    // Verifikasi bahwa user yang login adalah guru pemilik kelas ini atau admin
-                    const userDoc = await getDoc(doc(db, "users", user.uid));
-                    const userData = userDoc.data();
-                    if(userData.role !== 'admin' && classDataGlobal.guruId !== user.uid) {
-                        window.location.href = "index.html";
-                        return;
-                    }
-
-                    // Tampilkan Nama & Kode Kelas
-                    const navClassName = document.getElementById('navClassName');
-                    navClassName.innerText = classDataGlobal.namaKelas;
-                    navClassName.classList.remove('hidden');
-                    document.getElementById('skeletonClassName').classList.add('hidden');
-                    document.getElementById('classCodeDisplay').innerText = classCodeGlobal;
-                    
-                    // Isi Info Kelas
-                    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-                    document.getElementById('infoCP').innerHTML = esc(classDataGlobal.cp) || '-';
-                    document.getElementById('infoTP').innerHTML = esc(classDataGlobal.tp) || '-';
-
-                    // Tampilkan Dashboard
-                    document.getElementById('dashboardState').classList.remove('hidden');
-                    document.getElementById('dashboardState').classList.add('block');
-                    
-                    renderLatihanAI(classDataGlobal.aiPaket || null);
-                    mulaiListenerLeaderboard();
-                } else {
-                    window.location.href = "index.html";
-                }
-            } else {
-                window.location.href = '../login.html';
+                renderHeaderDanForm();
+                render6Misi();
+                muatTautanMateri();
+                mulaiListenerSiswa();
+            } catch (e) {
+                console.error(e);
+                showToast('Gagal memuat ruang kelas.', true);
             }
         });
 
-        // 2. RENDER MATERI & LATIHAN AI
-        function renderLatihanAI(aiPaket) {
-            const container = document.getElementById('aiModulesContainer');
-            
-            if(!aiPaket) {
-                container.innerHTML = `<div class="col-span-2 p-4 text-center text-slate-400 text-xs bg-slate-50 rounded-xl border border-slate-200">Data AI belum tersedia.</div>`;
-                return;
+        function renderHeaderDanForm() {
+            $('navClassName').textContent = classData.namaKelas || 'Ruang Kelas';
+            $('classCodeDisplay').textContent = classId;
+            $('btnPreviewSiswa').href = `../ruang_belajar_siswa.html?id=${encodeURIComponent(classId)}`;
+
+            const isArsip = classData.status === 'archived' || classData.status === 'selesai';
+            $('hdrStatusBadge').textContent = isArsip ? 'Arsip' : 'Aktif';
+            $('hdrStatusBadge').className = `text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${isArsip ? 'bg-amber-400 text-slate-900' : 'bg-white/20 text-white'}`;
+            const btnStatus = $('btnToggleStatusKelas');
+            btnStatus.innerHTML = isArsip
+                ? '<i class="fas fa-rotate-left"></i> Aktifkan Lagi'
+                : '<i class="fas fa-box-archive"></i> Arsipkan Kelas';
+
+            $('inPengumuman').value = classData.pengumumanGuru || '';
+            $('editCP').value = classData.cp || '';
+            $('editTP').value = classData.tp || '';
+            $('editRubrik').value = classData.rubrikEsai || '';
+            $('editRingkasan').value = (classData.aiPaket && classData.aiPaket.ringkasan) || '';
+        }
+
+        function render6Misi() {
+            const box = $('missionControlsContainer');
+            const paket = classData.aiPaket || {};
+            const locked = classData.lockedMissions || {};
+
+            box.innerHTML = BAGIAN_MISI.map(m => {
+                const mod = paket[m.key];
+                const jumlah = m.key === 'struktur' ? ((mod && mod.teks && mod.teks.length) || 0) : ((mod && mod.soal && mod.soal.length) || 0);
+                const satuan = m.key === 'struktur' ? 'kalimat' : 'soal';
+                const isLocked = !!locked[m.key];
+                const avgArr = studentsList.map(s => s.latihan[m.key] && Number(s.latihan[m.key].skor)).filter(n => typeof n === 'number' && !isNaN(n));
+                const avgTxt = avgArr.length ? `Rata-rata ${Math.round(avgArr.reduce((a, b) => a + b, 0) / avgArr.length)}` : `${avgArr.length} selesai`;
+
+                return `
+                <div class="relative pl-11">
+                    <div class="absolute left-[11px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-4 border-white ${isLocked ? 'bg-slate-400' : m.dot} shadow z-10"></div>
+                    <div class="bg-white rounded-2xl border ${isLocked ? 'border-slate-200 opacity-85' : 'border-slate-200 hover:border-brand-green'} p-3.5 shadow-xs transition">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl ${m.bg} flex items-center justify-center text-base shrink-0">
+                                <i class="fas ${isLocked ? 'fa-lock' : m.ic}"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-xs text-slate-800 truncate">${m.n}</h4>
+                                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${isLocked ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'}">${isLocked ? 'Dikunci' : `${jumlah} ${satuan}`}</span>
+                                </div>
+                                <p class="text-[9.5px] text-slate-400 font-semibold mt-0.5">${m.type} · ${avgTxt}</p>
+                                <div class="flex items-center gap-2 mt-2.5">
+                                    <a href="preview-latihan.html?id=${encodeURIComponent(classId)}&mod=${m.key}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold text-center active:scale-95 transition">
+                                        <i class="fas fa-pen-to-square mr-1"></i>Kelola Soal
+                                    </a>
+                                    <button type="button" onclick="toggleKunciMisi('${m.key}')" class="py-1.5 px-2.5 rounded-lg border text-[10px] font-bold active:scale-95 transition ${isLocked ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-amber-300'}">
+                                        <i class="fas ${isLocked ? 'fa-lock-open' : 'fa-lock'} mr-1"></i>${isLocked ? 'Buka' : 'Kunci'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function muatTautanMateri() {
+            const box = $('modulLinksBox');
+            let html = `
+                <a href="../kelas/view-teks.html?id=${encodeURIComponent(classId)}" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 hover:bg-emerald-50 transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <div><p class="text-xs font-bold text-emerald-900">Pratinjau Modul Pintar</p><p class="text-[9.5px] text-emerald-700">Tampilan materi di halaman siswa</p></div>
+                    </div>
+                    <i class="fas fa-external-link-alt text-emerald-500 text-xs"></i>
+                </a>`;
+            if (classData.handoutId) {
+                try {
+                    const hSnap = await getDoc(doc(db, 'handouts', classData.handoutId));
+                    if (hSnap.exists() && hSnap.data().fileUrl) {
+                        const url = hSnap.data().fileUrl;
+                        if (/^https:\/\//i.test(url)) {
+                            html += `
+                            <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-rose-300 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs"><i class="fas fa-file-pdf"></i></div>
+                                    <div><p class="text-xs font-bold text-slate-800">File PDF Modul Asli</p><p class="text-[9.5px] text-slate-500">Buka dokumen bahan ajar kelas</p></div>
+                                </div>
+                                <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+                            </a>`;
+                        }
+                    }
+                } catch (e) {}
+            }
+            box.innerHTML = html;
+        }
+
+        function mulaiListenerSiswa() {
+            onSnapshot(collection(db, `classes/${classId}/students`), snap => {
+                studentsList = snap.docs.map(d => {
+                    const data = d.data() || {};
+                    const latihan = extractLatihan(data);
+                    const xp = extractXp(data);
+                    return {
+                        id: d.id,
+                        nama: data.nama || data.namaLengkap || 'Siswa',
+                        fotoUrl: data.fotoUrl || data.fotoProfil || data.foto || '',
+                        xp,
+                        bonusXpGuru: Number(data.bonusXpGuru) || 0,
+                        latihan,
+                        avg: avgSkorSiswa(latihan),
+                        doneCount: Object.keys(latihan).length
+                    };
+                }).sort((a, b) => (b.xp - a.xp) || a.nama.localeCompare(b.nama));
+
+                renderStatistikDanKlasemen();
+                render6Misi();
+                if (selectedStudent) {
+                    const fresh = studentsList.find(x => x.id === selectedStudent.id);
+                    if (fresh) { selectedStudent = fresh; isiModalSiswa(fresh); }
+                }
+            });
+        }
+
+        function getAvatarHtml(s) {
+            const fb = `https://ui-avatars.com/api/?name=${encodeURIComponent(s.nama || 'S')}&background=059669&color=fff&bold=true&size=96`;
+            const src = s.fotoUrl && (/^(https?:|data:image\/)/i.test(s.fotoUrl)) ? s.fotoUrl : fb;
+            return `<img src="${esc(src)}" class="w-full h-full object-cover" alt="${esc(s.nama)}" onerror="this.onerror=null;this.src='${fb}';">`;
+        }
+
+        function renderStatistikDanKlasemen() {
+            const total = studentsList.length;
+            const scored = studentsList.filter(s => s.avg > 0);
+            const avgAll = scored.length ? Math.round(scored.reduce((a, b) => a + b.avg, 0) / scored.length) : 0;
+            const lulus = studentsList.filter(s => s.avg >= 70 || s.xp >= 70).length;
+            const pct = total ? Math.round((lulus / total) * 100) : 0;
+
+            $('statTotalSiswa').textContent = total;
+            $('statAvgSkor').textContent = avgAll;
+            $('statLulusPct').textContent = pct + '%';
+            $('countSiswaLbl').textContent = `${total} Siswa`;
+
+            // Podium Top 3
+            const podiumBox = $('podiumBox');
+            const top3 = studentsList.slice(0, 3);
+            if (!top3.length) {
+                podiumBox.innerHTML = '<div class="w-full bg-white rounded-2xl border border-dashed border-slate-300 py-8 text-center text-xs text-slate-400">Belum ada siswa yang bergabung.</div>';
+            } else {
+                const slots = [
+                    top3[1] ? { s: top3[1], idx: 1, r: 2, c: 'rank-2', h: 'h-28' } : null,
+                    top3[0] ? { s: top3[0], idx: 0, r: 1, c: 'rank-1', h: 'h-36' } : null,
+                    top3[2] ? { s: top3[2], idx: 2, r: 3, c: 'rank-3', h: 'h-24' } : null
+                ];
+                podiumBox.innerHTML = slots.map(sl => {
+                    if (!sl) return '<div class="flex-1"></div>';
+                    return `
+                    <button type="button" onclick="bukaModalSiswa(${sl.idx})" class="flex-1 ${sl.h} ${sl.c} rounded-t-xl flex flex-col items-center justify-end p-2 pb-2.5 shadow-md relative active:scale-95 transition">
+                        <div class="absolute -top-5 w-11 h-11 rounded-full bg-white border-3 border-white shadow overflow-hidden">${getAvatarHtml(sl.s)}</div>
+                        <span class="font-bold text-[10.5px] leading-tight line-clamp-1 w-full text-center mt-2">${esc(sl.s.nama.split(' ')[0])}</span>
+                        <span class="text-[9px] font-black opacity-85">${sl.s.xp} XP</span>
+                        <span class="absolute top-1.5 right-2 text-[9px] font-black opacity-55">#${sl.r}</span>
+                    </button>`;
+                }).join('');
             }
 
-            const formatWaktu = s => Math.max(1, Math.round(s / 60)) + " mnt";
-            
-            const BAGIAN = [
-                { key: 'pilgan', n: 'Pilihan Ganda', ic: 'fa-circle-check', c: 'blue', d: 'Soal bertingkat s.d HOTS', meta: p => `${(p.pilgan?.soal || []).length} soal · ${formatWaktu(p.pilgan?.total || 300)}` },
-                { key: 'struktur', n: 'Bedah Struktur', ic: 'fa-layer-group', c: 'amber', d: 'Labeli struktur argumen', meta: p => `${(p.struktur?.teks || []).length} baris · ${formatWaktu(p.struktur?.waktu || 180)}` },
-                { key: 'esai', n: 'Esai Argumentasi', ic: 'fa-pen-nib', c: 'emerald', d: 'Jawab dengan analisis logis', meta: p => `${(p.esai?.soal || []).length} soal · ${formatWaktu(p.esai?.total || 300)}` },
-                { key: 'kritis', n: 'Uji Berpikir', ic: 'fa-brain', c: 'rose', d: 'Teori & logika penalaran', meta: p => `${(p.kritis?.soal || []).length} soal · ${formatWaktu(p.kritis?.total || 300)}` }
-            ];
-
-            let html = "";
-            BAGIAN.forEach((b, i) => {
-                const url = `preview-latihan.html?id=${classCodeGlobal}&mod=${b.key}`;
-                html += `
-                <a href="${url}" class="group bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col active:scale-95 transition-transform hover:border-violet-300 relative overflow-hidden">
-                    <div class="absolute -right-4 -bottom-4 opacity-5 text-4xl group-hover:scale-125 transition-transform group-hover:rotate-12 group-hover:text-violet-500"><i class="fas ${b.ic}"></i></div>
-                    <div class="w-8 h-8 rounded-lg bg-${b.c}-100 text-${b.c}-600 flex items-center justify-center text-sm mb-2 shadow-sm relative z-10"><i class="fas ${b.ic}"></i></div>
-                    <h4 class="font-bold text-[11px] text-slate-800 leading-tight mb-1 relative z-10">${b.n}</h4>
-                    <p class="text-[9px] text-slate-500 leading-snug flex-grow relative z-10">${b.d}</p>
-                    <div class="mt-2 relative z-10 flex justify-between items-center">
-                        <span class="text-[9px] font-bold text-slate-400 bg-white/80 w-max px-2 py-0.5 rounded-full border border-slate-100">${b.meta(aiPaket)}</span>
-                        <span class="text-[9px] font-bold text-violet-500 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">Review <i class="fas fa-arrow-right"></i></span>
+            // Daftar Seluruh Siswa
+            const listBox = $('studentsListBox');
+            if (!studentsList.length) {
+                listBox.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">Bagikan kode atau QR kelas agar siswa bergabung.</p>';
+                return;
+            }
+            listBox.innerHTML = studentsList.map((s, idx) => `
+                <button type="button" onclick="bukaModalSiswa(${idx})" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 active:scale-[0.99] transition text-left">
+                    <span class="w-6 text-center text-[11px] font-extrabold text-slate-400 shrink-0">#${idx + 1}</span>
+                    <div class="w-9 h-9 rounded-full overflow-hidden bg-slate-200 shrink-0">${getAvatarHtml(s)}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">${esc(s.nama)}</p>
+                        <p class="text-[9.5px] text-slate-400">${s.doneCount}/6 misi · Rata-rata <b class="${s.avg >= 70 ? 'text-emerald-600' : 'text-amber-600'}">${s.avg}</b></p>
                     </div>
-                </a>`;
-            });
-            container.innerHTML = html;
+                    <span class="text-[10px] font-black bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full shrink-0">${s.xp} XP</span>
+                </button>`).join('');
         }
 
-        // 3. LEADERBOARD REALTIME LISTENER
-        function mulaiListenerLeaderboard() {
-            const board = document.getElementById('leaderboardList');
-            
-            // Urutkan siswa berdasarkan XP terbanyak
-            const qStudent = query(collection(db, `classes/${classCodeGlobal}/students`), orderBy("xp", "desc"));
-            
-            onSnapshot(qStudent, (snapshot) => {
-                if(snapshot.empty) {
-                    board.innerHTML = '<div class="text-center text-[10px] text-slate-400 p-3">Belum ada aktivitas.</div>';
-                    return;
-                }
-                
-                let html = "";
-                let rank = 1;
-                
-                snapshot.forEach(doc => {
-                    const d = doc.data();
-                    let rankIco = `<span class="font-bold text-slate-400 w-4 text-center text-xs">${rank}</span>`;
-                    
-                    if(rank === 1) rankIco = `<i class="fas fa-crown text-amber-500 w-4 text-center text-xs"></i>`;
-                    else if(rank === 2) rankIco = `<i class="fas fa-medal text-slate-400 w-4 text-center text-xs"></i>`;
-                    else if(rank === 3) rankIco = `<i class="fas fa-medal text-amber-700 w-4 text-center text-xs"></i>`;
-                    
-                    html += `
-                    <div class="flex justify-between items-center bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-100">
-                        <div class="flex items-center gap-2 text-[11px]">
-                            ${rankIco}
-                            <span class="font-bold text-slate-700 truncate w-32">${d.nama}</span>
-                        </div>
-                        <span class="text-[9px] font-black bg-amber-100 text-amber-600 px-1.5 py-0.5 rounded">${d.xp} XP</span>
-                    </div>`;
-                    rank++;
-                });
-                
-                board.innerHTML = html;
-            });
+        /* ===== AKSI KENDALI GURU ===== */
+        window.toggleKunciMisi = async function(key) {
+            const locked = Object.assign({}, classData.lockedMissions || {});
+            locked[key] = !locked[key];
+            try {
+                await updateDoc(doc(db, 'classes', classId), { lockedMissions: locked });
+                classData.lockedMissions = locked;
+                render6Misi();
+                showToast(locked[key] ? 'Misi dikunci untuk siswa.' : 'Misi dibuka kembali untuk siswa.');
+            } catch (e) {
+                showToast('Gagal mengubah kunci misi.', true);
+            }
+        };
+
+        window.toggleStatusKelas = async function() {
+            const isArsip = classData.status === 'archived' || classData.status === 'selesai';
+            const nextStatus = isArsip ? 'active' : 'archived';
+            try {
+                await updateDoc(doc(db, 'classes', classId), { status: nextStatus, updatedAt: serverTimestamp() });
+                classData.status = nextStatus;
+                renderHeaderDanForm();
+                showToast(nextStatus === 'active' ? 'Kelas diaktifkan kembali!' : 'Kelas berhasil diarsipkan.');
+            } catch (e) {
+                showToast('Gagal mengubah status kelas.', true);
+            }
+        };
+
+        window.simpanPengumuman = async function() {
+            const txt = $('inPengumuman').value.trim();
+            const btn = $('btnSimpanPengumuman');
+            btn.disabled = true;
+            try {
+                await updateDoc(doc(db, 'classes', classId), { pengumumanGuru: txt, pengumumanAt: Date.now() });
+                classData.pengumumanGuru = txt;
+                showToast(txt ? 'Pengumuman disiarkan ke ruang belajar siswa!' : 'Pengumuman dihapus.');
+            } catch (e) {
+                showToast('Gagal menyimpan pengumuman.', true);
+            } finally { btn.disabled = false; }
+        };
+
+        window.simpanKurikulum = async function() {
+            const btn = $('btnSimpanKurikulum');
+            btn.disabled = true;
+            try {
+                const cp = $('editCP').value.trim();
+                const tp = $('editTP').value.trim();
+                const rubrikEsai = $('editRubrik').value.trim();
+                const ringkasan = $('editRingkasan').value.trim();
+                const aiPaket = Object.assign({}, classData.aiPaket || {}, { ringkasan });
+                await updateDoc(doc(db, 'classes', classId), { cp, tp, rubrikEsai, aiPaket });
+                classData.cp = cp; classData.tp = tp; classData.rubrikEsai = rubrikEsai; classData.aiPaket = aiPaket;
+                showToast('Kurikulum, rubrik AI & ringkasan berhasil diperbarui!');
+            } catch (e) {
+                showToast('Gagal menyimpan kurikulum.', true);
+            } finally { btn.disabled = false; }
+        };
+
+        function isiModalSiswa(s) {
+            $('msAvatar').innerHTML = getAvatarHtml(s);
+            $('msNama').textContent = s.nama;
+            $('msXp').textContent = s.xp;
+            $('msAvg').textContent = s.avg;
+            $('msMisiList').innerHTML = BAGIAN_MISI.map(m => {
+                const d = s.latihan[m.key];
+                const skor = d ? (Number(d.skor) || 0) : null;
+                const xp = d ? (Number(d.xp) || 0) : 0;
+                return `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                    <span class="text-[11px] font-bold text-slate-700">${m.n}</span>
+                    ${skor !== null
+                        ? `<span class="text-[11px] font-extrabold ${skor >= 70 ? 'text-emerald-600' : 'text-amber-600'}">Skor ${skor} <span class="text-[9px] text-slate-400 font-semibold">(+${xp} XP)</span></span>`
+                        : '<span class="text-[10px] text-slate-400">Belum dikerjakan</span>'}
+                </div>`;
+            }).join('');
         }
+
+        window.bukaModalSiswa = function(idx) {
+            const s = studentsList[idx];
+            if (!s) return;
+            selectedStudent = s;
+            isiModalSiswa(s);
+            $('modalSiswa').classList.add('open');
+        };
+
+        window.beriBonusXp = async function(delta) {
+            if (!selectedStudent) return;
+            const newBonus = (selectedStudent.bonusXpGuru || 0) + delta;
+            const newXp = (selectedStudent.xp || 0) + delta;
+            try {
+                await updateDoc(doc(db, `classes/${classId}/students`, selectedStudent.id), {
+                    bonusXpGuru: newBonus,
+                    xp: newXp,
+                    xpTotal: newXp
+                });
+                showToast(`+${delta} Bonus XP diberikan kepada ${selectedStudent.nama}!`);
+            } catch (e) {
+                showToast('Gagal memberikan bonus XP.', true);
+            }
+        };
+
+        window.keluarkanSiswaTerpilih = async function() {
+            if (!selectedStudent) return;
+            if (!confirm(`Keluarkan "${selectedStudent.nama}" dari kelas ini?`)) return;
+            try {
+                await deleteDoc(doc(db, `classes/${classId}/students`, selectedStudent.id));
+                tutupModal('modalSiswa');
+                selectedStudent = null;
+                showToast('Siswa telah dikeluarkan dari kelas.');
+            } catch (e) {
+                showToast('Gagal mengeluarkan siswa.', true);
+            }
+        };
+
+        window.eksporRekapCsv = function() {
+            if (!studentsList.length) return showToast('Belum ada data siswa untuk diekspor.', true);
+            const headers = ['No', 'Nama Siswa', 'Total XP', 'Pilihan Ganda', 'Bedah Struktur', 'Esai', 'Uji Berpikir', 'Peta Argumen', 'Kata Ilmiah', 'Rata-Rata', 'Status'];
+            const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = studentsList.map((s, i) => [
+                i + 1, s.nama, s.xp,
+                ...MISI_KEYS.map(k => (s.latihan[k] && s.latihan[k].skor !== undefined) ? s.latihan[k].skor : '-'),
+                s.avg, s.avg >= 70 ? 'Tuntas' : 'Perlu Bimbingan'
+            ].map(csvCell).join(','));
+            const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Rekap_Nilai_${(classData.namaKelas || classId).replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+            document.body.appendChild(a); a.click(); a.remove();
+            showToast('Rekap nilai CSV berhasil diunduh!');
+        };
+
+        window.salinKode = async function() {
+            try { await navigator.clipboard.writeText(classId); showToast(`Kode kelas ${classId} disalin!`); }
+            catch (e) { showToast(`Kode kelas: ${classId}`); }
+        };
+
+        window.bukaModalQR = function() {
+            $('qrTitle').textContent = classData.namaKelas || 'QR Kelas';
+            $('qrCodeTxt').textContent = classId;
+            const box = $('qrBox'); box.innerHTML = '';
+            try { new QRCode(box, { text: classId, width: 180, height: 180, colorDark: '#064e3b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H }); } catch (e) {}
+            $('modalQR').classList.add('open');
+        };
+
+        window.unduhQR = function() {
+            const c = document.querySelector('#qrBox canvas');
+            if (!c) return showToast('QR belum siap.', true);
+            const a = document.createElement('a');
+            a.href = c.toDataURL('image/png');
+            a.download = `QR_Kelas_${classId}.png`;
+            document.body.appendChild(a); a.click(); a.remove();
+            showToast('QR Code diunduh!');
+        };
     </script>
 </body>
 </html>

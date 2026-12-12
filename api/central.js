@@ -21,7 +21,7 @@ try {
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'mading-cf676';
 const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0';
-const ALLOWED_ROLES = ['admin', 'teacher'];
+const ALLOWED_ROLES = ['admin', 'teacher', 'guru'];
 const MAKS_PDF = 14 * 1024 * 1024;
 
 // Model aktif Groq & Gemini terverifikasi + dukungan rotasi anti-rate-limit
@@ -678,35 +678,125 @@ Keluaran HANYA format JSON valid:
 }
 
 /* =========================================================================
-   3. HANDLER: RINGKASAN BACAAN (summarize)
+   3. HANDLER: BEDAH STRUKTUR & CIRI TEKS ARGUMENTASI (summarize / bedah_struktur)
    ========================================================================= */
-async function handleSummarize({ teksJudul, teksIsi }) {
-    const sumber = teksIsi && teksIsi.trim()
-        ? `Judul: "${teksJudul}"\n\nIsi teks:\n${teksIsi.slice(0, 6000)}`
-        : `Topik: "${teksJudul}"`;
+function normBagianBaca(raw) {
+    const s = String(raw || '').toLowerCase().trim();
+    if (/tesis|pendahulu|isu|klaim|orientasi|pengantar|pembuka/.test(s)) return 'tesis';
+    if (/simpul|kesimpul|penegas|penutup|ulang|rekomendasi/.test(s)) return 'kesimpulan';
+    return 'argumen';
+}
 
-    const promptText = `Kamu adalah guru akademik yang ahli dalam bidang teks argumentasi. Berdasarkan teks berikut, berikan minimal 4 poin rangkuman yang menjelaskan apa isi dari teks tersebut, dan mengapa teks tersebut bisa dikatakan teks argumentasi atau artikel dan minimal 2 paragraf singkat yang menjelaskan makna bacaan. Gunakan Bahasa Indonesia yang mudah dipahami bagi siswa jenjang SMP dan SMA.
+function labelBagianBaca(b) {
+    if (b === 'tesis') return 'Tesis (Pendahuluan)';
+    if (b === 'kesimpulan') return 'Kesimpulan (Penegasan Ulang)';
+    return 'Argumen & Bukti';
+}
 
-${sumber}
+function fallbackBedahStruktur(teksJudul, paraList) {
+    const n = paraList.length;
+    const strukturParagraf = paraList.map((txt, i) => {
+        let bagian = 'argumen';
+        let alasan = 'Memaparkan alasan logis, rincian fakta, atau bukti penguat gagasan pokok.';
+        if (i === 0) {
+            bagian = 'tesis';
+            alasan = 'Memperkenalkan isu utama sekaligus posisi/pendapat awal penulis.';
+        } else if (i === n - 1 && n >= 2) {
+            bagian = 'kesimpulan';
+            alasan = 'Menegaskan kembali tesis berdasarkan rangkaian argumen yang dipaparkan.';
+        } else if (/\b(oleh karena itu|dengan demikian|kesimpulannya|simpulannya|maka dari itu)\b/i.test(txt) && i >= n - 2) {
+            bagian = 'kesimpulan';
+            alasan = 'Memuat penanda simpulan yang merangkum inti pembuktian penulis.';
+        }
+        return { index: i, bagian, label: labelBagianBaca(bagian), alasan };
+    });
+    const ciriCiri = [
+        `Mengemukakan gagasan/pendapat jelas mengenai topik "${clSpace(teksJudul, 90)}" yang dapat diuji secara nalar.`,
+        'Menyusun rangkaian argumen pendukung secara runtut untuk meyakinkan pembaca.',
+        'Memanfaatkan hubungan sebab-akibat dan bahasa lugas (denotatif) agar penalaran objektif.',
+        'Ditutup dengan penegasan kembali gagasan utama sebagai simpulan logis.'
+    ];
+    return {
+        susunan: `Teks "${clSpace(teksJudul, 90)}" tersusun secara triadik: diawali Tesis di paragraf pembuka, dilanjutkan Badan Argumen berisi uraian bukti/alasan di bagian tengah, dan ditutup Kesimpulan di paragraf akhir.`,
+        ciriCiri,
+        strukturParagraf,
+        points: ciriCiri,
+        meaning: `Teks tersusun dari Tesis → Argumen → Kesimpulan.`
+    };
+}
+
+async function handleSummarize({ teksJudul, teksIsi, paragraf }) {
+    const paraList = Array.isArray(paragraf) && paragraf.length
+        ? paragraf.map(p => clSpace(p, 520)).filter(Boolean).slice(0, 18)
+        : String(teksIsi || '').split(/\n+/).map(p => clSpace(p, 520)).filter(p => p.length >= 20).slice(0, 18);
+
+    const daftarParagraf = paraList.length
+        ? paraList.map((p, i) => `[P${i}] ${p}`).join('\n')
+        : String(teksIsi || '').slice(0, 4000);
+
+    const promptText = `Kamu adalah guru Bahasa Indonesia ahli analisis Teks Argumentasi untuk siswa SMP/SMA.
+Tugasmu BUKAN sekadar meringkas isi cerita, melainkan MEMBEDAH STRUKTUR, SUSUNAN, dan CIRI-CIRI TEKS ARGUMENTASI dari teks contoh di bawah ini.
+
+Judul: "${clSpace(teksJudul, 150)}"
+Daftar Paragraf Bernomor:
+${daftarParagraf}
+
+INSTRUKSI WAJIB:
+1. Tentukan letak struktur SETIAP paragraf bernomor [P0] sampai [P${Math.max(0, paraList.length - 1)}]:
+   - "bagian" WAJIB salah satu dari: "tesis", "argumen", atau "kesimpulan".
+   - "alasan" = 1 kalimat singkat menjelaskan mengapa paragraf tersebut masuk bagian itu.
+2. Jelaskan "susunan" teks ini (2-3 kalimat): bagaimana alurnya dari awal hingga akhir (apakah pola deduktif/induktif/campuran, di paragraf mana tesis, badan argumen, dan penegasan ulang berada).
+3. Tuliskan 4 sampai 5 "ciriCiri" spesifik yang benar-benar tampak pada teks contoh ini (sebutkan bukti/fakta, opini/klaim, konjungsi/kaidah kebahasaan, atau pola penalaran yang muncul langsung di teks).
+4. Bahasa Indonesia baku, ramah siswa, teks polos tanpa markdown.
 
 Keluaran HANYA JSON valid:
 {
-  "points": ["Poin 1...", "Poin 2...", "Poin 3..."],
-  "meaning": "Makna teks..."
+  "susunan": "Penjelasan susunan & pola alur teks...",
+  "ciriCiri": ["Ciri 1 spesifik...", "Ciri 2...", "Ciri 3...", "Ciri 4..."],
+  "strukturParagraf": [
+    { "index": 0, "bagian": "tesis", "alasan": "Alasan singkat..." }
+  ]
 }`;
 
-    const res = await callGroq({
-        systemPrompt: 'You are a helpful assistant that always outputs valid JSON.',
-        userPrompt: promptText,
-        temperature: 0.3,
-        maxTokens: 1200,
-        jsonMode: true
-    });
+    try {
+        const { data: res } = await callAIJsonSmart({
+            systemPrompt: 'Kamu analis struktur teks argumentasi berbahasa Indonesia. Balas HANYA JSON valid murni.',
+            userPrompt: promptText,
+            temperature: 0.25,
+            maxTokens: 1600,
+            timeoutMs: 18000
+        });
 
-    return {
-        points: arr(res.points, 6),
-        meaning: cl(res.meaning)
-    };
+        const rawMap = new Map();
+        (Array.isArray(res.strukturParagraf) ? res.strukturParagraf : []).forEach(item => {
+            const idx = Number(item && item.index);
+            if (Number.isInteger(idx) && idx >= 0 && idx < paraList.length) {
+                const bagian = normBagianBaca(item.bagian || item.label);
+                rawMap.set(idx, {
+                    index: idx,
+                    bagian,
+                    label: labelBagianBaca(bagian),
+                    alasan: clSpace(item.alasan, 260) || (bagian === 'tesis' ? 'Menyatakan gagasan utama/posisi awal penulis.' : bagian === 'kesimpulan' ? 'Menegaskan kembali inti argumen sebagai penutup.' : 'Menyajikan alasan atau bukti pendukung bagi tesis.')
+                });
+            }
+        });
+
+        const fb = fallbackBedahStruktur(teksJudul, paraList);
+        const strukturParagraf = paraList.map((_, i) => rawMap.get(i) || fb.strukturParagraf[i]);
+        const ciriCiri = arr(res.ciriCiri || res.points, 6);
+        const susunan = cl(res.susunan || res.meaning) || fb.susunan;
+
+        return {
+            susunan,
+            ciriCiri: ciriCiri.length >= 2 ? ciriCiri : fb.ciriCiri,
+            strukturParagraf,
+            points: ciriCiri.length >= 2 ? ciriCiri : fb.ciriCiri,
+            meaning: susunan
+        };
+    } catch (e) {
+        console.warn('Bedah struktur fallback lokal:', e.message);
+        return fallbackBedahStruktur(teksJudul, paraList);
+    }
 }
 
 /* =========================================================================
@@ -939,8 +1029,61 @@ const RENTANG_LAT = { mudah: [30, 60], sedang: [45, 90], sulit: [60, 120], hots:
 const LATIHAN_CACHE = globalThis.__argLatihanCache || (globalThis.__argLatihanCache = {
     prep: new Map(),         // handoutId -> { ts, data }
     inFlightPrep: new Map(), // handoutId -> Promise
-    bank: new Map()          // handoutId -> { ts, pilgan: [], struktur: [], esai: [], kritis: [] }
+    bank: new Map(),         // handoutId -> { ts, pilgan: [], struktur: [], esai: [], kritis: [] }
+    teksPilihan: null        // { ts, items: [{ judul, kutipan }] }
 });
+
+async function ambilContohTeksPilihan() {
+    if (LATIHAN_CACHE.teksPilihan && Date.now() - LATIHAN_CACHE.teksPilihan.ts < 30 * 60 * 1000) {
+        return LATIHAN_CACHE.teksPilihan.items;
+    }
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 5000);
+    try {
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/materials?pageSize=20&key=${WEB_API_KEY}`, { signal: ac.signal });
+        if (!r.ok) return (LATIHAN_CACHE.teksPilihan && LATIHAN_CACHE.teksPilihan.items) || [];
+        const j = await r.json().catch(() => ({}));
+        const docs = Array.isArray(j.documents) ? j.documents : [];
+        const items = [];
+        for (const doc of docs) {
+            const f = (doc && doc.fields) || {};
+            const v = k => (f[k] && (f[k].stringValue ?? '')) || '';
+            const status = v('status').toLowerCase();
+            if (status === 'draft' || status === 'dihapus') continue;
+            if (v('kategori').toLowerCase() !== 'argumentasi') continue;
+            const judul = clSpace(v('judul'), 110);
+            const rawHtml = v('isi') || v('konten') || '';
+            const plain = rawHtml.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+            if (!judul || plain.length < 120) continue;
+            // Ambil 2 potongan bacaan representatif (awal & tengah) agar ringkas untuk stimulus soal
+            const sents = plain.split(/(?<=[.!?])\s+/).filter(s => s.length >= 25);
+            const kutip1 = clSpace(sents.slice(0, 3).join(' '), 340);
+            const midStart = Math.max(1, Math.floor(sents.length / 2) - 1);
+            const kutip2 = clSpace(sents.slice(midStart, midStart + 3).join(' '), 340);
+            items.push({ judul, kutipan: kutip1, kutipan2: kutip2 || kutip1 });
+            if (items.length >= 8) break;
+        }
+        LATIHAN_CACHE.teksPilihan = { ts: Date.now(), items };
+        return items;
+    } catch (e) {
+        return (LATIHAN_CACHE.teksPilihan && LATIHAN_CACHE.teksPilihan.items) || [];
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function isSafeHttpsUrl(rawUrl) {
+    try {
+        const u = new URL(String(rawUrl || ''));
+        if (u.protocol !== 'https:') return false;
+        const h = u.hostname.toLowerCase();
+        if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+        if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.|\[::1\]|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return false;
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
 
 function getBank(handoutId) {
     let b = LATIHAN_CACHE.bank.get(handoutId);
@@ -1047,6 +1190,7 @@ async function ambilHandout(id) {
 }
 
 async function ambilPdfBuffer(url) {
+    if (!isSafeHttpsUrl(url)) throw galat('URL PDF tidak valid atau tidak diizinkan.', 400);
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 22000);
     try {
@@ -1231,7 +1375,17 @@ function parseJIndex(rawJ, opsi) {
     return -1;
 }
 
-function soalPgLatihan(x, tingkatDefault) {
+const ELEMEN_BAHASA = ['membaca', 'menyimak', 'menulis', 'berbicara'];
+function normElemen(raw, def = 'membaca') {
+    const s = String(raw || '').toLowerCase().trim();
+    if (ELEMEN_BAHASA.includes(s)) return s;
+    if (/simak|dengar|audio|lisan/.test(s)) return 'menyimak';
+    if (/tulis|karang|susun/.test(s)) return 'menulis';
+    if (/bicara|orasi|presentasi|debat|ucap/.test(s)) return 'berbicara';
+    return def;
+}
+
+function soalPgLatihan(x, tingkatDefault, elemenDefault = 'membaca') {
     if (!x || typeof x !== 'object') return null;
     const rawOpsi = Array.isArray(x.opsi) ? x.opsi : (Array.isArray(x.pilihan) ? x.pilihan : []);
     const opsi = rawOpsi.map(o => clSpace(o, 280)).filter(Boolean);
@@ -1245,16 +1399,22 @@ function soalPgLatihan(x, tingkatDefault) {
     const baru = acak(opsi);
     let tingkat = String(x.tingkat || '').toLowerCase().trim();
     if (!TINGKAT_LAT.includes(tingkat)) tingkat = tingkatDefault;
+    const kutip = clSpace(x.konteks || x.kutipan || x.wacana || x.kasus || '', 560);
     const o = {
         p,
         opsi: baru,
         j: baru.indexOf(benar),
         tingkat,
+        elemen: normElemen(x.elemen, elemenDefault),
         waktu: jepit(x.waktu, RENTANG_LAT[tingkat]),
-        bahas: clSpace(x.bahas || x.pembahasan || x.alasan, 450) || `Jawaban yang tepat adalah "${benar}" sesuai isi materi.`
+        bahas: clSpace(x.bahas || x.pembahasan || x.alasan, 450) || `Jawaban yang tepat adalah "${benar}" sesuai isi kutipan.`
     };
+    if (kutip) {
+        o.konteks = kutip;
+        o.kutipan = kutip;
+    }
     if (x.tesis && !x.p) o.tesis = clSpace(x.tesis, 500);
-    if (x.kasus) o.kasus = clSpace(x.kasus, 450);
+    if (x.kasus || kutip) o.kasus = clSpace(x.kasus || kutip, 520);
     if (x.konsep || x.aspek) {
         const kLabel = clSpace(x.konsep || x.aspek, 60);
         o.konsep = kLabel;
@@ -1263,18 +1423,25 @@ function soalPgLatihan(x, tingkatDefault) {
     return o;
 }
 
-function soalEsaiLatihan(x, tingkatDefault) {
+function soalEsaiLatihan(x, tingkatDefault, elemenDefault = 'menulis') {
     if (!x || typeof x !== 'object') return null;
     const p = clSpace(x.p || x.pertanyaan || x.tesis, 800);
     if (!p || p.length < 18) return null;
     let tingkat = String(x.tingkat || '').toLowerCase().trim();
     if (!TINGKAT_LAT.includes(tingkat) || tingkat === 'mudah') tingkat = tingkatDefault;
-    return {
+    const kutip = clSpace(x.konteks || x.kutipan || x.wacana || x.kasus || '', 560);
+    const o = {
         p,
         tingkat,
+        elemen: normElemen(x.elemen, elemenDefault),
         waktu: jepit(x.waktu, [180, 540]),
-        bahas: clSpace(x.bahas || x.kunci || x.pembahasan, 700) || 'Jelaskan gagasan utama secara logis disertai alasan dan bukti yang relevan dari teks materi.'
+        bahas: clSpace(x.bahas || x.kunci || x.pembahasan, 700) || 'Sampaikan posisi argumen secara runtut dengan alasan logis dan bukti konkret yang sesuai kutipan.'
     };
+    if (kutip) {
+        o.konteks = kutip;
+        o.kutipan = kutip;
+    }
+    return o;
 }
 
 function urutTingkatLatihan(a) {
@@ -1283,11 +1450,11 @@ function urutTingkatLatihan(a) {
         .map(x => x[0]);
 }
 
-function filterPgList(rawList, existingStems = [], tingkatDefault = 'sedang') {
+function filterPgList(rawList, existingStems = [], tingkatDefault = 'sedang', elemenDefault = 'membaca') {
     const out = [];
     const seen = existingStems.slice();
     for (const raw of (Array.isArray(rawList) ? rawList : [])) {
-        const clean = soalPgLatihan(raw, tingkatDefault);
+        const clean = soalPgLatihan(raw, tingkatDefault, elemenDefault);
         if (!clean || isDupStem(clean.p, seen)) continue;
         seen.push(clean.p);
         out.push(clean);
@@ -1335,22 +1502,32 @@ function potongKalimatMateri(prep) {
     return [...new Set(sents)];
 }
 
-function bangunSoalDarurat(section, prep, countNeeded = 8, excludeStems = []) {
+function formatContohPilihanBlock(teksPilihan, slotIdx = 0) {
+    if (!Array.isArray(teksPilihan) || !teksPilihan.length) return '';
+    const a = teksPilihan[Math.abs(slotIdx) % teksPilihan.length];
+    const b = teksPilihan.length > 1 ? teksPilihan[(Math.abs(slotIdx) + 1) % teksPilihan.length] : null;
+    const parts = [`[Teks Pilihan 1: "${a.judul}"]\n"${a.kutipan}"`];
+    if (b) parts.push(`[Teks Pilihan 2: "${b.judul}"]\n"${b.kutipan2 || b.kutipan}"`);
+    return `\n\nCONTOH TEKS ARGUMENTASI PILIHAN APLIKASI (gunakan penggalan teks nyata ini sebagai stimulus bacaan/simakan soal agar hidup & tidak teoretis):\n${parts.join('\n')}`;
+}
+
+function bangunSoalDarurat(section, prep, countNeeded = 8, excludeStems = [], teksPilihan = []) {
     const sents = potongKalimatMateri(prep);
     const topik = clSpace(prep.judul, 100) || 'Materi Pembelajaran';
-    const basePool = sents.length >= 3 ? sents : [
-        `Teks "${topik}" menyampaikan gagasan utama yang didukung oleh alasan serta bukti yang logis.`,
-        `Dalam menyusun argumentasi tentang "${topik}", penulis membedakan data faktual dan pendapat pribadi secara jelas.`,
-        `Hubungan sebab-akibat digunakan agar argumen mengenai "${topik}" tersusun runtut menuju kesimpulan yang kuat.`,
-        `Simpulan dalam pembahasan "${topik}" berfungsi menegaskan kembali posisi penulis berdasarkan rangkaian argumen sebelumnya.`
+    const pilihanSents = (Array.isArray(teksPilihan) ? teksPilihan : []).map(t => `${t.judul}: ${t.kutipan}`).filter(Boolean);
+    const basePool = pilihanSents.concat(sents).length >= 3 ? pilihanSents.concat(sents) : [
+        `Di sekolah maupun lingkungan sekitar, pembahasan "${topik}" menunjukkan bahwa setiap klaim membutuhkan data nyata yang dapat diverifikasi bersama.`,
+        `Sejumlah pengamatan lapangan tentang "${topik}" membuktikan bahwa kebiasaan baik jauh lebih efektif daripada sekadar larangan sepihak.`,
+        `Karena bukti dan pengalaman nyata mendukung gagasan "${topik}", masyarakat semakin mudah menilai mana pendapat yang rasional dan mana asumsi kosong.`,
+        `Oleh karena itu, penerapan gagasan dalam "${topik}" secara konsisten membawa dampak positif bagi kualitas pengambilan keputusan bersama.`
     ];
 
     if (section === 'pilgan') {
         const templates = [
-            (s, alt) => ({ p: `Berdasarkan materi "${topik}", pernyataan manakah yang sesuai dengan gagasan berikut: "${s.slice(0, 120)}..."?`, opsi: [s.slice(0, 150), `Materi menegaskan bahwa ${topik} sama sekali tidak memerlukan bukti pendukung`, `Pembahasan menolak seluruh keterkaitan antara fakta dan simpulan pada ${topik}`, alt.slice(0, 140) + ' namun bertentangan dengan topik inti'], j: 0, tingkat: 'mudah', waktu: 45, bahas: `Pernyataan tersebut merujuk langsung pada isi materi "${topik}".` }),
-            (s) => ({ p: `Apa fungsi utama informasi berikut dalam struktur teks argumentasi pada materi "${topik}": "${s.slice(0, 125)}"?`, opsi: ['Memperkuat posisi atau gagasan dengan dasar penalaran yang relevan', 'Sekadar hiburan naratif tanpa kaitan logis', 'Daftar istilah acak yang tidak berhubungan dengan argumen', 'Kalimat penolakan tanpa dasar alasan'], j: 0, tingkat: 'sedang', waktu: 60, bahas: 'Informasi faktual atau konseptual dipakai untuk menguatkan tesis dalam teks argumentasi.' }),
-            (s) => ({ p: `Mengapa uraian "${s.slice(0, 110)}" penting dipertahankan dalam analisis materi "${topik}"?`, opsi: ['Karena menjaga kepaduan antara argumen, bukti pendukung, dan kesimpulan', 'Karena membuat paragraf lebih panjang tanpa menambah makna', 'Karena menggantikan kebutuhan data dengan asumsi bebas', 'Karena memutus alur logika pembaca'], j: 0, tingkat: 'sulit', waktu: 75, bahas: 'Argumen efektif menghubungkan konsep utama dan bukti secara padu.' }),
-            (s) => ({ p: `Jika seorang pembaca mengevaluasi klaim terkait "${s.slice(0, 100)}", langkah berpikir HOTS manakah yang paling tepat?`, opsi: ['Menguji konsistensi antara klaim, relevansi bukti, dan kelogisan simpulan', 'Langsung menerima klaim tanpa memeriksa dukungan data', 'Mengabaikan konteks materi dan hanya melihat panjang kalimat', 'Menganggap setiap opini sebagai fakta mutlak'], j: 0, tingkat: 'hots', waktu: 100, bahas: 'Evaluasi tingkat tinggi menuntut pengujian bukti dan koherensi logika klaim.' })
+            (s, alt) => ({ elemen: 'membaca', konteks: s.slice(0, 260), p: `Setelah membaca penggalan wacana di atas, gagasan utama manakah yang paling tepat menggambarkan sikap penulis?`, opsi: [`Mendukung gagasan utama yang tergambar dalam kutipan secara logis dan berbasis bukti`, `Menolak seluruh isi kutipan karena tidak memuat cerita fiksi`, `Mengajak pembaca mengabaikan fakta lapangan yang disebutkan`, `Menyimpulkan bahwa topik tersebut tidak berkaitan dengan kehidupan nyata`], j: 0, tingkat: 'mudah', waktu: 45, bahas: `Gagasan utama langsung tercermin dari pernyataan inti pada kutipan di atas.` }),
+            (s) => ({ elemen: 'membaca', konteks: s.slice(0, 260), p: `Perhatikan kutipan di atas! Mengapa penulis menyertakan uraian tersebut dalam teks argumentasinya?`, opsi: ['Untuk memperkuat klaim dengan alasan logis dan bukti kontekstual yang meyakinkan pembaca', 'Untuk memperpanjang paragraf tanpa menambah kejelasan ide', 'Untuk menggantikan kebutuhan kesimpulan di akhir teks', 'Untuk mengalihkan perhatian pembaca dari topik utama'], j: 0, tingkat: 'sedang', waktu: 60, bahas: 'Uraian bukti atau alasan berfungsi mengokohkan posisi penulis agar dipercaya secara nalar.' }),
+            (s) => ({ elemen: 'menyimak', konteks: `Kutipan diskusi kelas: "${s.slice(0, 240)}"`, p: `Jika kamu menyimak pernyataan pembicara tersebut dalam forum kelas, tanggapan kritis manakah yang paling tepat dan santun?`, opsi: ['Menanyakan kelengkapan data pendukung sambil mengapresiasi sudut pandang pembicara', 'Langsung memotong pembicaraan dan merendahkan latar belakang pembicara', 'Menyetujui sepenuhnya tanpa mengecek keterkaitan bukti dengan klaim', 'Mengganti topik pembicaraan agar diskusi segera selesai'], j: 0, tingkat: 'sulit', waktu: 75, bahas: 'Menyimak kritis memadukan sikap santun dengan pengujian kelogisan data pembicara.' }),
+            (s) => ({ elemen: 'menyimak', konteks: `Naskah argumen lisan: "${s.slice(0, 240)}"`, p: `Apa implikasi paling logis apabila gagasan pada kutipan yang kamu simak di atas benar-benar diterapkan di lingkungan sekolah?`, opsi: ['Keputusan bersama menjadi lebih terarah karena bertumpu pada bukti dan penalaran sehat', 'Siswa tidak perlu lagi memeriksa kebenaran informasi sebelum menyebarkannya', 'Seluruh perbedaan pendapat akan dilarang dalam diskusi belajar', 'Fakta dan opini tidak lagi perlu dibedakan dalam laporan'], j: 0, tingkat: 'hots', waktu: 100, bahas: 'Implikasi logis harus selaras dengan arah sebab-akibat yang dibangun dalam kutipan.' })
         ];
         const out = [];
         for (let i = 0; i < countNeeded + 4 && out.length < countNeeded; i++) {
@@ -1358,7 +1535,7 @@ function bangunSoalDarurat(section, prep, countNeeded = 8, excludeStems = []) {
             const alt = basePool[(i + 1) % basePool.length];
             const raw = templates[i % templates.length](s, alt);
             if (!isDupStem(raw.p, excludeStems)) {
-                const c = soalPgLatihan(raw, 'sedang');
+                const c = soalPgLatihan(raw, 'sedang', raw.elemen);
                 if (c) { excludeStems.push(c.p); out.push(c); }
             }
         }
@@ -1389,14 +1566,14 @@ function bangunSoalDarurat(section, prep, countNeeded = 8, excludeStems = []) {
 
     if (section === 'esai') {
         const baseQs = [
-            { p: `Jelaskan gagasan pokok atau tesis utama yang dikemukakan dalam materi "${topik}" beserta alasan pendukungnya!`, tingkat: 'sedang', waktu: 300, bahas: prep.ringkasan || basePool[0] },
-            { p: `Mengapa bukti atau fakta dari "${basePool[0].slice(0, 90)}" penting dalam memperkuat keutuhan argumen materi?`, tingkat: 'sedang', waktu: 300, bahas: 'Bukti membuat klaim bersifat objektif, rasional, dan dapat dipertanggungjawabkan.' },
-            { p: `Bagaimana hubungan sebab-akibat antarbagian pembahasan dalam materi "${topik}" membentuk kesimpulan yang logis?`, tingkat: 'sulit', waktu: 320, bahas: 'Setiap argumen mengarah secara konsisten pada penegasan simpulan akhir.' },
-            { p: `Apa dampak atau implikasi praktis yang terjadi apabila konsep utama pada "${topik}" diabaikan? Jelaskan argumenmu!`, tingkat: 'sulit', waktu: 320, bahas: 'Mengabaikan konsep inti melemahkan validitas penalaran dan pemecahan masalah.' },
-            { p: `Evaluasilah kekuatan penalaran dalam kutipan "${basePool[1 % basePool.length].slice(0, 95)}" dan berikan satu contoh pengembangan argumennya!`, tingkat: 'hots', waktu: 360, bahas: 'Penilaian mencakup kesesuaian klaim, kecukupan bukti, dan kejelasan contoh.' },
-            { p: `Susunlah sebuah simpulan kritis versi kamu sendiri untuk materi "${topik}" yang memadukan gagasan utama dan solusi logis!`, tingkat: 'hots', waktu: 360, bahas: 'Simpulan menegaskan kembali posisi utama dan menawarkan tindak lanjut rasional.' }
+            { elemen: 'menulis', konteks: basePool[0].slice(0, 260), p: `Tulis satu paragraf tanggapan argumentatif (tesis + alasan + bukti) menanggapi gagasan pada kutipan di atas!`, tingkat: 'sedang', waktu: 300, bahas: prep.ringkasan || basePool[0] },
+            { elemen: 'menulis', konteks: basePool[1 % basePool.length].slice(0, 260), p: `Berdasarkan kutipan di atas, tuliskan dua contoh bukti nyata di lingkungan sekitarmu yang dapat memperkuat argumen penulis!`, tingkat: 'sedang', waktu: 300, bahas: 'Bukti nyata harus objektif, konkret, dan relevan dengan gagasan pokok kutipan.' },
+            { elemen: 'berbicara', konteks: basePool[2 % basePool.length].slice(0, 260), p: `Bayangkan kamu sedang berbicara di depan diskusi kelas menanggapi kutipan di atas. Susun naskah pernyataan lisan 3-4 kalimat yang ekspresif, santun, dan meyakinkan!`, tingkat: 'sulit', waktu: 320, bahas: 'Pernyataan lisan memuat sapaan santun, posisi tegas, alasan sebab-akibat, dan penegasan penutup.' },
+            { elemen: 'menulis', konteks: basePool[0].slice(0, 240), p: `Apa dampak nyata jika persoalan yang dibahas dalam kutipan tersebut diabaikan? Uraikan argumen sebab-akibatmu dengan konjungsi yang tepat!`, tingkat: 'sulit', waktu: 320, bahas: 'Uraian menghubungkan sebab dan dampak konkret menggunakan konjungsi kausalitas (karena, sehingga, akibatnya).' },
+            { elemen: 'berbicara', konteks: basePool[1 % basePool.length].slice(0, 240), p: `Jika ada teman sekelas yang tidak setuju dengan isi kutipan di atas, bagaimana kalimat sanggahan lisan yang logis dan tidak menyerang pribadi (bebas Ad Hominem)?`, tingkat: 'hots', waktu: 360, bahas: 'Sanggahan lisan menghargai lawan bicara, fokus pada argumen/data, dan menawarkan alasan pembanding.' },
+            { elemen: 'menulis', konteks: basePool[3 % basePool.length].slice(0, 240), p: `Susunlah paragraf kesimpulan dan rekomendasi solutif versimu sendiri atas isu "${topik}" agar pembaca terdorong berpikir kritis!`, tingkat: 'hots', waktu: 360, bahas: 'Simpulan menegaskan kembali tesis awal dan menawarkan langkah konkret yang realistis.' }
         ];
-        return baseQs.slice(0, countNeeded).map(x => soalEsaiLatihan(x, 'sulit')).filter(Boolean);
+        return baseQs.slice(0, countNeeded).map(x => soalEsaiLatihan(x, 'sulit', x.elemen)).filter(Boolean);
     }
 
     // kritis
@@ -1568,7 +1745,7 @@ async function resolvePrep(body) {
 }
 
 /* ---------- STAGE 2..5: PACU JALUR PER SATU BAGIAN (Dipecah, Disaring, Top-Up) ---------- */
-async function generatePilganBatch({ prep, targetCount, levelsSpec, excludeStems = [], slotOffset = 0, seed = 0, allowEmergencyFallback = false }) {
+async function generatePilganBatch({ prep, targetCount, levelsSpec, excludeStems = [], slotOffset = 0, seed = 0, allowEmergencyFallback = false, teksPilihan = [], elemenFocus = 'membaca' }) {
     const valid = [];
     const stems = excludeStems.slice();
     const models = [];
@@ -1578,35 +1755,41 @@ async function generatePilganBatch({ prep, targetCount, levelsSpec, excludeStems
     for (let pass = 0; pass < 2 && valid.length < targetCount; pass++) {
         const needed = targetCount - valid.length;
         const askCount = Math.min(9, needed + 1);
-        const konteks = pilihKonteksStage(prep, slotOffset + pass, 2500);
+        const konteks = pilihKonteksStage(prep, slotOffset + pass, 1900) + formatContohPilihanBlock(teksPilihan, slotOffset + pass);
         const avoidTxt = stems.length ? `\nHindari mengulang topik pertanyaan ini:\n- ${stems.slice(-8).map(s => clSpace(s, 75)).join('\n- ')}` : '';
-        const prompt = `Kamu guru Bahasa Indonesia penyusun soal HOTS Teks Argumentasi.
+        const fokusSkill = elemenFocus === 'menyimak'
+            ? 'Sertakan campuran elemen "membaca" (penggalan teks argumentasi nyata) dan "menyimak" (transkrip singkat dialog diskusi/orasi/siniar 2-3 kalimat yang bisa disimak siswa).'
+            : 'Fokus elemen "membaca" berbasis penggalan teks argumentasi nyata dari contoh teks pilihan & materi.';
+        const prompt = `Kamu guru Bahasa Indonesia kreatif penyusun soal asesmen literasi Teks Argumentasi yang hidup, implikatif, ekspresif, dan nyaman dikerjakan siswa.
 ${konteks}
 ${avoidTxt}
 
-TUGAS: Buat TEPAT ${askCount} soal pilihan ganda yang seluruhnya bersumber pada kutipan materi di atas.
+TUGAS: Buat TEPAT ${askCount} soal pilihan ganda BERBASIS PENGGALAN TEKS / STIMULUS NYATA.
 Komposisi tingkat kesulitan: ${pass === 0 ? levelsSpec : `${askCount} soal beragam (sedang/sulit)`}.
-Aturan wajib:
-- Bahasa Indonesia baku, teks polos tanpa markdown.
-- Opsi TEPAT 4 pilihan berbeda bermakna; DILARANG opsi "Semua benar" / "Semua salah".
-- "j" adalah angka integer 0, 1, 2, atau 3 menunjuk indeks opsi benar.
-- "bahas" = 1 kalimat alasan logis berdasar materi.
+${fokusSkill}
+ATURAN WAJIB (SANGAT PENTING):
+- DILARANG KERAS membuat soal hafalan/teoretis kering (seperti "Apa pengertian teks argumentasi?" atau "Sebutkan ciri teks...").
+- SETIAP soal WAJIB memiliki field "konteks" berisi penggalan teks nyata/contoh bacaan/kutipan dialog ekspresif (2-3 kalimat, 120-320 karakter) yang nyaman dibaca sebelum menjawab!
+- Pertanyaan ("p") harus implikatif & kontekstual: menilai kekuatan bukti, membedakan fakta/opini di kutipan, menemukan gagasan tersirat, menilai ketepatan tanggapan atau simpulan dari kutipan tersebut.
+- Opsi TEPAT 4 pilihan bermakna & natural; DILARANG opsi "Semua benar" / "Semua salah".
+- "j" angka integer 0-3 indeks opsi benar; "elemen" salah satu dari "membaca" atau "menyimak".
+- Bahasa Indonesia baku, luwes, tanpa markdown.
 
 Keluaran HANYA JSON valid:
-{"soal":[{"p":"","opsi":["","","",""],"j":0,"tingkat":"mudah|sedang|sulit|hots","waktu":45,"bahas":""}]}`;
+{"soal":[{"elemen":"membaca|menyimak","konteks":"penggalan teks bacaan / dialog nyata 2-3 kalimat","p":"pertanyaan kontekstual menarik","opsi":["","","",""],"j":0,"tingkat":"mudah|sedang|sulit|hots","waktu":45,"bahas":"penjelasan logis 1 kalimat"}]}`;
 
         try {
             const { data, model } = await callAIJsonSmart({
-                systemPrompt: 'Kamu generator soal asesmen terstruktur. Balas HANYA JSON valid murni.',
+                systemPrompt: 'Kamu generator soal literasi kontekstual berbasis kutipan teks nyata. Balas HANYA JSON valid murni.',
                 userPrompt: prompt,
-                temperature: 0.45,
-                maxTokens: 2100,
+                temperature: 0.48,
+                maxTokens: 2300,
                 timeoutMs: 14500,
                 seed: seed + pass
             });
             models.push(model);
             const rawArr = data.soal || data.pilgan || (Array.isArray(data) ? data : []);
-            const cleaned = filterPgList(rawArr, stems, levelsSpec.includes('hots') ? 'sulit' : 'sedang');
+            const cleaned = filterPgList(rawArr, stems, levelsSpec.includes('hots') ? 'sulit' : 'sedang', elemenFocus);
             for (const q of cleaned) {
                 if (valid.length >= targetCount) break;
                 stems.push(q.p);
@@ -1627,7 +1810,7 @@ Keluaran HANYA JSON valid:
         for (const q of acak(bank.pilgan)) {
             if (valid.length >= targetCount) break;
             if (!isDupStem(q.p, stems)) {
-                const clone = soalPgLatihan(q, q.tingkat);
+                const clone = soalPgLatihan(q, q.tingkat, q.elemen || elemenFocus);
                 if (clone) {
                     stems.push(clone.p);
                     valid.push(clone);
@@ -1638,7 +1821,7 @@ Keluaran HANYA JSON valid:
 
     if (valid.length < Math.min(4, targetCount)) {
         if (allowEmergencyFallback) {
-            const extra = bangunSoalDarurat('pilgan', prep, targetCount - valid.length, stems);
+            const extra = bangunSoalDarurat('pilgan', prep, targetCount - valid.length, stems, teksPilihan);
             valid.push(...extra);
             return { soal: valid.slice(0, targetCount), model: models[0] || 'fallback/ekstraktif' };
         }
@@ -1660,7 +1843,7 @@ async function handleLatihanStage(action, body) {
         return { ...prep, suggestedDelayMs: isBusyDelay() };
     }
 
-    const prep = await resolvePrep(body);
+    const [prep, teksPilihan] = await Promise.all([resolvePrep(body), ambilContohTeksPilihan()]);
     const bank = getBank(prep.handoutId);
 
     if (action === 'latihan_pilgan') {
@@ -1668,17 +1851,17 @@ async function handleLatihanStage(action, body) {
         const existing = Array.isArray(body.excludeStems) ? body.excludeStems.map(String) : [];
 
         if (part === 'a') {
-            const r = await generatePilganBatch({ prep, targetCount: 8, levelsSpec: '4 mudah, 4 sedang', excludeStems: existing, slotOffset: 0, seed, allowEmergencyFallback: allowFallback });
+            const r = await generatePilganBatch({ prep, targetCount: 8, levelsSpec: '4 mudah, 4 sedang', excludeStems: existing, slotOffset: 0, seed, allowEmergencyFallback: allowFallback, teksPilihan, elemenFocus: 'membaca' });
             return { part: 'a', soal: r.soal, total: r.soal.reduce((a, b) => a + b.waktu, 0), model: r.model, suggestedDelayMs: isBusyDelay() };
         }
         if (part === 'b') {
-            const r = await generatePilganBatch({ prep, targetCount: 7, levelsSpec: '4 sulit, 3 hots', excludeStems: existing, slotOffset: 2, seed: seed + 2, allowEmergencyFallback: allowFallback });
+            const r = await generatePilganBatch({ prep, targetCount: 7, levelsSpec: '4 sulit, 3 hots', excludeStems: existing, slotOffset: 2, seed: seed + 2, allowEmergencyFallback: allowFallback, teksPilihan, elemenFocus: 'menyimak' });
             return { part: 'b', soal: r.soal, total: r.soal.reduce((a, b) => a + b.waktu, 0), model: r.model, suggestedDelayMs: isBusyDelay() };
         }
 
-        const r1 = await generatePilganBatch({ prep, targetCount: 8, levelsSpec: '4 mudah, 4 sedang', excludeStems: existing, slotOffset: 0, seed, allowEmergencyFallback: allowFallback });
+        const r1 = await generatePilganBatch({ prep, targetCount: 8, levelsSpec: '4 mudah, 4 sedang', excludeStems: existing, slotOffset: 0, seed, allowEmergencyFallback: allowFallback, teksPilihan, elemenFocus: 'membaca' });
         const stemsAll = existing.concat(r1.soal.map(x => x.p));
-        const r2 = await generatePilganBatch({ prep, targetCount: 7, levelsSpec: '4 sulit, 3 hots', excludeStems: stemsAll, slotOffset: 2, seed: seed + 2, allowEmergencyFallback: allowFallback });
+        const r2 = await generatePilganBatch({ prep, targetCount: 7, levelsSpec: '4 sulit, 3 hots', excludeStems: stemsAll, slotOffset: 2, seed: seed + 2, allowEmergencyFallback: allowFallback, teksPilihan, elemenFocus: 'menyimak' });
         const gabung = urutTingkatLatihan(r1.soal.concat(r2.soal)).slice(0, 15);
         return { pilgan: { soal: gabung, total: gabung.reduce((a, b) => a + b.waktu, 0) }, model: `${r1.model}`, suggestedDelayMs: isBusyDelay() };
     }
@@ -1686,14 +1869,14 @@ async function handleLatihanStage(action, body) {
     if (action === 'latihan_struktur') {
         let lastErr = null;
         for (let pass = 0; pass < 2; pass++) {
-            const konteks = pilihKonteksStage(prep, 1 + pass, 2300);
-            const prompt = `Kamu guru Bahasa Indonesia. Dari materi berikut:
+            const konteks = pilihKonteksStage(prep, 1 + pass, 1850) + formatContohPilihanBlock(teksPilihan, 1 + pass);
+            const prompt = `Kamu guru Bahasa Indonesia. Dari materi dan contoh teks pilihan berikut:
 ${konteks}
 
-Susun 1 teks argumentasi singkat padu (TEPAT 7 kalimat berurutan) berdasarkan isi materi di atas untuk latihan pelabelan struktur siswa.
-Susunan: 1-2 kalimat awal berlabel "tesis", 4-5 kalimat tengah berlabel "argumen", 1 kalimat akhir berlabel "kesimpulan". Ketiga label WAJIB ada.
+Susun 1 teks argumentasi singkat yang hidup, ekspresif, dan padu (TEPAT 7 kalimat berurutan) terinspirasi dari contoh teks pilihan & materi di atas untuk latihan Membaca & pelabelan struktur siswa.
+Susunan: 1-2 kalimat awal berlabel "tesis", 4-5 kalimat tengah berlabel "argumen" (memuat alasan & fakta konkret), 1 kalimat akhir berlabel "kesimpulan". Ketiga label WAJIB ada.
 Keluaran HANYA JSON valid:
-{"judul":"Judul singkat","waktu":280,"teks":[{"t":"kalimat lengkap","label":"tesis|argumen|kesimpulan","alasan":"alasan singkat 1 kalimat"}]}`;
+{"judul":"Judul menarik","waktu":280,"teks":[{"t":"kalimat lengkap mengalir","label":"tesis|argumen|kesimpulan","alasan":"alasan singkat 1 kalimat"}]}`;
             try {
                 const { data, model } = await callAIJsonSmart({
                     systemPrompt: 'Balas HANYA format JSON valid tanpa markdown.',
@@ -1717,7 +1900,7 @@ Keluaran HANYA JSON valid:
             return { struktur: acak(bank.struktur)[0], model: 'pool/cache', suggestedDelayMs: isBusyDelay() };
         }
         if (allowFallback) {
-            return { struktur: bangunSoalDarurat('struktur', prep), model: 'fallback/ekstraktif', suggestedDelayMs: isBusyDelay() };
+            return { struktur: bangunSoalDarurat('struktur', prep, 7, [], teksPilihan), model: 'fallback/ekstraktif', suggestedDelayMs: isBusyDelay() };
         }
         throw lastErr || galat('Struktur belum memenuhi kriteria label lengkap.', 503);
     }
@@ -1730,21 +1913,23 @@ Keluaran HANYA JSON valid:
 
         for (let pass = 0; pass < 2 && out.length < 6; pass++) {
             const need = Math.min(7, (6 - out.length) + 1);
-            const konteks = pilihKonteksStage(prep, 2 + pass, 2400);
-            const prompt = `Kamu guru Bahasa Indonesia penyusun soal HOTS.
+            const konteks = pilihKonteksStage(prep, 2 + pass, 1850) + formatContohPilihanBlock(teksPilihan, 2 + pass);
+            const prompt = `Kamu guru Bahasa Indonesia penyusun soal ekspresif & aplikatif (BUKAN hafalan teori!).
 ${konteks}
 
-TUGAS: Buat TEPAT ${need} soal esai analitis terbuka (mengapa/bagaimana/evaluasi) berdasarkan materi di atas.
-Komposisi tingkat: sedang, sulit, dan hots. Bahasa Indonesia baku, tanpa markdown.
-Sertakan "bahas" berupa poin-poin kunci jawaban ideal untuk rubrik koreksi AI.
+TUGAS: Buat TEPAT ${need} soal esai kontekstual berbasis kutipan nyata dari contoh teks pilihan & materi di atas.
+Kombinasikan DUA elemen keterampilan:
+- 4 soal elemen "menulis": siswa diminta menulis paragraf argumen, bukti pendukung, sanggahan logis, atau kesimpulan tajam menanggapi kutipan nyata.
+- 2 soal elemen "berbicara": siswa diminta merancang naskah tanggapan lisan / orasi singkat (3-5 kalimat) yang ekspresif & santun untuk disampaikan dalam diskusi kelas/forum debat.
+SETIAP soal wajib punya "konteks" (penggalan teks/skenario pemicu singkat 1-2 kalimat) dan "bahas" (poin kunci rubrik koreksi AI).
 Keluaran HANYA JSON valid:
-{"soal":[{"p":"pertanyaan esai analitis","tingkat":"sedang|sulit|hots","waktu":300,"bahas":"poin kunci ekspektasi jawaban"}]}`;
+{"soal":[{"elemen":"menulis|berbicara","konteks":"kutipan pemicu singkat","p":"instruksi esai / berbicara yang aplikatif & menarik","tingkat":"sedang|sulit|hots","waktu":300,"bahas":"poin kunci ekspektasi jawaban"}]}`;
             try {
                 const { data, model } = await callAIJsonSmart({
                     systemPrompt: 'Balas HANYA JSON valid murni.',
                     userPrompt: prompt,
-                    temperature: 0.4,
-                    maxTokens: 1550,
+                    temperature: 0.45,
+                    maxTokens: 1750,
                     timeoutMs: 13500,
                     seed: seed + pass + 3
                 });
@@ -1752,7 +1937,7 @@ Keluaran HANYA JSON valid:
                 const rawArr = data.soal || data.esai || [];
                 for (const raw of rawArr) {
                     if (out.length >= 6) break;
-                    const eItem = soalEsaiLatihan(raw, 'sulit');
+                    const eItem = soalEsaiLatihan(raw, 'sulit', out.length >= 4 ? 'berbicara' : 'menulis');
                     if (!eItem || isDupStem(eItem.p, stems)) continue;
                     stems.push(eItem.p);
                     out.push(eItem);
@@ -1778,7 +1963,7 @@ Keluaran HANYA JSON valid:
         }
         if (out.length < 3) {
             if (allowFallback) {
-                out.push(...bangunSoalDarurat('esai', prep, 6 - out.length, stems));
+                out.push(...bangunSoalDarurat('esai', prep, 6 - out.length, stems, teksPilihan));
             } else {
                 throw lastErr || galat('Soal esai belum mencukupi setelah penyaringan.', 503);
             }
@@ -1795,30 +1980,31 @@ Keluaran HANYA JSON valid:
 
         for (let pass = 0; pass < 2 && out.length < 8; pass++) {
             const need = Math.min(9, (8 - out.length) + 1);
-            const konteks = pilihKonteksStage(prep, 3 + pass, 2400);
+            const konteks = pilihKonteksStage(prep, 3 + pass, 1850) + formatContohPilihanBlock(teksPilihan, 3 + pass);
             const avoidTxt = stems.length ? `\nHindari mengulang soal: ${stems.slice(-5).map(s => clSpace(s, 60)).join(' | ')}` : '';
-            const prompt = `Kamu guru Bahasa Indonesia penyusun soal berpikir kritis.
+            const prompt = `Kamu guru Bahasa Indonesia penyusun soal berpikir kritis aplikatif (DILARANG soal hafalan teori abstrak!).
 ${konteks}${avoidTxt}
 
-TUGAS: Buat TEPAT ${need} soal uji berpikir kritis bertumpu pada materi di atas (konsep: Fakta vs Opini, Sebab-Akibat, Asumsi Tersirat, Sesat Pikir, Kredibilitas Bukti).
+TUGAS: Buat TEPAT ${need} soal uji berpikir kritis berbasis skenario nyata / cuplikan dialog lisan / penggalan teks pilihan di atas (konsep: Fakta vs Opini, Sebab-Akibat, Asumsi Tersirat, Sesat Pikir, Kredibilitas Bukti, Tanggapan Santun).
+Campurkan elemen "menyimak" (kutipan pembicara diskusi/wawancara untuk disimak), "berbicara" (memilih respon lisan paling logis & santun), dan "membaca" (membedah kutipan teks).
 Aturan wajib:
 - 4 pilihan jawaban bermakna, DILARANG "Semua benar/salah".
 - "j" indeks 0-3 opsi benar.
-- "kasus" berisi pernyataan/skenario pemicu singkat dari materi, "p" adalah pertanyaannya.
+- "kasus" berisi penggalan teks/ucapan pemicu nyata yang hidup & menarik, "p" pertanyaannya.
 Keluaran HANYA JSON valid:
-{"soal":[{"konsep":"nama konsep","kasus":"kutipan/kasus singkat","p":"pertanyaan analisis","opsi":["","","",""],"j":0,"tingkat":"sedang|sulit|hots","waktu":75,"bahas":"penjelasan logis 1 kalimat"}]}`;
+{"soal":[{"elemen":"menyimak|berbicara|membaca","konsep":"nama konsep","kasus":"kutipan/ucapan kasus nyata","p":"pertanyaan analisis aplikatif","opsi":["","","",""],"j":0,"tingkat":"sedang|sulit|hots","waktu":75,"bahas":"penjelasan logis 1 kalimat"}]}`;
             try {
                 const { data, model } = await callAIJsonSmart({
                     systemPrompt: 'Balas HANYA JSON valid murni.',
                     userPrompt: prompt,
                     temperature: 0.45,
-                    maxTokens: 2200,
+                    maxTokens: 2300,
                     timeoutMs: 14500,
                     seed: seed + pass + 4
                 });
                 models.push(model);
                 const rawArr = data.soal || data.kritis || [];
-                const cleaned = filterPgList(rawArr, stems, 'sulit');
+                const cleaned = filterPgList(rawArr, stems, 'sulit', 'menyimak');
                 for (const q of cleaned) {
                     if (out.length >= 8) break;
                     stems.push(q.p);
@@ -1839,14 +2025,14 @@ Keluaran HANYA JSON valid:
             for (const q of acak(bank.kritis)) {
                 if (out.length >= 8) break;
                 if (!isDupStem(q.p, stems)) {
-                    const clone = soalPgLatihan(q, q.tingkat);
+                    const clone = soalPgLatihan(q, q.tingkat, q.elemen || 'menyimak');
                     if (clone) { stems.push(clone.p); out.push(clone); }
                 }
             }
         }
         if (out.length < 5) {
             if (allowFallback) {
-                out.push(...bangunSoalDarurat('kritis', prep, 8 - out.length, stems));
+                out.push(...bangunSoalDarurat('kritis', prep, 8 - out.length, stems, teksPilihan));
             } else {
                 throw lastErr || galat('Soal uji berpikir belum mencukupi setelah penyaringan.', 503);
             }
@@ -2133,7 +2319,6 @@ KELUARAN: HANYA JSON valid:
    10. MAIN ROUTER HANDLER
    ========================================================================= */
 module.exports = async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'OPTIONS,POST,GET');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -2195,8 +2380,9 @@ module.exports = async function handler(req, res) {
             return res.status(200).json(await handleLatihan(body));
         }
 
-        // 8. Modul Kelas (extract / buat)
+        // 8. Modul Kelas (extract / buat) — wajib token guru/admin
         if (action === 'modul' || action === 'buat_modul' || action === 'ekstrak_modul' || action === 'extract' || (action === 'buat' && body.materi)) {
+            await periksaPengguna(token);
             return res.status(200).json(await handleModul(body));
         }
 

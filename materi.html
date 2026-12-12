@@ -3,570 +3,1054 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Materi Pembelajaran - Google Search & Edukasi Terpercaya</title>
+    <title>Peta Materi Argumentasi - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
 
-    <!-- Google Programmable Search Engine (CSE) Resmi -->
-    <script async src="https://cse.google.com/cse.js?cx=94b731495af8e474f"></script>
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
-                    colors: {
-                        brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' }
-                    }
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], reading: ['Merriweather', 'serif'] },
+                    colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } }
                 }
             }
         }
     </script>
 
     <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body {
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
+        body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; margin: 0; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-        /* ===== GOOGLE CSE TAMPILAN RESIK & MOBILE FRIENDLY ===== */
-        .gsc-control-cse {
-            background-color: transparent !important;
-            border: none !important;
-            padding: 0 !important;
-            font-family: 'Poppins', sans-serif !important;
+        /* ===== KANVAS PETA PERJALANAN HORIZONTAL ===== */
+        .map-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            scroll-behavior: smooth;
+            background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 45%, #fefce8 100%);
+            position: relative;
         }
-        .gsc-search-box {
-            margin-bottom: 6px !important;
+        .map-viewport.grabbing {
+            cursor: grabbing;
+            scroll-behavior: auto;
         }
-        .gsc-search-box table {
-            margin: 0 !important;
+        .map-canvas {
+            position: relative;
+            width: 2460px;
+            height: 318px;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        .gsc-input-box {
-            border-radius: 14px !important;
-            border: 1px solid #cbd5e1 !important;
-            overflow: hidden !important;
-            padding: 2px 8px !important;
-            background: #ffffff !important;
+
+        /* Pin Pos Peta */
+        .map-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .gsc-input-box:focus-within {
-            border-color: #059669 !important;
-            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15) !important;
+        .map-node:hover { transform: translate(-50%, -54%) scale(1.04); }
+        .map-node.active { z-index: 30; transform: translate(-50%, -56%) scale(1.08); }
+
+        .node-pin {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffffff;
+            box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.25);
+            position: relative;
+            transition: all 0.25s ease;
         }
-        .gsc-search-button-v2 {
-            border-radius: 12px !important;
-            background-color: #059669 !important;
-            border: none !important;
-            padding: 8px 14px !important;
-            cursor: pointer !important;
-            transition: background-color 0.2s !important;
+        .map-node.active .node-pin {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.32), 0 14px 26px -6px rgba(5, 150, 105, 0.45);
         }
-        .gsc-search-button-v2:hover {
-            background-color: #047857 !important;
+        .node-badge-letter {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
-        .gsc-search-button-v2 svg {
-            fill: #ffffff !important;
+        .node-check {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #10b981;
+            color: #ffffff;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(5, 150, 105, 0.35);
         }
-        .gsc-webResult.gsc-result {
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 16px !important;
-            padding: 12px !important;
-            margin-top: 10px !important;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+        .node-label {
+            margin-top: 7px;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e2e8f0;
+            font-size: 10px;
+            font-weight: 700;
+            color: #1e293b;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .gs-title {
-            color: #1d4ed8 !important;
-            font-size: 13px !important;
-            font-weight: 700 !important;
-            text-decoration: none !important;
+        .map-node.active .node-label {
+            background: #059669;
+            color: #ffffff;
+            border-color: #047857;
         }
-        .gs-snippet {
-            color: #475569 !important;
-            font-size: 11.5px !important;
-            line-height: 1.55 !important;
+
+        /* Animasi Jalur Jalan */
+        .road-dash {
+            stroke-dasharray: 10 10;
+            animation: roadFlow 1.6s linear infinite;
+        }
+        @keyframes roadFlow {
+            from { stroke-dashoffset: 20; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Kartu detail & kurawal struktur contoh */
+        .fade-panel { animation: fadeUp 0.28s ease-out both; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        .brace-block {
+            position: relative;
+            padding-left: 14px;
+            border-left: 4px solid var(--bc, #10b981);
+            border-radius: 0 12px 12px 0;
+            background: var(--bbg, #ecfdf5);
         }
     </style>
 </head>
-<body class="flex justify-center min-h-screen bg-slate-50 sm:bg-slate-200">
-    <!-- FRAME APLIKASI (Presisi Mobile Frame) -->
-    <div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col sm:border-x border-slate-300">
+<body class="flex justify-center min-h-screen">
+
+    <div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col overflow-x-hidden sm:border-x border-slate-200">
 
         <!-- HEADER STICKY -->
-        <header class="bg-brand-green sticky top-0 z-50 shadow-md">
-            <div class="px-4 flex items-center justify-between"
-                 style="height:calc(60px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top,0px);">
-                <div class="flex items-center gap-3">
-                    <a href="index.html" aria-label="Kembali ke Beranda" class="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/20 active:scale-95 transition">
-                        <i class="fas fa-arrow-left"></i>
-                    </a>
-                    <div>
-                        <h1 class="text-sm font-bold text-white tracking-wide">Materi Pembelajaran</h1>
-                        <p class="text-[10px] text-emerald-100 font-medium leading-none mt-0.5">Penelusuran Edukasi &amp; Google CSE</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="refreshDataMateri()" title="Sinkronkan Ulang Materi" class="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/20 active:scale-95 transition">
-                        <i id="btnRefreshIcon" class="fas fa-rotate text-sm"></i>
-                    </button>
+        <header class="bg-brand-green sticky top-0 w-full z-50 px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="index.html" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 active:scale-95 transition" aria-label="Kembali">
+                    <i class="fas fa-chevron-left text-sm"></i>
+                </a>
+                <div class="min-w-0">
+                    <h1 class="text-white font-bold text-sm leading-tight truncate">Peta Materi Argumentasi</h1>
+                    <p class="text-emerald-100 text-[10px] leading-tight truncate">Geser peta A → J untuk belajar tuntas</p>
                 </div>
             </div>
-
-            <!-- SEARCH BAR CEPAT -->
-            <div class="bg-emerald-800/80 px-4 pb-3 pt-1 border-t border-white/10">
-                <div class="bg-white rounded-2xl flex items-center px-3 py-2 shadow-sm border border-emerald-700/20">
-                    <i class="fas fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
-                    <input id="inputCariMateri"
-                           type="text"
-                           placeholder="Cari materi: struktur, ciri, kaidah, contoh..."
-                           class="w-full bg-transparent outline-none text-slate-800 text-xs placeholder-slate-400 font-normal"
-                           oninput="onInputCari(this.value)">
-                    <button id="btnClearCari" onclick="bersihkanCari()" class="hidden text-slate-300 hover:text-slate-500 ml-1.5 transition">
-                        <i class="fas fa-circle-xmark text-sm"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- TAB FILTER KATEGORI -->
-            <nav id="tabsMateri" class="bg-white border-b border-slate-200 flex overflow-x-auto hide-scrollbar px-3 py-2 gap-1.5">
-                <button onclick="setKategori('semua')" class="tab-chip active px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-emerald-50 text-brand-green border border-emerald-200 transition">Semua Materi</button>
-                <button onclick="setKategori('struktur')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Struktur Teks</button>
-                <button onclick="setKategori('ciri')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Pengertian &amp; Ciri</button>
-                <button onclick="setKategori('kaidah')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Kaidah Bahasa</button>
-                <button onclick="setKategori('contoh')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Contoh Teks</button>
-                <button onclick="setKategori('detik')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Detik Edu</button>
-                <button onclick="setKategori('kompas')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Kompas Skola</button>
-                <button onclick="setKategori('ruangguru')" class="tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition">Ruangguru</button>
-            </nav>
+            <span id="progressPill" class="shrink-0 text-[10px] font-extrabold bg-white/20 text-white border border-white/25 px-2.5 py-1 rounded-full">
+                1/10 Pos
+            </span>
         </header>
 
         <!-- KONTEN UTAMA -->
-        <main class="flex-grow p-4 space-y-4">
+        <main class="flex-grow flex flex-col">
 
-            <!-- WIDGET GOOGLE PROGRAMMABLE SEARCH ENGINE (CSE) RESMI -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-emerald-200/90">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <i class="fab fa-google text-blue-500 text-sm"></i>
-                        <span class="text-xs font-bold text-slate-800">Google Programmable Search (CSE)</span>
-                    </div>
-                    <span class="text-[9px] bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-200">
-                        CX: 94b731495af8e474f
-                    </span>
-                </div>
-
-                <!-- Kontainer Google CSE Widget Native -->
-                <div class="gcse-search"></div>
-
-                <!-- Petunjuk Ringkas Konfigurasi Mesin Telusur CSE -->
-                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-start gap-1.5 text-[10px] text-slate-400 leading-normal">
-                    <i class="fas fa-circle-info text-emerald-600 mt-0.5 shrink-0"></i>
-                    <span>Ketik kata kunci di atas untuk mencari langsung via Google CSE. Hasil pencarian Google CSE akan muncul tepat di bawah kotak penelusuran.</span>
-                </div>
-            </div>
-
-            <!-- HEADER HASIL ARTIKEL TERVERIFIKASI -->
-            <div class="flex items-center justify-between px-1 pt-1">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Artikel &amp; Materi Terverifikasi</h2>
-                </div>
-                <span id="labelJumlahHasil" class="text-[11px] font-semibold text-slate-400">Memuat...</span>
-            </div>
-
-            <!-- SKELETON LOADING -->
-            <div id="skeletonMateri" class="space-y-3">
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 animate-pulse">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="h-3 bg-slate-200 rounded w-28"></div>
-                        <div class="h-3 bg-slate-200 rounded w-16"></div>
-                    </div>
-                    <div class="h-4 bg-slate-300 rounded w-4/5 mb-2"></div>
-                    <div class="h-3 bg-slate-200 rounded w-full mb-1"></div>
-                    <div class="h-3 bg-slate-200 rounded w-3/4"></div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 animate-pulse">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="h-3 bg-slate-200 rounded w-24"></div>
-                        <div class="h-3 bg-slate-200 rounded w-14"></div>
-                    </div>
-                    <div class="h-4 bg-slate-300 rounded w-3/4 mb-2"></div>
-                    <div class="h-3 bg-slate-200 rounded w-full mb-1"></div>
-                    <div class="h-3 bg-slate-200 rounded w-2/3"></div>
-                </div>
-            </div>
-
-            <!-- DAFTAR ARTIKEL WEB EDUKASI RESMI (100% VALID & TAUTAN AKTIF) -->
-            <div id="daftarMateriWeb" class="space-y-3"></div>
-
-            <!-- STATE KOSONG JIKA KATA KUNCI TIDAK DITEMUKAN -->
-            <div id="stateKosongWeb" class="hidden flex-col items-center justify-center py-10 text-center text-slate-400">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-xl mb-2 text-slate-400">
-                    <i class="fas fa-magnifying-glass"></i>
-                </div>
-                <h3 class="text-xs font-bold text-slate-700 mb-0.5">Topik Tidak Ditemukan di Indeks</h3>
-                <p class="text-[11px] text-slate-400 max-w-[240px] leading-relaxed mb-3">
-                    Coba kata kunci lain atau gunakan kotak Google CSE di atas.
-                </p>
-                <button onclick="bersihkanCari(); setKategori('semua')" class="bg-brand-green text-white text-xs font-bold py-2 px-4 rounded-xl active:scale-95 transition shadow-xs">
-                    Tampilkan Semua Artikel
+            <!-- MINI NAVIGATOR PETA (A .. J) -->
+            <div class="bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2">
+                <button type="button" onclick="geserPeta(-260)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-brand-green text-slate-600 flex items-center justify-center shrink-0 active:scale-95 transition" title="Geser kiri">
+                    <i class="fas fa-chevron-left text-[10px]"></i>
+                </button>
+                <div id="miniNav" class="flex-1 flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5"></div>
+                <button type="button" onclick="geserPeta(260)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-brand-green text-slate-600 flex items-center justify-center shrink-0 active:scale-95 transition" title="Geser kanan">
+                    <i class="fas fa-chevron-right text-[10px]"></i>
                 </button>
             </div>
 
+            <!-- PETA PERJALANAN INTERAKTIF (BISA DIGESER KANAN-KIRI) -->
+            <section class="relative border-b border-emerald-200/80 shadow-inner">
+                <!-- Petunjuk geser mengambang -->
+                <div class="absolute top-2.5 left-3 z-30 pointer-events-none flex items-center gap-1.5 bg-white/90 backdrop-blur-xs border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full text-[9.5px] font-bold shadow-xs">
+                    <i class="fas fa-compass text-brand-green"></i>
+                    <span>Geser kanan / kiri &amp; ketuk Pos A–J</span>
+                </div>
+
+                <div id="mapViewport" class="map-viewport hide-scrollbar">
+                    <div id="mapCanvas" class="map-canvas">
+                        <!-- SVG Peta Topografi, Lanskap, dan Jalan Berliku A -> J -->
+                        <svg id="mapSvg" width="2460" height="318" viewBox="0 0 2460 318" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute inset-0 pointer-events-none">
+                            <defs>
+                                <linearGradient id="roadGrad" x1="0" y1="0" x2="2460" y2="0" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#10b981"/>
+                                    <stop offset="35%" stop-color="#0ea5e9"/>
+                                    <stop offset="68%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#e11d48"/>
+                                </linearGradient>
+                                <pattern id="topoGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+                                    <circle cx="30" cy="30" r="1.2" fill="#94a3b8" fill-opacity="0.22"/>
+                                </pattern>
+                            </defs>
+
+                            <!-- Latar titik topografi -->
+                            <rect width="2460" height="318" fill="url(#topoGrid)"/>
+
+                            <!-- Kontur bukit & sungai dekoratif peta -->
+                            <path d="M0 285 Q180 230 390 270 T820 265 T1280 280 T1740 255 T2200 278 L2460 265 L2460 318 L0 318 Z" fill="#d1fae5" fill-opacity="0.55"/>
+                            <path d="M0 52 Q240 15 480 48 T980 32 T1520 50 T2020 26 T2460 44 L2460 0 L0 0 Z" fill="#e0f2fe" fill-opacity="0.55"/>
+                            <ellipse cx="470" cy="272" rx="88" ry="20" fill="#bae6fd" fill-opacity="0.55"/>
+                            <ellipse cx="1450" cy="276" rx="110" ry="22" fill="#bae6fd" fill-opacity="0.5"/>
+                            <ellipse cx="2120" cy="70" rx="76" ry="18" fill="#fde68a" fill-opacity="0.45"/>
+
+                            <!-- Penanda zona perjalanan di peta -->
+                            <text x="115" y="42" fill="#047857" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 1 · FONDASI</text>
+                            <text x="850" y="42" fill="#0369a1" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 2 · ANATOMI &amp; BAHASA</text>
+                            <text x="1570" y="42" fill="#b45309" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 3 · LOGIKA KRITIS</text>
+                            <text x="2150" y="42" fill="#be123c" fill-opacity="0.52" font-size="10" font-weight="800" letter-spacing="2">ZONA 4 · PRAKTIK</text>
+
+                            <!-- Ikon lanskap kecil (pohon, bendera, gunung) -->
+                            <g opacity="0.55">
+                                <polygon points="240,260 254,230 268,260" fill="#34d399"/>
+                                <polygon points="256,260 268,238 280,260" fill="#10b981"/>
+                                <polygon points="735,90 748,66 761,90" fill="#34d399"/>
+                                <polygon points="1180,265 1196,232 1212,265" fill="#10b981"/>
+                                <polygon points="1690,85 1708,52 1726,85" fill="#fbbf24"/>
+                                <polygon points="1960,266 1978,234 1996,266" fill="#34d399"/>
+                                <polygon points="2365,102 2380,74 2395,102" fill="#fb7185"/>
+                            </g>
+
+                            <!-- Bayangan jalan & jalan utama berliku melewati titik Pos A..J -->
+                            <path id="roadShadow" d="" stroke="#0f172a" stroke-opacity="0.09" stroke-width="20" stroke-linecap="round" fill="none"/>
+                            <path id="roadBase" d="" stroke="#ffffff" stroke-width="14" stroke-linecap="round" fill="none"/>
+                            <path id="roadTrack" d="" stroke="url(#roadGrad)" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"/>
+                            <path id="roadDash" d="" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" class="road-dash" opacity="0.85"/>
+                        </svg>
+
+                        <!-- Node Pos A..J dirender oleh JS -->
+                        <div id="mapNodesLayer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL DETAIL MATERI POS AKTIF -->
+            <section id="detailPanel" class="px-4 py-5 flex-grow space-y-4">
+                <!-- Diisi otomatis oleh renderDetailPos() -->
+            </section>
+
+            <!-- TOMBOL NAVIGASI ANTAR-POS -->
+            <div class="px-4 pb-6 flex items-center justify-between gap-3">
+                <button id="btnPrevPos" type="button" onclick="navPos(-1)" class="flex-1 py-3 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs shadow-xs hover:border-brand-green active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                    <i class="fas fa-arrow-left text-[11px]"></i> <span id="prevPosLabel">Sebelumnya</span>
+                </button>
+                <button id="btnNextPos" type="button" onclick="navPos(1)" class="flex-1 py-3 px-3 rounded-xl bg-brand-green hover:bg-brand-dark text-white font-bold text-xs shadow-md active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                    <span id="nextPosLabel">Pos Berikutnya</span> <i class="fas fa-arrow-right text-[11px]"></i>
+                </button>
+            </div>
         </main>
 
+        <!-- FOOTER RESMI -->
         <footer class="bg-white border-t border-slate-200 py-4 text-center shrink-0 mt-auto">
             <img src="https://i.imgur.com/a9S8h2Z.png" alt="Logo" class="h-4 object-contain mx-auto mb-2 grayscale opacity-50">
             <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi.</p>
         </footer>
     </div>
 
-    <!-- SCRIPT DATA PENELUSURAN & CACHE 3 HARI DI BELAKANG LAYAR -->
-    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    <script>
-        // Kunci penyimpanan LocalStorage & Durasi 3 Hari (dalam milidetik)
-        // Disimpan otomatis di belakang layar tanpa notifikasi UI mengganggu
-        const CACHE_KEY = "arg_google_materi_cache_v5";
-        const CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 hari (259.200.000 ms)
+        const app = initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", projectId: "mading-cf676" });
+        const db = getFirestore(app);
 
-        // DAFTAR ARTIKEL & BAHAN AJAR EDUKASI RESMI (100% TERVERIFIKASI LIVE & STATUS 200 OK)
-        // Sumber: Kompas.com, Detik.com Edu, Gramedia Literasi, Ruangguru, Wikipedia
-        const ARTIKEL_EDUKASI_VALID = [
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const PROGRESS_KEY = 'arg_materi_map_progress_v1';
+
+        /* =====================================================================
+           DATA LENGKAP PETA PERJALANAN MATERI TEKS ARGUMENTASI (POS A - POS J)
+           ===================================================================== */
+        const STATIONS = [
             {
-                id: "detik_ciri",
-                sumber: "Detik.com - Detik Edu",
-                domain: "detik.com",
-                kategori: "ciri",
-                badgeWarna: "bg-blue-50 text-blue-700 border-blue-200",
-                icon: "fa-graduation-cap text-blue-500",
-                judul: "Teks Argumentasi: Pengertian, Struktur, Ciri-ciri, dan Contohnya",
-                ringkasan: "Ulasan komprehensif mengenai hakikat teks argumentasi, struktur tesis, rangkaian argumen pendukung berbasis data empiris, simpulan, serta ciri pembeda utama dari teks eksposisi dan persuasi.",
-                url: "https://www.detik.com/edu/detikpedia/d-6499318/teks-argumentasi-pengertian-struktur-ciri-ciri-dan-contohnya",
-                tags: ["DetikEdu", "Pengertian", "Ciri-Ciri"]
+                code: 'A', x: 135, y: 185,
+                zona: 'Zona 1 · Fondasi',
+                title: 'Pengertian & Tujuan',
+                short: 'Pengertian',
+                icon: 'fa-compass',
+                pinBg: 'bg-emerald-500 text-white',
+                chipCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                ringkasan: 'Mengenal hakikat teks argumentasi, tujuannya, serta perbedaannya dengan teks persuasi dan eksposisi.',
+                sections: [
+                    {
+                        heading: 'Apa Itu Teks Argumentasi?',
+                        icon: 'fa-book-open',
+                        body: '<strong>Teks argumentasi</strong> adalah jenis teks yang memuat gagasan, pendapat, pandangan, atau klaim penulis terhadap suatu isu aktual yang diperkuat dengan <strong>alasan logis, fakta, data empiris, dan bukti sahih</strong> agar pembaca meyakini kebenaran pendapat tersebut.'
+                    },
+                    {
+                        heading: 'Tujuan Utama Teks Argumentasi',
+                        icon: 'fa-bullseye',
+                        list: [
+                            '<strong>Meyakinkan pembaca secara rasional</strong> bahwa pendapat atau posisi penulis layak diterima dan dapat dibuktikan.',
+                            '<strong>Membuktikan kebenaran suatu gagasan</strong> memakai data, statistik, pengamatan, atau rujukan ahli — bukan sekadar emosi.',
+                            '<strong>Menyajikan sudut pandang kritis</strong> terhadap persoalan nyata di masyarakat, lingkungan, pendidikan, budaya, maupun teknologi.'
+                        ]
+                    },
+                    {
+                        heading: 'Beda Argumentasi vs Eksposisi vs Persuasi',
+                        icon: 'fa-scale-balanced',
+                        table: {
+                            headers: ['Aspek', 'Argumentasi', 'Eksposisi', 'Persuasi'],
+                            rows: [
+                                ['Fokus', 'Membuktikan pendapat dengan data & logika', 'Menjelaskan informasi/pengetahuan secara objektif', 'Membujuk pembaca melakukan suatu tindakan'],
+                                ['Ciri Kunci', 'Ada tesis, bukti kuat, penalaran sebab-akibat', 'Netral, informatif, tidak memaksa sikap', 'Banyak kalimat ajakan (ayo, marilah, hendaknya)'],
+                                ['Hasil', 'Pembaca yakin secara nalar', 'Pembaca paham informasi', 'Pembaca tergerak bertindak']
+                            ]
+                        }
+                    }
+                ]
             },
             {
-                id: "kompas_struktur",
-                sumber: "Kompas.com - Skola",
-                domain: "kompas.com",
-                kategori: "struktur",
-                badgeWarna: "bg-orange-50 text-orange-700 border-orange-200",
-                icon: "fa-newspaper text-orange-500",
-                judul: "Struktur Teks Argumentasi dan Ciri Kebahasaannya",
-                ringkasan: "Pembahasan struktur baku teks argumentasi (pendahuluan/tesis, tubuh argumen, dan kesimpulan) diiringi ciri kebahasaan seperti konjungsi kausalitas, kata kerja mental, serta kalimat persuasif berbasis fakta.",
-                url: "https://www.kompas.com/skola/read/2022/08/29/110000869/struktur-teks-argumentasi-dan-ciri-kebahasaannya",
-                tags: ["Kompas", "Struktur", "KaidahBahasa"]
+                code: 'B', x: 375, y: 112,
+                zona: 'Zona 1 · Fondasi',
+                title: 'Ciri-Ciri Teks Argumentasi',
+                short: 'Ciri-Ciri',
+                icon: 'fa-fingerprint',
+                pinBg: 'bg-teal-500 text-white',
+                chipCls: 'bg-teal-50 text-teal-700 border-teal-200',
+                ringkasan: 'Lima penanda utama yang langsung membedakan teks argumentasi dari jenis bacaan lainnya.',
+                sections: [
+                    {
+                        heading: '5 Ciri Khas Teks Argumentasi',
+                        icon: 'fa-check-double',
+                        cards: [
+                            { t: '1. Memuat Pendapat & Keyakinan', d: 'Penulis mengambil posisi jelas (pro, kontra, atau solusi) terhadap suatu isu yang bisa diperdebatkan.' },
+                            { t: '2. Didukung Fakta & Data Akurat', d: 'Tidak hanya asumsi; disertai angka, hasil riset, catatan sejarah, kutipan ahli, atau fenomena terverifikasi.' },
+                            { t: '3. Menjawab "Mengapa" & "Bagaimana"', d: 'Menguraikan proses penalaran dan hubungan sebab-akibat secara runtut, bukan hanya menyebut "apa".' },
+                            { t: '4. Objektif, Logis & Bebas Emosi Berlebih', d: 'Menghindari serangan pribadi dan memakai bahasa lugas (denotatif) agar argumen kokoh diuji.' },
+                            { t: '5. Ditutup Kesimpulan yang Sahih', d: 'Bagian akhir menyarikan keseluruhan bukti untuk menegaskan kembali bahwa tesis awal terbukti benar.' }
+                        ]
+                    },
+                    {
+                        heading: 'Uji Cepat Mengenali Teks Argumentasi',
+                        icon: 'fa-magnifying-glass',
+                        callout: 'Saat membaca sebuah teks, tanyakan 3 hal: <b>(1) Apa sikap/tesis penulis? (2) Bukti nyata apa yang diajukan? (3) Apakah simpulannya nyambung dengan bukti?</b> Jika ketiganya terjawab jelas, itulah teks argumentasi.'
+                    }
+                ]
             },
             {
-                id: "detik_kaidah",
-                sumber: "Detik.com - Detik Edu",
-                domain: "detik.com",
-                kategori: "kaidah",
-                badgeWarna: "bg-blue-50 text-blue-700 border-blue-200",
-                icon: "fa-spell-check text-blue-500",
-                judul: "Kaidah Kebahasaan Teks Argumentasi Lengkap dengan Contoh Kalimat",
-                ringkasan: "Membedah ragam konjungsi kausalitas (karena, sebab, oleh karena itu), kata berimbuhan, kata denotatif, verba evaluatif, serta modalitas yang membangun kekuatan argumen logis.",
-                url: "https://www.detik.com/edu/detikpedia/d-6850239/kaidah-kebahasaan-teks-argumentasi-lengkap-dengan-contoh-kalimat",
-                tags: ["DetikEdu", "KaidahBahasa", "Konjungsi"]
+                code: 'C', x: 620, y: 205,
+                zona: 'Zona 1 · Fondasi',
+                title: 'Unsur-Unsur Pembangun',
+                short: 'Unsur Teks',
+                icon: 'fa-cubes',
+                pinBg: 'bg-cyan-600 text-white',
+                chipCls: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                ringkasan: 'Komponen inti pembentuk argumen yang kokoh — mulai dari isu hingga sanggahan tandingan.',
+                sections: [
+                    {
+                        heading: '6 Unsur Pembangun Argumen Kuat',
+                        icon: 'fa-puzzle-piece',
+                        cards: [
+                            { t: 'Topik / Isu Aktual', d: 'Pokok persoalan yang sedang hangat, penting, dan memiliki lebih dari satu sudut pandang.' },
+                            { t: 'Tesis (Klaim Utama)', d: 'Pernyataan sikap/pendapat sentral penulis yang akan dipertahankan di sepanjang teks.' },
+                            { t: 'Alasan Logis (Reasoning)', d: 'Penjelasan rasional yang menjawab "mengapa tesis tersebut masuk akal".' },
+                            { t: 'Bukti & Data Empiris (Evidence)', d: 'Fakta lapangan, statistik, kutipan pakar, atau contoh nyata yang menguatkan alasan.' },
+                            { t: 'Jembatan Penalaran (Warrant)', d: 'Kaitan logis yang menjelaskan bagaimana bukti tersebut benar-benar membuktikan klaim.' },
+                            { t: 'Sanggahan & Penegasan (Counter-Claim)', d: 'Mengantisipasi pandangan lawan secara adil lalu membantahnya dengan bukti lebih kuat.' }
+                        ]
+                    }
+                ]
             },
             {
-                id: "ruangguru_materi",
-                sumber: "Ruangguru - Ruang Baca",
-                domain: "ruangguru.com",
-                kategori: "ciri",
-                badgeWarna: "bg-teal-50 text-teal-700 border-teal-200",
-                icon: "fa-lightbulb text-teal-500",
-                judul: "Mengenal Teks Argumentasi: Pengertian, Ciri, Struktur & Pola Pengembangan",
-                ringkasan: "Panduan belajar siswa mengenai teknik membedakan fakta vs opini, cara merumuskan kalimat tesis tajam, menghindari logical fallacy, dan pola paragraf induktif-deduktif.",
-                url: "https://www.ruangguru.com/blog/teks-argumentasi",
-                tags: ["Ruangguru", "MateriBelajar", "PolaParagraf"]
+                code: 'D', x: 865, y: 118,
+                zona: 'Zona 2 · Anatomi & Bahasa',
+                title: 'Struktur Teks Argumentasi',
+                short: 'Struktur',
+                icon: 'fa-layer-group',
+                pinBg: 'bg-sky-600 text-white',
+                chipCls: 'bg-sky-50 text-sky-700 border-sky-200',
+                ringkasan: 'Anatomi struktur triadik: Pendahuluan (Tesis), Badan Argumen (Rangkaian Bukti), dan Kesimpulan (Penegasan Ulang).',
+                sections: [
+                    {
+                        heading: 'Peta Anatomi 3 Bagian Utama',
+                        icon: 'fa-sitemap',
+                        braces: [
+                            {
+                                label: '1. PENDAHULUAN (TESIS)',
+                                color: '#059669', bg: '#ecfdf5',
+                                text: 'Memperkenalkan latar belakang isu secara menarik dan menyatakan <strong>tesis (pendapat utama)</strong> penulis. Biasanya berada di 1–2 paragraf awal.'
+                            },
+                            {
+                                label: '2. BADAN ARGUMEN (ISI / BUKTI)',
+                                color: '#2563eb', bg: '#eff6ff',
+                                text: 'Inti teks yang memaparkan <strong>deretan alasan logis, fakta, angka statistik, riset, dan contoh konkret</strong>. Bisa terdiri atas beberapa paragraf yang saling terkait.'
+                            },
+                            {
+                                label: '3. KESIMPULAN (PENEGASAN ULANG)',
+                                color: '#9333ea', bg: '#faf5ff',
+                                text: 'Merangkum benang merah argumen, <strong>menegaskan kembali tesis</strong> dengan kalimat baru yang kuat, serta dapat disertai rekomendasi atau harapan logis.'
+                            }
+                        ]
+                    },
+                    {
+                        heading: 'Catatan Penting tentang Susunan',
+                        icon: 'fa-lightbulb',
+                        callout: 'Pada teks argumentasi berpola <b>induktif</b>, data dan rangkaian argumen kadang disajikan terlebih dahulu di awal, lalu <b>tesis/simpulan utama</b> ditarik secara tajam di bagian akhir teks.'
+                    }
+                ]
             },
             {
-                id: "detik_contoh1",
-                sumber: "Detik.com - Detik Edu",
-                domain: "detik.com",
-                kategori: "contoh",
-                badgeWarna: "bg-blue-50 text-blue-700 border-blue-200",
-                icon: "fa-file-lines text-blue-500",
-                judul: "5 Contoh Teks Argumentasi Singkat Beserta Strukturnya",
-                ringkasan: "Kumpulan naskah teks argumentasi singkat dengan analisis per bagian: pendahuluan, tubuh argumen berisi premis fakta, dan simpulan penutup yang memperkuat gagasan utama.",
-                url: "https://www.detik.com/edu/detikpedia/d-6761005/5-contoh-teks-argumentasi-singkat-beserta-strukturnya",
-                tags: ["DetikEdu", "ContohTeks", "AnalisisStruktur"]
+                code: 'E', x: 1110, y: 208,
+                zona: 'Zona 2 · Anatomi & Bahasa',
+                title: 'Kaidah Kebahasaan, Kohesi & Koherensi',
+                short: 'Kebahasaan',
+                icon: 'fa-spell-check',
+                pinBg: 'bg-blue-600 text-white',
+                chipCls: 'bg-blue-50 text-blue-700 border-blue-200',
+                ringkasan: 'Pilihan kata, konjungsi argumentatif, verba mental/relasional, serta cara menjaga kepaduan bentuk dan makna.',
+                sections: [
+                    {
+                        heading: 'Unsur Kebahasaan Dominan',
+                        icon: 'fa-language',
+                        list: [
+                            '<strong>Konjungsi Kausalitas (Sebab-Akibat):</strong> <em>karena, sebab, akibatnya, sehingga, oleh karena itu, berdampak pada, dengan demikian.</em>',
+                            '<strong>Konjungsi Pertentangan & Perbandingan:</strong> <em>namun, tetapi, meskipun demikian, sebaliknya, sedangkan, padahal.</em>',
+                            '<strong>Kata Rujukan & Bukti:</strong> <em>berdasarkan data..., menurut penelitian..., hal ini, peristiwa tersebut, merujuk pada...</em>',
+                            '<strong>Adverbia Frekuentatif:</strong> <em>selalu, sering, biasanya, jarang, sebagian besar</em> untuk menunjukkan tingkat kejadian secara cermat.',
+                            '<strong>Verba Mental & Relasional:</strong> verba mental (<em>meyakini, mempertimbangkan, menyimpulkan</em>) dan verba relasional (<em>adalah, merupakan, yaitu</em>).',
+                            '<strong>Kata Denotatif & Terminologi:</strong> memakai makna lugas (bukan kiasan ambigu) dan istilah bidang ilmu sesuai topik.'
+                        ]
+                    },
+                    {
+                        heading: 'Kohesi vs Koherensi',
+                        icon: 'fa-link',
+                        cards: [
+                            { t: 'Kohesi (Kepaduan Bentuk)', d: 'Keterikatan fisik antarkalimat melalui konjungsi, kata ganti rujukan (ini/itu/tersebut), pengulangan kata kunci (repetisi), dan sinonim.' },
+                            { t: 'Koherensi (Kepaduan Makna)', d: 'Kesatuan alur gagasan sehingga setiap paragraf nyambung secara logis ke tesis utama tanpa melompat keluar topik.' }
+                        ]
+                    }
+                ]
             },
             {
-                id: "gramedia_contoh",
-                sumber: "Gramedia Literasi",
-                domain: "gramedia.com",
-                kategori: "contoh",
-                badgeWarna: "bg-indigo-50 text-indigo-700 border-indigo-200",
-                icon: "fa-book-bookmark text-indigo-500",
-                judul: "Contoh Teks Argumentasi Berbagai Topik Aktual Beserta Pembahasannya",
-                ringkasan: "Eksplorasi contoh teks argumentasi bertema lingkungan hidup, kemandirian pangan, etika digital, dan pendidikan di era modern lengkap dengan telaah kaidah kebahasaan.",
-                url: "https://www.gramedia.com/literasi/contoh-teks-argumentasi/",
-                tags: ["Gramedia", "ContohTeks", "TopikAktual"]
+                code: 'F', x: 1360, y: 114,
+                zona: 'Zona 2 · Anatomi & Bahasa',
+                title: 'Jenis Paragraf & Pola Pengembangan',
+                short: 'Pola & Jenis',
+                icon: 'fa-diagram-project',
+                pinBg: 'bg-indigo-600 text-white',
+                chipCls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                ringkasan: 'Menguasai paragraf deduktif, induktif, campuran serta 5 pola pengembangan argumen.',
+                sections: [
+                    {
+                        heading: 'Berdasarkan Letak Gagasan Utama',
+                        icon: 'fa-align-left',
+                        cards: [
+                            { t: 'Paragraf Deduktif (Umum → Khusus)', d: 'Gagasan utama/tesis diletakkan di awal paragraf, kemudian dijelaskan dengan bukti dan rincian khusus.' },
+                            { t: 'Paragraf Induktif (Khusus → Umum)', d: 'Dimulai dari paparan fakta, contoh, atau data spesifik, lalu ditutup dengan simpulan umum di akhir.' },
+                            { t: 'Paragraf Campuran (Umum → Khusus → Umum)', d: 'Gagasan utama dinyatakan di awal, diuraikan dengan bukti di tengah, lalu ditegaskan lagi di akhir.' }
+                        ]
+                    },
+                    {
+                        heading: '5 Pola Pengembangan Argumentasi',
+                        icon: 'fa-code-branch',
+                        list: [
+                            '<strong>Pola Sebab-Akibat:</strong> Memaparkan faktor penyebab terlebih dahulu, lalu menunjukkan akibat logisnya.',
+                            '<strong>Pola Akibat-Sebab:</strong> Menampilkan fenomena/akibat nyata di awal, lalu menelusuri akar penyebabnya.',
+                            '<strong>Pola Analogi:</strong> Membandingkan dua hal berbeda yang punya kesamaan prinsip agar konsep abstrak lebih mudah diterima.',
+                            '<strong>Pola Generalisasi:</strong> Menarik kesimpulan menyeluruh dari sejumlah sampel fakta/data yang representatif.',
+                            '<strong>Pola Perbandingan & Kontras:</strong> Membandingkan keunggulan satu opsi dibanding opsi lain menggunakan kriteria terukur.'
+                        ]
+                    }
+                ]
             },
             {
-                id: "detik_pendidikan",
-                sumber: "Detik.com - Detik Edu",
-                domain: "detik.com",
-                kategori: "contoh",
-                badgeWarna: "bg-blue-50 text-blue-700 border-blue-200",
-                icon: "fa-school text-blue-500",
-                judul: "Contoh Teks Argumentasi tentang Pendidikan Lengkap dengan Strukturnya",
-                ringkasan: "Studi kasus teks argumentasi berfokus pada pentingnya literasi digital di sekolah, kesetaraan akses bahan ajar, dan metode evaluasi kritis siswa di era kurikulum merdeka.",
-                url: "https://www.detik.com/edu/detikpedia/d-6912384/contoh-teks-argumentasi-tentang-pendidikan-lengkap-dengan-strukturnya",
-                tags: ["DetikEdu", "Pendidikan", "ContohTeks"]
+                code: 'G', x: 1605, y: 208,
+                zona: 'Zona 3 · Logika Kritis',
+                title: 'Membedakan Fakta & Opini',
+                short: 'Fakta vs Opini',
+                icon: 'fa-check-to-slot',
+                pinBg: 'bg-amber-500 text-white',
+                chipCls: 'bg-amber-50 text-amber-800 border-amber-200',
+                ringkasan: 'Kunci membaca dan menulis kritis: memisahkan data objektif dari penilaian subjektif.',
+                sections: [
+                    {
+                        heading: 'Perbandingan Fakta dan Opini',
+                        icon: 'fa-columns',
+                        table: {
+                            headers: ['Indikator', 'Fakta', 'Opini'],
+                            rows: [
+                                ['Sifat', 'Objektif — sama bagi semua orang', 'Subjektif — tergantung sudut pandang'],
+                                ['Pembuktian', 'Dapat diuji via data, angka, observasi, arsip', 'Belum pasti benar; masih berupa gagasan'],
+                                ['Penanda Kata', 'Tanggal, persen, nama lembaga, hasil ukur', 'Menurut saya, sebaiknya, sangat, mungkin, seharusnya'],
+                                ['Peran di Teks', 'Sebagai BUKTI penguat argumen', 'Sebagai TESIS / sikap yang perlu dibuktikan']
+                            ]
+                        }
+                    },
+                    {
+                        heading: 'Contoh Kontras Langsung',
+                        icon: 'fa-quote-left',
+                        braces: [
+                            {
+                                label: 'CONTOH FAKTA',
+                                color: '#0284c7', bg: '#f0f9ff',
+                                text: '"Berdasarkan laporan BPS 2024, tingkat konsumsi pangan lokal di wilayah pedesaan meningkat 14% dibandingkan tahun sebelumnya."'
+                            },
+                            {
+                                label: 'CONTOH OPINI',
+                                color: '#d97706', bg: '#fffbeb',
+                                text: '"Pemerintah seharusnya mewajibkan seluruh kantin sekolah menyajikan minimal dua menu pangan lokal setiap pekan agar generasi muda lebih mencintai produk daerah."'
+                            }
+                        ]
+                    }
+                ]
             },
             {
-                id: "detik_sampah",
-                sumber: "Detik.com - Detik Edu",
-                domain: "detik.com",
-                kategori: "contoh",
-                badgeWarna: "bg-blue-50 text-blue-700 border-blue-200",
-                icon: "fa-leaf text-blue-500",
-                judul: "Contoh Teks Argumentasi tentang Sampah Singkat dan Strukturnya",
-                ringkasan: "Model penulisan teks argumentasi bertema darurat sampah plastik dan keberlanjutan lingkungan, didukung data statistik volume limbah dan rekomendasi solusi terukur.",
-                url: "https://www.detik.com/edu/detikpedia/d-6912391/contoh-teks-argumentasi-tentang-sampah-singkat-dan-strukturnya",
-                tags: ["DetikEdu", "Lingkungan", "Sampah"]
+                code: 'H', x: 1855, y: 116,
+                zona: 'Zona 3 · Logika Kritis',
+                title: 'Waspada Sesat Pikir (Fallacy)',
+                short: 'Sesat Pikir',
+                icon: 'fa-shield-virus',
+                pinBg: 'bg-orange-500 text-white',
+                chipCls: 'bg-orange-50 text-orange-800 border-orange-200',
+                ringkasan: 'Mengenali cacat logika yang sering menyamar sebagai argumen meyakinkan agar tidak tertipu.',
+                sections: [
+                    {
+                        heading: '6 Jenis Sesat Pikir yang Wajib Dihindari',
+                        icon: 'fa-triangle-exclamation',
+                        cards: [
+                            { t: 'Ad Hominem (Serang Pribadi)', d: 'Menyerang karakter/latar belakang pembicara alih-alih membantah isi argumennya. Contoh: "Usulannya soal sampah pasti salah, dia kan masih anak baru."' },
+                            { t: 'Generalisasi Tergesa-gesa', d: 'Menyimpulkan seluruh kelompok hanya dari 1–2 contoh sempit. Contoh: "Dua siswa di kelas itu terlambat, berarti seluruh siswa sekolah itu tidak disiplin."' },
+                            { t: 'Post Hoc (Sebab-Akibat Palsu)', d: 'Menganggap kejadian A menyebabkan B hanya karena A terjadi lebih dulu. Contoh: "Sejak lampu taman diganti kuning, nilai ujianku naik."' },
+                            { t: 'Ad Populum (Ikut Mayoritas)', d: 'Menganggap sesuatu benar semata-mata karena banyak orang melakukannya. Contoh: "Semua orang memarkir motor di trotoar, jadi itu boleh."' },
+                            { t: 'Straw Man (Manusia Jerami)', d: 'Memelintir argumen lawan menjadi versi berlebihan agar mudah diserang.' },
+                            { t: 'Dikotomi Palsu (Hitam-Putih)', d: 'Memaksa hanya ada 2 pilihan ekstrem padahal masih ada jalan tengah yang rasional.' }
+                        ]
+                    }
+                ]
             },
             {
-                id: "ruangguru_contoh",
-                sumber: "Ruangguru - Ruang Baca",
-                domain: "ruangguru.com",
-                kategori: "contoh",
-                badgeWarna: "bg-teal-50 text-teal-700 border-teal-200",
-                icon: "fa-list-check text-teal-500",
-                judul: "Kumpulan Contoh Teks Argumentasi Singkat Berbagai Tema & Bedah Struktur",
-                ringkasan: "Rujukan contoh teks argumentasi tentang teknologi, gaya hidup sehat, dan pendidikan karakter dengan panduan menulis tesis yang kokoh dan tidak terbantahkan.",
-                url: "https://www.ruangguru.com/blog/contoh-teks-argumentasi",
-                tags: ["Ruangguru", "BedahStruktur", "ContohTeks"]
+                code: 'I', x: 2100, y: 205,
+                zona: 'Zona 4 · Praktik',
+                title: 'Langkah Menyusun & 4 Elemen Berbahasa',
+                short: 'Langkah & 4 Elemen',
+                icon: 'fa-pen-ruler',
+                pinBg: 'bg-rose-500 text-white',
+                chipCls: 'bg-rose-50 text-rose-700 border-rose-200',
+                ringkasan: 'Panduan 6 langkah menulis teks argumentasi yang rapi dan penerapan Membaca, Menyimak, Menulis, serta Berbicara.',
+                sections: [
+                    {
+                        heading: '6 Langkah Menyusun Teks Argumentasi',
+                        icon: 'fa-list-ol',
+                        list: [
+                            '<strong>1. Pilih Isu Aktual:</strong> Tentukan topik dekat kehidupan nyata yang memunculkan sudut pandang berbeda.',
+                            '<strong>2. Tetapkan Posisi (Tesis):</strong> Rumuskan sikap utama secara tegas dalam 1–2 kalimat jelas.',
+                            '<strong>3. Kumpulkan Fakta & Bukti:</strong> Cari data statistik, contoh nyata, dan sumber tepercaya.',
+                            '<strong>4. Susun Kerangka Triadik:</strong> Rancang urutan Pendahuluan (Tesis) → 2–3 paragraf Argumen → Kesimpulan.',
+                            '<strong>5. Kembangkan dengan Kohesi-Koherensi:</strong> Gunakan konjungsi kausalitas dan rujukan antarkalimat.',
+                            '<strong>6. Sunting & Cek Logika:</strong> Periksa ejaan (EYD V), kejelasan kalimat, dan pastikan bebas sesat pikir.'
+                        ]
+                    },
+                    {
+                        heading: '4 Elemen Keterampilan Berbahasa',
+                        icon: 'fa-comments',
+                        cards: [
+                            { t: '📖 Membaca (Memahami & Membedah)', d: 'Menemukan tesis, memetakan bukti, serta memilah fakta dan opini dari teks bacaan nyata.' },
+                            { t: '🎧 Menyimak (Menangkap Argumen Lisan)', d: 'Mencermati gagasan pembicara dalam diskusi, pidato, atau siniar untuk menilai kekuatan alasannya.' },
+                            { t: '✍️ Menulis (Merangkai Argumen Tertulis)', d: 'Menuangkan posisi, data, dan penegasan ulang secara runtut, efektif, dan meyakinkan.' },
+                            { t: '🎙️ Berbicara (Menyampaikan & Menanggapi)', d: 'Mempresentasikan pendapat secara santun, terstruktur, dan mampu menanggapi sanggahan secara logis.' }
+                        ]
+                    }
+                ]
             },
             {
-                id: "wiki_argumentasi",
-                sumber: "Wikipedia Bahasa Indonesia",
-                domain: "id.wikipedia.org",
-                kategori: "ciri",
-                badgeWarna: "bg-slate-100 text-slate-700 border-slate-300",
-                icon: "fa-book-atlas text-slate-600",
-                judul: "Argumentasi: Pengertian Teoretis, Komponen Dialektika, dan Logika Bernalar",
-                ringkasan: "Tinjauan ilmiah mengenai landasan teori argumentasi, kaidah silogisme logis, premis mayor-minor, serta etika penyampaian sanggahan dalam diskusi akademis dan debat publik.",
-                url: "https://id.wikipedia.org/wiki/Argumentasi",
-                tags: ["Wikipedia", "Logika", "Teori"]
+                code: 'J', x: 2335, y: 126,
+                zona: 'Zona 4 · Praktik',
+                title: 'Contoh Teks Pilihan & Uji Cepat',
+                short: 'Contoh & Tes',
+                icon: 'fa-flag-checkered',
+                pinBg: 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white',
+                chipCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                ringkasan: 'Membedah langsung contoh teks argumentasi pilihan asli dari koleksi aplikasi beserta unsur, struktur, dan kuis kilat!',
+                isDynamicExamples: true
             }
         ];
 
-        let semuaHasilMateri = [];
-        let kategoriDipilih = "semua";
-        let kataKunciQuery = "";
+        /* =====================================================================
+           STATE & HELPER PROGRES PETA
+           ===================================================================== */
+        let activeIdx = 0;
+        let visitedSet = new Set(['A']);
+        let appTexts = [];
+        let selectedTextIdx = 0;
+        let quizItems = [];
+        let quizAnswers = {};
 
-        // INISIALISASI HALAMAN
-        document.addEventListener("DOMContentLoaded", () => {
-            muatMateriDenganCache3Hari();
-        });
+        try {
+            const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
+            if (Array.isArray(saved) && saved.length) visitedSet = new Set(saved);
+        } catch (e) {}
 
-        // SISTEM CACHE 3 HARI DI BELAKANG LAYAR
-        function muatMateriDenganCache3Hari() {
-            tampilkanLoading(true);
+        function saveVisited() {
+            try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...visitedSet])); } catch (e) {}
+            const pill = document.getElementById('progressPill');
+            if (pill) pill.textContent = `${visitedSet.size}/${STATIONS.length} Pos`;
+        }
 
-            let dataCache = null;
-            try {
-                const raw = localStorage.getItem(CACHE_KEY);
-                if (raw) dataCache = JSON.parse(raw);
-            } catch (e) {}
-
-            const sekarang = Date.now();
-            const adaCacheValid = dataCache && dataCache.timestamp && (sekarang - dataCache.timestamp < CACHE_TTL_MS) && Array.isArray(dataCache.items);
-
-            if (adaCacheValid) {
-                semuaHasilMateri = dataCache.items;
-                tampilkanLoading(false);
-                renderHasilMateri();
-            } else {
-                sinkronkanMateriBaru();
+        /* =====================================================================
+           GAMBAR JALAN BERLIKU SVG & PIN POS A..J
+           ===================================================================== */
+        function buildSmoothRoadPath(pts) {
+            if (!pts.length) return '';
+            let d = `M ${pts[0].x} ${pts[0].y}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i], p1 = pts[i + 1];
+                const midX = (p0.x + p1.x) / 2;
+                d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
             }
+            return d;
         }
 
-        // SINKRONISASI DATA BARU & SIMPAN KE CACHE 3 HARI
-        function sinkronkanMateriBaru() {
-            tampilkanLoading(true);
-            const refreshIcon = document.getElementById("btnRefreshIcon");
-            if (refreshIcon) refreshIcon.classList.add("fa-spin");
-
-            const cachePayload = {
-                timestamp: Date.now(),
-                items: ARTIKEL_EDUKASI_VALID
-            };
-            try {
-                localStorage.setItem(CACHE_KEY, JSON.stringify(cachePayload));
-            } catch (e) {}
-
-            semuaHasilMateri = ARTIKEL_EDUKASI_VALID;
-
-            setTimeout(() => {
-                if (refreshIcon) refreshIcon.classList.remove("fa-spin");
-                tampilkanLoading(false);
-                renderHasilMateri();
-            }, 300);
-        }
-
-        // REFRESH DATA SECARA MANUAL
-        function refreshDataMateri() {
-            localStorage.removeItem(CACHE_KEY);
-            sinkronkanMateriBaru();
-        }
-
-        // RENDER DAFTAR ARTIKEL KE DOM
-        function renderHasilMateri() {
-            const container = document.getElementById("daftarMateriWeb");
-            const stateKosong = document.getElementById("stateKosongWeb");
-            const labelJumlah = document.getElementById("labelJumlahHasil");
-            if (!container) return;
-
-            const q = kataKunciQuery.trim().toLowerCase();
-
-            const hasil = semuaHasilMateri.filter(m => {
-                // Filter kategori
-                let cocokKategori = true;
-                if (kategoriDipilih === "kompas") {
-                    cocokKategori = m.domain.includes("kompas.com");
-                } else if (kategoriDipilih === "detik") {
-                    cocokKategori = m.domain.includes("detik.com");
-                } else if (kategoriDipilih === "ruangguru") {
-                    cocokKategori = m.domain.includes("ruangguru.com");
-                } else if (kategoriDipilih !== "semua") {
-                    cocokKategori = m.kategori === kategoriDipilih;
-                }
-
-                // Filter kata kunci
-                const cocokCari = !q ||
-                    m.judul.toLowerCase().includes(q) ||
-                    m.ringkasan.toLowerCase().includes(q) ||
-                    m.sumber.toLowerCase().includes(q) ||
-                    (m.tags && m.tags.some(t => t.toLowerCase().includes(q)));
-
-                return cocokKategori && cocokCari;
+        function renderMap() {
+            const pathD = buildSmoothRoadPath(STATIONS);
+            ['roadShadow', 'roadBase', 'roadTrack', 'roadDash'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('d', pathD);
             });
 
-            if (labelJumlah) {
-                labelJumlah.textContent = `${hasil.length} Artikel Tersedia`;
+            const layer = document.getElementById('mapNodesLayer');
+            layer.innerHTML = STATIONS.map((s, i) => {
+                const isAct = i === activeIdx;
+                const isDone = visitedSet.has(s.code);
+                return `
+                <button type="button" onclick="pilihPos(${i})" class="map-node ${isAct ? 'active' : ''}" style="left:${s.x}px; top:${s.y}px;" aria-label="Pos ${s.code}: ${esc(s.title)}">
+                    <div class="node-pin ${s.pinBg}">
+                        <span class="node-badge-letter">${s.code}</span>
+                        <i class="fas ${s.icon} text-lg"></i>
+                        ${isDone ? '<span class="node-check"><i class="fas fa-check"></i></span>' : ''}
+                    </div>
+                    <span class="node-label">${esc(s.short)}</span>
+                </button>`;
+            }).join('');
+
+            const mini = document.getElementById('miniNav');
+            mini.innerHTML = STATIONS.map((s, i) => {
+                const isAct = i === activeIdx;
+                const isDone = visitedSet.has(s.code);
+                const cls = isAct
+                    ? 'bg-brand-green text-white border-brand-green shadow-xs'
+                    : isDone
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-50 text-slate-500 border-slate-200';
+                return `<button type="button" onclick="pilihPos(${i})" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition active:scale-95 ${cls}">${s.code}</button>`;
+            }).join('');
+
+            saveVisited();
+        }
+
+        function centerMapOnStation(idx) {
+            const vp = document.getElementById('mapViewport');
+            const st = STATIONS[idx];
+            if (!vp || !st) return;
+            const targetLeft = Math.max(0, st.x - vp.clientWidth / 2);
+            vp.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        }
+
+        window.geserPeta = function(delta) {
+            const vp = document.getElementById('mapViewport');
+            if (vp) vp.scrollBy({ left: delta, behavior: 'smooth' });
+        };
+
+        /* Drag horizontal dengan mouse di desktop */
+        (function initMapDrag() {
+            const vp = document.getElementById('mapViewport');
+            if (!vp) return;
+            let down = false, startX = 0, scrollStart = 0, moved = false;
+            vp.addEventListener('mousedown', e => {
+                if (e.button !== 0) return;
+                down = true; moved = false;
+                startX = e.pageX; scrollStart = vp.scrollLeft;
+                vp.classList.add('grabbing');
+            });
+            window.addEventListener('mousemove', e => {
+                if (!down) return;
+                const dx = e.pageX - startX;
+                if (Math.abs(dx) > 6) moved = true;
+                if (moved) vp.scrollLeft = scrollStart - dx;
+            });
+            window.addEventListener('mouseup', () => {
+                if (!down) return;
+                down = false;
+                vp.classList.remove('grabbing');
+                if (moved) {
+                    const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
+                    vp.addEventListener('click', block, { capture: true, once: true });
+                    setTimeout(() => vp.removeEventListener('click', block, { capture: true }), 120);
+                }
+            });
+        })();
+
+        /* =====================================================================
+           ANALISIS STRUKTUR & UNSUR OTOMATIS UNTUK TEKS ARGUMENTASI PILIHAN (POS J)
+           ===================================================================== */
+        const CONJ_RE = /\b(karena|sebab|oleh karena itu|oleh sebab itu|sehingga|akibatnya|namun|tetapi|meskipun demikian|sebaliknya|dengan demikian|selain itu|bahkan|padahal)\b/gi;
+        const FACT_RE = /\b(\d+[.,]?\d*\s*(%|persen|juta|ribu|miliar|tahun|orang|siswa|kali|rupiah)?|berdasarkan|menurut|data|riset|penelitian|survei|bps|kemendikbud|studi|terbukti)\b/i;
+
+        function extractParagraphsFromHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = String(html || '');
+            tmp.querySelectorAll('script, style, iframe, figure, table').forEach(el => el.remove());
+            let ps = [...tmp.querySelectorAll('p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 35);
+            if (!ps.length) {
+                ps = (tmp.textContent || '').split(/\n+/).map(s => s.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 35);
+            }
+            return ps;
+        }
+
+        function classifyParagraphs(paras) {
+            const n = paras.length;
+            return paras.map((text, idx) => {
+                let role = 'argumen';
+                let reason = 'Menyajikan alasan logis, rincian fakta, atau bukti pendukung bagi tesis utama.';
+                if (idx === 0) {
+                    role = 'tesis';
+                    reason = 'Memperkenalkan isu pokok sekaligus menyatakan pendapat/posisi awal penulis (Tesis).';
+                } else if (idx === n - 1 && n >= 2) {
+                    role = 'kesimpulan';
+                    reason = 'Menyimpulkan rangkaian argumen dan menegaskan kembali posisi utama penulis di akhir teks.';
+                } else if (/\b(oleh karena itu|dengan demikian|kesimpulannya|simpulannya|akhirnya|maka dari itu)\b/i.test(text) && idx >= n - 2) {
+                    role = 'kesimpulan';
+                    reason = 'Mengandung penanda simpulan yang menegaskan kembali gagasan pokok teks.';
+                }
+                const conjs = [...new Set((text.match(CONJ_RE) || []).map(c => c.toLowerCase()))];
+                const hasFact = FACT_RE.test(text);
+                return { idx, text, role, reason, conjs, hasFact };
+            });
+        }
+
+        function buildDynamicQuizFromAppTexts(textObj) {
+            const analyzed = classifyParagraphs(extractParagraphsFromHtml(textObj.isi || textObj.konten || ''));
+            if (analyzed.length < 2) return [];
+            const items = [];
+
+            // Soal 1: Identifikasi bagian struktur paragraf pertama/terakhir
+            const targetP = analyzed[analyzed.length - 1];
+            items.push({
+                tag: 'Struktur Teks',
+                kutipan: targetP.text.slice(0, 240) + (targetP.text.length > 240 ? '…' : ''),
+                q: `Pada teks "${textObj.judul}", paragraf terakhir di atas berperan sebagai bagian…`,
+                opsi: [
+                    'Kesimpulan / Penegasan Ulang yang menguatkan tesis awal',
+                    'Pengenalan tokoh dan latar cerita fiksi',
+                    'Langkah prosedural penggunaan alat',
+                    'Orientasi biografi penulis'
+                ],
+                ans: 0,
+                bahas: targetP.reason
+            });
+
+            // Soal 2: Temukan unsur fakta/data atau argumen di tubuh teks
+            const midP = analyzed.find((p, i) => i > 0 && i < analyzed.length - 1) || analyzed[0];
+            items.push({
+                tag: 'Unsur & Bukti',
+                kutipan: midP.text.slice(0, 240) + (midP.text.length > 240 ? '…' : ''),
+                q: 'Apa fungsi utama penggalan paragraf di atas dalam keutuhan teks argumentasi?',
+                opsi: [
+                    'Memperkuat gagasan utama dengan penjelasan logis dan bukti kontekstual',
+                    'Sekadar hiasan bahasa kiasan tanpa hubungan dengan topik',
+                    'Membantah judul teks agar pembaca bingung',
+                    'Menggantikan kebutuhan penutup pada teks'
+                ],
+                ans: 0,
+                bahas: midP.hasFact
+                    ? 'Paragraf ini memuat penanda data/rujukan faktual yang mendukung argumen penulis secara objektif.'
+                    : 'Paragraf ini menjabarkan penalaran logis yang menjembatani tesis menuju kesimpulan.'
+            });
+
+            // Soal 3: Konjungsi / Kaidah Kebahasaan nyata dari teks
+            const allConjs = [...new Set(analyzed.flatMap(p => p.conjs))];
+            const sampleConj = allConjs[0] || 'karena';
+            items.push({
+                tag: 'Kaidah Kebahasaan',
+                kutipan: (analyzed.find(p => p.conjs.includes(sampleConj)) || analyzed[0]).text.slice(0, 220) + '…',
+                q: `Kata penghubung "${sampleConj}" yang muncul dalam teks pilihan tersebut berfungsi untuk…`,
+                opsi: [
+                    'Menjaga kohesi dan menghubungkan alur alasan/hubungan logis antargagasan',
+                    'Mengubah kalimat pernyataan menjadi kalimat perintah langsung',
+                    'Menghilangkan makna denotatif menjadi puisi',
+                    'Memisahkan paragraf agar tidak saling berkaitan'
+                ],
+                ans: 0,
+                bahas: `Konjungsi argumentatif seperti "${sampleConj}" menjaga kepaduan bentuk (kohesi) dan alur penalaran (koherensi).`
+            });
+
+            return items;
+        }
+
+        function renderDynamicPosJ() {
+            if (!appTexts.length) {
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 text-center space-y-2">
+                    <i class="fas fa-circle-notch fa-spin text-2xl text-brand-green"></i>
+                    <p class="text-xs font-bold text-slate-700">Mengambil Teks Argumentasi Pilihan dari Aplikasi…</p>
+                    <p class="text-[10px] text-slate-400">Contoh &amp; tes pemahaman akan diambil langsung dari koleksi bacaan aktif.</p>
+                </div>`;
             }
 
-            if (hasil.length === 0) {
-                container.innerHTML = "";
-                stateKosong.classList.remove("hidden");
-                stateKosong.classList.add("flex");
-                return;
-            }
+            const cur = appTexts[selectedTextIdx] || appTexts[0];
+            const analyzed = classifyParagraphs(extractParagraphsFromHtml(cur.isi || cur.konten || ''));
+            const styleMap = {
+                tesis: { label: 'TESIS (PENDAHULUAN)', color: '#059669', bg: '#ecfdf5', pill: 'bg-emerald-600 text-white' },
+                argumen: { label: 'ARGUMEN & BUKTI', color: '#2563eb', bg: '#eff6ff', pill: 'bg-blue-600 text-white' },
+                kesimpulan: { label: 'KESIMPULAN (PENEGASAN ULANG)', color: '#9333ea', bg: '#faf5ff', pill: 'bg-purple-600 text-white' }
+            };
 
-            stateKosong.classList.add("hidden");
-            stateKosong.classList.remove("flex");
+            const selectorChips = appTexts.map((t, idx) => `
+                <button type="button" onclick="pilihContohTeks(${idx})" class="shrink-0 max-w-[190px] truncate px-3 py-1.5 rounded-xl text-[10.5px] font-bold border transition active:scale-95 ${idx === selectedTextIdx ? 'bg-brand-green text-white border-brand-green shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-brand-green'}">
+                    ${idx + 1}. ${esc(t.judul)}
+                </button>`).join('');
 
-            container.innerHTML = hasil.map(m => {
-                const chips = (m.tags || []).map(t =>
-                    `<span class="bg-slate-100 text-slate-500 text-[9px] px-2 py-0.5 rounded-full font-medium">#${t}</span>`
-                ).join(" ");
+            const allConjs = [...new Set(analyzed.flatMap(p => p.conjs))].slice(0, 8);
+            const factCount = analyzed.filter(p => p.hasFact).length;
+
+            const annotatedHtml = analyzed.slice(0, 6).map(p => {
+                const st = styleMap[p.role] || styleMap.argumen;
+                const chips = [
+                    `<span class="text-[8.5px] font-extrabold px-2 py-0.5 rounded-full ${st.pill}">${st.label}</span>`,
+                    p.hasFact ? '<span class="text-[8.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200"><i class="fas fa-database mr-0.5"></i> Fakta/Data</span>' : '',
+                    p.conjs.length ? `<span class="text-[8.5px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">Konjungsi: ${esc(p.conjs.slice(0, 2).join(', '))}</span>` : ''
+                ].filter(Boolean).join('');
 
                 return `
-                <article class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs hover:border-brand-green hover:shadow-md transition-all duration-200">
-                    <!-- URL BREADCRUMB & BADGE SUMBER -->
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-[9px] font-bold border px-2 py-0.5 rounded-full uppercase tracking-wider ${m.badgeWarna || 'bg-slate-100 text-slate-700'}">
-                                ${m.sumber}
-                            </span>
-                            <span class="text-[10px] text-slate-400 font-mono truncate">
-                                ${m.domain}
-                            </span>
-                        </div>
-                        <span class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 shrink-0">
-                            <i class="fas fa-circle-check text-[9px]"></i> Terverifikasi
-                        </span>
-                    </div>
+                <div class="brace-block p-3 mb-3" style="--bc:${st.color}; --bbg:${st.bg};">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">${chips}</div>
+                    <p class="font-reading text-[12px] text-slate-800 leading-relaxed">${esc(p.text)}</p>
+                    <p class="text-[10px] text-slate-500 mt-2 pt-1.5 border-t border-black/5"><i class="fas fa-circle-info mr-1" style="color:${st.color}"></i>${esc(p.reason)}</p>
+                </div>`;
+            }).join('');
 
-                    <!-- KONTEN ARTIKEL -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-lg shrink-0 mt-0.5">
-                            <i class="fas ${m.icon || 'fa-globe text-slate-500'}"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <a href="${m.url}" target="_blank" rel="noopener noreferrer"
-                               class="font-bold text-sm text-blue-700 hover:text-emerald-700 leading-snug line-clamp-2 transition-colors block">
-                                ${m.judul}
-                            </a>
-                            <p class="text-xs text-slate-500 line-clamp-3 mt-1 leading-relaxed">
-                                ${m.ringkasan}
-                            </p>
-                        </div>
+            const quizHtml = quizItems.map((q, qi) => {
+                const chosen = quizAnswers[qi];
+                const answered = chosen !== undefined;
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full">Tes ${qi + 1} · ${esc(q.tag)}</span>
+                        ${answered ? (chosen === q.ans ? '<span class="text-[10px] font-extrabold text-emerald-600"><i class="fas fa-check-circle mr-0.5"></i> Benar!</span>' : '<span class="text-[10px] font-extrabold text-rose-600"><i class="fas fa-times-circle mr-0.5"></i> Kurang Tepat</span>') : ''}
                     </div>
+                    <div class="bg-slate-50 border-l-3 border-emerald-400 p-2.5 rounded-r-lg font-reading text-[11px] italic text-slate-600 leading-relaxed">"${esc(q.kutipan)}"</div>
+                    <p class="text-xs font-bold text-slate-800 leading-snug">${esc(q.q)}</p>
+                    <div class="space-y-1.5">
+                        ${q.opsi.map((o, oi) => {
+                            let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-green';
+                            if (answered) {
+                                if (oi === q.ans) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+                                else if (oi === chosen) cls = 'bg-rose-50 border-rose-400 text-rose-800';
+                                else cls = 'bg-slate-50 border-slate-100 text-slate-400';
+                            }
+                            return `<button type="button" onclick="jawabTesPeta(${qi}, ${oi})" class="w-full text-left p-2.5 rounded-xl border text-[11px] leading-snug transition active:scale-[0.99] flex items-start gap-2 ${cls}">
+                                <span class="w-5 h-5 rounded-full bg-white border border-slate-200 text-[10px] font-extrabold flex items-center justify-center shrink-0">${['A','B','C','D'][oi]}</span>
+                                <span class="flex-1 pt-0.5">${esc(o)}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                    ${answered ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-[10.5px] text-emerald-900 leading-relaxed"><b>Pembahasan:</b> ${esc(q.bahas)}</div>` : ''}
+                </div>`;
+            }).join('');
 
-                    <!-- FOOTER KARTU DENGAN TOMBOL BUKA ARTIKEL ASLI -->
-                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
-                        <div class="flex items-center gap-1 flex-wrap">${chips}</div>
-                        <a href="${m.url}" target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-brand-green text-brand-green hover:text-white px-3 py-1.5 rounded-xl font-bold text-xs transition-colors shrink-0">
-                            <span>Buka Artikel</span>
-                            <i class="fas fa-arrow-up-right-from-square text-[9px]"></i>
+            return `
+                <!-- Pemilih Teks Argumentasi Pilihan dari Aplikasi -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                            <i class="fas fa-book-reader text-brand-green"></i> Contoh Teks Pilihan Aplikasi
+                        </h3>
+                        <a href="baca.html?id=${encodeURIComponent(cur.id)}" class="text-[10px] font-bold text-brand-green hover:underline flex items-center gap-1">
+                            Buka Penuh <i class="fas fa-arrow-up-right-from-square text-[9px]"></i>
                         </a>
                     </div>
-                </article>
-                `;
-            }).join("");
+                    <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-3">${selectorChips}</div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 mb-3">
+                        <h4 class="font-reading font-bold text-sm text-slate-900 leading-snug">${esc(cur.judul)}</h4>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${analyzed.length} Paragraf</span>
+                            <span class="text-[9px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${factCount} Paragraf Memuat Data/Fakta</span>
+                            ${allConjs.length ? `<span class="text-[9px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Konjungsi: ${esc(allConjs.slice(0, 4).join(', '))}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Bedah Struktur & Unsur Teks Asli -->
+                    <div>${annotatedHtml || '<p class="text-xs text-slate-400">Paragraf teks belum tersedia.</p>'}</div>
+                </div>
+
+                <!-- Tes Pemahaman Singkat dari Teks Pilihan -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                            <i class="fas fa-clipboard-check text-indigo-600"></i> Uji Cepat Berbasis Teks Pilihan
+                        </h3>
+                        <button type="button" onclick="resetTesPeta()" class="text-[10px] font-bold text-slate-400 hover:text-brand-green">Ulangi Tes</button>
+                    </div>
+                    ${quizHtml || '<p class="text-xs text-slate-400 bg-white p-4 rounded-xl border border-slate-200">Pilih teks dengan minimal 2 paragraf untuk mencoba uji cepat.</p>'}
+                </div>`;
         }
 
-        // FILTER TAB KATEGORI
-        function setKategori(kat) {
-            kategoriDipilih = kat;
-            const buttons = document.querySelectorAll("#tabsMateri .tab-chip");
-            buttons.forEach(b => {
-                b.className = "tab-chip px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap text-slate-600 hover:bg-slate-100 transition";
-            });
-            event.target.className = "tab-chip active px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-emerald-50 text-brand-green border border-emerald-200 transition";
+        /* =====================================================================
+           RENDER DETAIL POS AKTIF
+           ===================================================================== */
+        function renderDetailPos() {
+            const st = STATIONS[activeIdx];
+            const panel = document.getElementById('detailPanel');
+            if (!st || !panel) return;
 
-            renderHasilMateri();
+            let bodyHtml = '';
+            if (st.isDynamicExamples) {
+                bodyHtml = renderDynamicPosJ();
+            } else {
+                bodyHtml = (st.sections || []).map(sec => {
+                    let inner = '';
+                    if (sec.body) {
+                        inner += `<p class="text-xs text-slate-600 leading-relaxed">${sec.body}</p>`;
+                    }
+                    if (sec.list) {
+                        inner += `<ul class="space-y-2 text-xs text-slate-600 leading-relaxed">${sec.list.map(li => `<li class="flex items-start gap-2"><i class="fas fa-check-circle text-brand-green text-[11px] mt-1 shrink-0"></i><span>${li}</span></li>`).join('')}</ul>`;
+                    }
+                    if (sec.cards) {
+                        inner += `<div class="space-y-2.5">${sec.cards.map(c => `<div class="bg-slate-50 rounded-xl p-3 border border-slate-100"><h4 class="font-bold text-xs text-slate-800">${c.t}</h4><p class="text-[11px] text-slate-600 leading-relaxed mt-1">${c.d}</p></div>`).join('')}</div>`;
+                    }
+                    if (sec.braces) {
+                        inner += `<div class="space-y-2.5">${sec.braces.map(b => `<div class="brace-block p-3" style="--bc:${b.color}; --bbg:${b.bg};"><span class="inline-block text-[9px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full text-white mb-1.5" style="background:${b.color}">${b.label}</span><p class="text-[11.5px] text-slate-700 leading-relaxed">${b.text}</p></div>`).join('')}</div>`;
+                    }
+                    if (sec.table) {
+                        inner += `<div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-[10.5px] text-left border-collapse"><thead><tr class="bg-slate-100 text-slate-700">${sec.table.headers.map(h => `<th class="p-2 font-bold border-b border-slate-200">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 bg-white">${sec.table.rows.map(r => `<tr>${r.map((c, ci) => `<td class="p-2 align-top ${ci === 0 ? 'font-bold text-slate-800 bg-slate-50/70' : 'text-slate-600'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+                    }
+                    if (sec.callout) {
+                        inner += `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed flex gap-2.5 items-start"><i class="fas fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i><div>${sec.callout}</div></div>`;
+                    }
+                    return `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-2.5">
+                        <h3 class="font-bold text-slate-800 text-xs flex items-center gap-2 pb-2 border-b border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-brand-green flex items-center justify-center text-[11px]"><i class="fas ${sec.icon || 'fa-bookmark'}"></i></span>
+                            <span>${sec.heading}</span>
+                        </h3>
+                        ${inner}
+                    </div>`;
+                }).join('');
+            }
+
+            panel.innerHTML = `
+                <div class="fade-panel space-y-4">
+                    <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-sm flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl ${st.pinBg} flex flex-col items-center justify-center shrink-0 shadow-md">
+                            <span class="text-[9px] font-black leading-none opacity-80">POS ${st.code}</span>
+                            <i class="fas ${st.icon} text-base mt-0.5"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${st.chipCls}">${esc(st.zona)}</span>
+                            <h2 class="font-extrabold text-slate-900 text-base leading-snug mt-1">${esc(st.title)}</h2>
+                            <p class="text-[11px] text-slate-500 leading-relaxed mt-1">${esc(st.ringkasan)}</p>
+                        </div>
+                    </div>
+                    ${bodyHtml}
+                </div>`;
+
+            const btnPrev = document.getElementById('btnPrevPos');
+            const btnNext = document.getElementById('btnNextPos');
+            btnPrev.disabled = activeIdx === 0;
+            btnNext.disabled = activeIdx === STATIONS.length - 1;
+            document.getElementById('prevPosLabel').textContent = activeIdx > 0 ? `Pos ${STATIONS[activeIdx - 1].code}` : 'Awal Peta';
+            document.getElementById('nextPosLabel').textContent = activeIdx < STATIONS.length - 1 ? `Lanjut Pos ${STATIONS[activeIdx + 1].code}` : 'Tuntas!';
         }
 
-        // PENCARIAN TUNDA (DEBOUNCE)
-        let searchTimer = null;
-        function onInputCari(val) {
-            const btnClear = document.getElementById("btnClearCari");
-            if (btnClear) btnClear.classList.toggle("hidden", !val);
+        window.pilihPos = function(idx) {
+            if (idx < 0 || idx >= STATIONS.length) return;
+            activeIdx = idx;
+            visitedSet.add(STATIONS[idx].code);
+            renderMap();
+            renderDetailPos();
+            centerMapOnStation(idx);
+        };
 
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
-                kataKunciQuery = val;
-                renderHasilMateri();
-            }, 200);
+        window.navPos = function(delta) {
+            pilihPos(activeIdx + delta);
+        };
+
+        window.pilihContohTeks = function(idx) {
+            selectedTextIdx = idx;
+            quizAnswers = {};
+            quizItems = appTexts[idx] ? buildDynamicQuizFromAppTexts(appTexts[idx]) : [];
+            renderDetailPos();
+        };
+
+        window.jawabTesPeta = function(qi, oi) {
+            quizAnswers[qi] = oi;
+            renderDetailPos();
+        };
+
+        window.resetTesPeta = function() {
+            quizAnswers = {};
+            renderDetailPos();
+        };
+
+        async function muatTeksPilihanAplikasi() {
+            try {
+                const q = query(collection(db, 'materials'), where('kategori', '==', 'argumentasi'), orderBy('createdAt', 'desc'), limit(8));
+                const snap = await getDocs(q);
+                const list = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data && data.status !== 'draft' && data.status !== 'dihapus') {
+                        list.push({ id: d.id, ...data });
+                    }
+                });
+                appTexts = list;
+            } catch (e) {
+                try {
+                    const snap2 = await getDocs(query(collection(db, 'materials'), where('kategori', '==', 'argumentasi'), limit(8)));
+                    const list = [];
+                    snap2.forEach(d => {
+                        const data = d.data();
+                        if (data && data.status !== 'draft' && data.status !== 'dihapus') list.push({ id: d.id, ...data });
+                    });
+                    appTexts = list;
+                } catch (e2) {
+                    console.warn('Gagal memuat teks pilihan:', e2);
+                }
+            }
+
+            if (appTexts.length) {
+                quizItems = buildDynamicQuizFromAppTexts(appTexts[0]);
+            }
+            if (STATIONS[activeIdx].isDynamicExamples) renderDetailPos();
         }
 
-        function bersihkanCari() {
-            const input = document.getElementById("inputCariMateri");
-            if (input) input.value = "";
-            const btnClear = document.getElementById("btnClearCari");
-            if (btnClear) btnClear.classList.add("hidden");
-            kataKunciQuery = "";
-            renderHasilMateri();
-        }
-
-        function tampilkanLoading(show) {
-            const skel = document.getElementById("skeletonMateri");
-            const cont = document.getElementById("daftarMateriWeb");
-            if (skel) skel.classList.toggle("hidden", !show);
-            if (cont) cont.classList.toggle("hidden", show);
-        }
+        // Init awal
+        renderMap();
+        renderDetailPos();
+        setTimeout(() => centerMapOnStation(0), 100);
+        muatTeksPilihanAplikasi();
     </script>
 </body>
 </html>

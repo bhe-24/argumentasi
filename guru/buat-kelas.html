@@ -483,7 +483,7 @@
                 tp: $('inputTP').value.trim()
             };
 
-            pTxt.textContent = "Groq Llama-3.3-70B merancang 6 Misi interaktif...";
+            pTxt.textContent = "AI Argumentasi merancang 6 Misi interaktif...";
             pBar.style.width = '60%';
             
             const token = await auth.currentUser.getIdToken();
@@ -582,7 +582,8 @@
             const snap = await getDoc(doc(db, "users", user.uid));
             if (!snap.exists()) { await signOut(auth); window.location.href = '../login.html'; return; }
             const data = snap.data();
-            if (data.role !== 'teacher' && data.role !== 'admin') { window.location.href = '../index.html'; return; }
+            const uRole = String(data.role || '').toLowerCase();
+            if (!['teacher', 'guru', 'admin'].includes(uRole)) { window.location.href = '../index.html'; return; }
 
             const localName = localStorage.getItem('namaGuruCendekia');
             let dName = localName || data.namaLengkap || user.displayName || 'Guru';

@@ -239,5 +239,19 @@
 
         document.addEventListener('DOMContentLoaded', muatDataList);
     </script>
+    <script type="module">
+        import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        const _app = getApps()[0] || initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", authDomain: "mading-cf676.firebaseapp.com", projectId: "mading-cf676" });
+        onAuthStateChanged(getAuth(_app), async (user) => {
+            if (!user) { location.replace("../login.html"); return; }
+            try {
+                const snap = await getDoc(doc(getFirestore(_app), "users", user.uid));
+                const role = snap.exists() ? String(snap.data().role || "").toLowerCase() : "";
+                if (!["admin", "teacher", "guru"].includes(role)) { alert("Akses ditolak! Halaman ini khusus pengelola."); location.replace("../login.html"); }
+            } catch (_) { location.replace("../login.html"); }
+        });
+    </script>
 </body>
 </html>

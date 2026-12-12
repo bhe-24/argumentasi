@@ -127,16 +127,25 @@
 
             try {
                 const docSnap = await getDoc(doc(db, "classes", globalClassId));
-                if (!docSnap.exists() || (docSnap.data().guruId !== user.uid && (await getDoc(doc(db, "users", user.uid))).data().role !== 'admin')) {
+                const uSnap = await getDoc(doc(db, "users", user.uid));
+                const uRole = String((uSnap.exists() && uSnap.data().role) || '').toLowerCase();
+                if (!docSnap.exists() || (docSnap.data().guruId !== user.uid && uRole !== 'admin')) {
                     throw new Error('Akses ditolak');
                 }
                 globalAiPaket = docSnap.data().aiPaket || {};
-                const modData = globalAiPaket[globalMod];
-                if (!modData) throw new Error('Modul tidak ditemukan');
+                const modData = globalAiPaket[globalMod] || (globalMod === 'struktur' ? { judul: 'Struktur Teks', teks: [], waktu: 280 } : { soal: [], total: 300 });
+                globalAiPaket[globalMod] = modData;
 
                 currentData = globalMod === 'struktur' ? (modData.teks || []) : (modData.soal || []);
 
-                const BAGIAN = { pilgan: 'Pilihan Ganda', struktur: 'Bedah Struktur', esai: 'Esai Argumentasi', kritis: 'Uji Berpikir' };
+                const BAGIAN = {
+                    pilgan: 'Pilihan Ganda',
+                    struktur: 'Bedah Struktur',
+                    esai: 'Esai Argumentasi',
+                    kritis: 'Uji Berpikir',
+                    peta: 'Peta Argumen',
+                    ilmiah: 'Kata Ilmiah'
+                };
                 $('hdrTitle').textContent = BAGIAN[globalMod] || 'Review Latihan';
 
                 renderSoal();
@@ -244,7 +253,7 @@
                 $('fgSoal').classList.remove('hidden');
                 
                 $('fgOpsi').classList.toggle('hidden', globalMod === 'esai');
-                $('fgKonteks').classList.toggle('hidden', globalMod !== 'kritis');
+                $('fgKonteks').classList.toggle('hidden', !['kritis', 'pilgan', 'esai'].includes(globalMod));
                 $('fgKonsep').classList.toggle('hidden', globalMod !== 'kritis');
 
                 if (i >= 0) {
@@ -260,8 +269,10 @@
                         });
                         if (d.j >= 0 && d.j <= 3) $('k'+d.j).checked = true;
                     }
+                    if (['kritis', 'pilgan', 'esai'].includes(globalMod)) {
+                        $('inKonteks').value = d.konteks || d.kasus || '';
+                    }
                     if (globalMod === 'kritis') {
-                        $('inKonteks').value = d.konteks || '';
                         $('inKonsep').value = d.konsep || '';
                     }
                 } else {
@@ -309,9 +320,14 @@
                     newItem.j = parseInt(k.value);
                 }
 
+                if (['kritis', 'pilgan', 'esai'].includes(globalMod)) {
+                    const kt = $('inKonteks').value.trim();
+                    if (kt) { newItem.konteks = kt; if (globalMod === 'kritis') newItem.kasus = kt; }
+                }
                 if (globalMod === 'kritis') {
-                    newItem.konteks = $('inKonteks').value.trim();
-                    newItem.konsep = $('inKonsep').value.trim();
+                    const kp = $('inKonsep').value.trim();
+                    newItem.konsep = kp;
+                    newItem.aspek = kp;
                 }
             }
 

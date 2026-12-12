@@ -687,12 +687,21 @@ const NotifikasiApp = (function() {
             }
         }
 
+        const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeNavUrl = u => {
+            const s = String(u || 'index.html').trim();
+            if (/^(javascript|vbscript|data):/i.test(s)) return 'index.html';
+            return s;
+        };
+
         let html = '';
         list.forEach(n => {
             const meta = getCategoryMeta(n.category);
             const isUnread = !n.read;
+            const safeId = escHtml(n.id);
+            const safeUrl = escHtml(safeNavUrl(n.url));
             html += `
-            <div onclick="NotifikasiApp.bukaAksiNotifikasi('${n.id}', '${n.url || 'index.html'}')" 
+            <div onclick="NotifikasiApp.bukaAksiNotifikasi('${safeId}', '${safeUrl}')" 
                  class="p-3.5 rounded-2xl border transition-all cursor-pointer flex gap-3 relative ${isUnread ? 'bg-emerald-50/40 border-emerald-200/80 shadow-xs' : 'bg-white border-slate-100 hover:bg-slate-50'}">
                 <div class="w-10 h-10 rounded-xl ${meta.bg} border flex items-center justify-center shrink-0 text-base shadow-2xs">
                     <i class="fas ${meta.icon}"></i>
@@ -705,10 +714,10 @@ const NotifikasiApp = (function() {
                         <span class="text-[9.5px] text-slate-400 font-medium">${formatWaktu(n.createdAt)}</span>
                     </div>
                     <h4 class="text-xs font-bold ${isUnread ? 'text-slate-900' : 'text-slate-700'} line-clamp-1 leading-snug">
-                        ${n.title}
+                        ${escHtml(n.title)}
                     </h4>
                     <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
-                        ${n.body}
+                        ${escHtml(n.body)}
                     </p>
                 </div>
                 ${isUnread ? '<span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-3 right-3 shadow-xs"></span>' : ''}
@@ -774,8 +783,8 @@ const NotifikasiApp = (function() {
 
         tutupPusatNotifikasi();
 
-        // Navigasi ke URL tujuan
-        if (url && url !== '#') {
+        // Navigasi ke URL tujuan (blokir protokol berbahaya)
+        if (url && url !== '#' && !/^\s*(javascript|vbscript|data):/i.test(String(url))) {
             setTimeout(() => {
                 window.location.href = url;
             }, 200);

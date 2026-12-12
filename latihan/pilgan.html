@@ -161,9 +161,11 @@ window.H = null; window.P = null; window.soal = null; window.totalWaktu = 0; win
 window.normSoal = function(arr) {
     return (arr || []).map(s => { 
         const tk = String(s.tingkat || 'sedang').toLowerCase(); 
+        const el = String(s.elemen || 'membaca').toLowerCase();
         return { 
             p: s.p ?? s.pertanyaan ?? s.pernyataan ?? s.rumpang ?? s.teks ?? 'Soal', 
-            konteks: s.tesis ?? s.klaim ?? s.konteks ?? s.kutipan ?? s.wacana ?? '', 
+            konteks: s.konteks ?? s.kutipan ?? s.wacana ?? s.kasus ?? s.tesis ?? s.klaim ?? '', 
+            elemen: ['membaca', 'menyimak', 'menulis', 'berbicara'].includes(el) ? el : 'membaca',
             opsi: Array.isArray(s.opsi) ? s.opsi : (Array.isArray(s.pilihan) ? s.pilihan : []), 
             j: typeof s.j === 'number' ? s.j : (HURUF.indexOf(String(s.j ?? '').trim().toUpperCase()) >= 0 ? HURUF.indexOf(String(s.j ?? '').trim().toUpperCase()) : (parseInt(s.j) || 0)), 
             tingkat: TKT[tk] ? tk : 'sedang', 
@@ -171,6 +173,39 @@ window.normSoal = function(arr) {
             bahas: s.bahas ?? s.pembahasan ?? s.alasan ?? ''
         }; 
     }); 
+};
+
+const ELEMEN_META = {
+    membaca: ['Membaca', 'bg-blue-50 text-blue-700 border-blue-200', 'fa-book-open'],
+    menyimak: ['Menyimak', 'bg-purple-50 text-purple-700 border-purple-200', 'fa-headphones'],
+    menulis: ['Menulis', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'fa-pen-nib'],
+    berbicara: ['Berbicara', 'bg-amber-50 text-amber-700 border-amber-200', 'fa-microphone']
+};
+window.badgeElemen = e => {
+    const m = ELEMEN_META[e] || ELEMEN_META.membaca;
+    return '<span class="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full border ' + m[1] + '"><i class="fas ' + m[2] + ' text-[8px]"></i>' + m[0] + '</span>';
+};
+let activeTtsIdx = -1;
+window.putarAudioStimulus = function(idx, btn) {
+    if (!('speechSynthesis' in window)) return L.toast('Peramban ini belum mendukung audio baca otomatis.', true);
+    const s = window.soal && window.soal[idx];
+    const teks = s && (s.konteks || s.p);
+    if (!teks) return;
+    if (activeTtsIdx === idx && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        activeTtsIdx = -1;
+        if (btn) btn.innerHTML = '<i class="fas fa-volume-high mr-1"></i>Dengarkan';
+        return;
+    }
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.btn-tts-simak').forEach(b => b.innerHTML = '<i class="fas fa-volume-high mr-1"></i>Dengarkan');
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    u.rate = 0.96;
+    activeTtsIdx = idx;
+    if (btn) btn.innerHTML = '<i class="fas fa-stop mr-1"></i>Berhenti';
+    u.onend = u.onerror = () => { activeTtsIdx = -1; if (btn) btn.innerHTML = '<i class="fas fa-volume-high mr-1"></i>Dengarkan'; };
+    window.speechSynthesis.speak(u);
 };
 
 window.modal = (judul, ket, ok, batal, ikon) => new Promise(r => { window.resolveM = r; $('mJudul').textContent = judul; $('mKet').textContent = ket; $('mOk').textContent = ok || 'Lanjutkan'; $('mBatal').textContent = batal || 'Batal'; $('mIkon').innerHTML = '<i class="fas ' + (ikon || 'fa-triangle-exclamation') + '"></i>'; $('modal').classList.replace('hidden', 'flex'); });
@@ -263,8 +298,14 @@ window.renderUjian = function() {
     
     window.soal.forEach((s, i) => {
         html.push('<article id="q' + i + '" class="kertas p-4 pl-5">');
-        html.push('<div class="flex items-center gap-2 mb-2.5"><span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center">' + (i + 1) + '</span>' + badge(s.tingkat) + '<span class="ml-auto text-[10px] font-semibold text-slate-400"><i class="far fa-clock"></i> ' + L.fmt(s.waktu) + '</span></div>');
-        html.push('<p class="font-reading text-[13px] text-slate-800 leading-[1.8] mb-3">' + esc(s.p) + '</p>');
+        html.push('<div class="flex items-center flex-wrap gap-1.5 mb-2.5"><span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0">' + (i + 1) + '</span>' + badge(s.tingkat) + badgeElemen(s.elemen) + '<span class="ml-auto text-[10px] font-semibold text-slate-400"><i class="far fa-clock"></i> ' + L.fmt(s.waktu) + '</span></div>');
+        if (s.konteks && s.konteks !== s.p) {
+            const isSimak = s.elemen === 'menyimak';
+            html.push('<div class="mb-3 rounded-xl border p-3 ' + (isSimak ? 'bg-purple-50/70 border-purple-200' : 'bg-emerald-50/60 border-emerald-200/80') + '">');
+            html.push('<div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[9px] font-extrabold uppercase tracking-wider ' + (isSimak ? 'text-purple-700' : 'text-emerald-700') + '"><i class="fas ' + (isSimak ? 'fa-headphones' : 'fa-quote-left') + ' mr-1"></i>' + (isSimak ? 'Kutipan Simakan' : 'Penggalan Teks Bacaan') + '</span><button type="button" onclick="putarAudioStimulus(' + i + ', this)" class="btn-tts-simak text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-brand-green active:scale-95 transition"><i class="fas fa-volume-high mr-1"></i>Dengarkan</button></div>');
+            html.push('<p class="font-reading text-[12px] text-slate-700 leading-[1.75]">' + esc(s.konteks) + '</p></div>');
+        }
+        html.push('<p class="font-reading text-[13px] text-slate-800 leading-[1.8] mb-3 font-bold">' + esc(s.p) + '</p>');
         html.push('<div class="space-y-2">');
         s.opsi.forEach((o, k) => {
             let sel = window.sesi.jawab[i] === k ? ' sel' : '';

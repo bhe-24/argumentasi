@@ -34,50 +34,60 @@
     <!-- Script Pemrosesan Cepat -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", projectId: "mading-cf676" };
+        const firebaseConfig = { apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", authDomain: "mading-cf676.firebaseapp.com", projectId: "mading-cf676" };
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getFirestore(app);
 
-        async function jalankanSetup() {
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = '../login.html'; return; }
             const urlParams = new URLSearchParams(window.location.search);
             const classId = urlParams.get('id');
             const tipe = urlParams.get('type');
 
             if(!classId || !tipe) { window.location.href = 'index.html'; return; }
 
-            let nodes = [];
-            if(tipe === 'baca_tulis') {
-                nodes = [
-                    { id: 'lvl1', type: 'membaca', title: 'Level 1: Literasi Teks', content: '', imageBase64: '', wordCount: 0 },
-                    { id: 'lvl2', type: 'menulis', title: 'Level 2: Sintesis Gagasan', prompt: '' },
-                    { id: 'lvl3', type: 'membaca', title: 'Level 3: Teks Lanjutan', content: '', imageBase64: '', wordCount: 0 },
-                    { id: 'lvl4', type: 'menulis', title: 'Level 4: Uji Argumen Akhir', prompt: '' }
-                ];
-            } else {
-                nodes = [
-                    { id: 'lvl1', type: 'membaca', title: 'Level 1: Bacaan Kritis', content: '', imageBase64: '', wordCount: 0 },
-                    { id: 'lvl2', type: 'menulis', title: 'Level 2: Uji Struktur Teks', prompt: '' },
-                    { id: 'lvl3', type: 'menulis', title: 'Level 3: Evaluasi Bias & Fakta', prompt: '' }
-                ];
-            }
-
             try {
-                // Beri jeda animasi sedikit agar elegan (1.5 detik)
+                const [cSnap, uSnap] = await Promise.all([
+                    getDoc(doc(db, "classes", classId)),
+                    getDoc(doc(db, "users", user.uid))
+                ]);
+                const role = String((uSnap.exists() && uSnap.data().role) || '').toLowerCase();
+                if (!cSnap.exists() || (role !== 'admin' && cSnap.data().guruId !== user.uid)) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                let nodes = [];
+                if(tipe === 'baca_tulis') {
+                    nodes = [
+                        { id: 'lvl1', type: 'membaca', title: 'Level 1: Literasi Teks', content: '', imageBase64: '', wordCount: 0 },
+                        { id: 'lvl2', type: 'menulis', title: 'Level 2: Sintesis Gagasan', prompt: '' },
+                        { id: 'lvl3', type: 'membaca', title: 'Level 3: Teks Lanjutan', content: '', imageBase64: '', wordCount: 0 },
+                        { id: 'lvl4', type: 'menulis', title: 'Level 4: Uji Argumen Akhir', prompt: '' }
+                    ];
+                } else {
+                    nodes = [
+                        { id: 'lvl1', type: 'membaca', title: 'Level 1: Bacaan Kritis', content: '', imageBase64: '', wordCount: 0 },
+                        { id: 'lvl2', type: 'menulis', title: 'Level 2: Uji Struktur Teks', prompt: '' },
+                        { id: 'lvl3', type: 'menulis', title: 'Level 3: Evaluasi Bias & Fakta', prompt: '' }
+                    ];
+                }
+
                 setTimeout(async () => {
                     await updateDoc(doc(db, "classes", classId), {
                         alurSetup: true, alurType: tipe, alurNodes: nodes
                     });
-                    // Redirect kembali ke ruang kelas
-                    window.location.href = `ruang-kelas.html?id=${classId}`;
-                }, 1500);
+                    window.location.href = `ruang-kelas.html?id=${encodeURIComponent(classId)}`;
+                }, 1200);
             } catch (error) {
                 alert("Gagal merakit kelas.");
-                window.location.href = `ruang-kelas.html?id=${classId}`;
+                window.location.href = `ruang-kelas.html?id=${encodeURIComponent(classId)}`;
             }
-        }
-        jalankanSetup();
+        });
     </script>
 </body>
 </html>

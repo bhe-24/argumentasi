@@ -6,7 +6,7 @@ const crypto = require('crypto');
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'mading-cf676';
 const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0'; // kunci web publik Firebase
-const ALLOWED_ROLES = ['admin', 'teacher'];
+const ALLOWED_ROLES = ['admin', 'teacher', 'guru'];
 const FOLDER = 'handouts';
 
 const slug = s => String(s || 'handout').toLowerCase().replace(/\.pdf$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'handout';

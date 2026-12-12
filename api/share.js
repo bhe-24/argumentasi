@@ -51,8 +51,10 @@ function ekstrakKandidatGambar(fields) {
 
 export default async function handler(req, res) {
     const id = String(req.query.id || '').replace(/[^\w-]/g, '');
-    const proto = req.headers['x-forwarded-proto'] || 'https';
-    const origin = `${proto}://${req.headers.host}`;
+    const proto = req.headers['x-forwarded-proto'] === 'http' ? 'http' : 'https';
+    const rawHost = String(req.headers.host || 'argumentasi.vercel.app').trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'argumentasi.vercel.app';
+    const origin = `${proto}://${safeHost}`;
     const target = `${origin}/baca.html?id=${id}`;
     if (!id) return res.redirect(302, '/');
 
@@ -130,14 +132,14 @@ export default async function handler(req, res) {
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(judul)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(image).replace(/&amp;/g, '&')}">
+<meta property="og:image" content="${esc(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="${esc(target).replace(/&amp;/g, '&')}">
+<meta property="og:url" content="${esc(target)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(judul)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${esc(image).replace(/&amp;/g, '&')}">
+<meta name="twitter:image" content="${esc(image)}">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
 </head><body><script>location.replace(${JSON.stringify(target)})</script></body></html>`);
 }

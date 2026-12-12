@@ -159,15 +159,62 @@ const NAV_BAGIAN = [
 ];
 
 window.normSoal = function(arr) { 
-    return (arr || []).map(s => { 
+    return (arr || []).map((s, idx) => { 
         const tk = String(s.tingkat || 'sedang').toLowerCase(); 
+        const el = String(s.elemen || (idx >= 4 ? 'berbicara' : 'menulis')).toLowerCase();
         return { 
             p: s.p ?? s.pertanyaan ?? s.teks ?? 'Tuliskan argumenmu secara logis.', 
+            konteks: s.konteks ?? s.kutipan ?? s.wacana ?? s.kasus ?? '',
+            elemen: ['membaca', 'menyimak', 'menulis', 'berbicara'].includes(el) ? el : 'menulis',
             tingkat: TKT[tk] ? tk : 'sedang', 
             waktu: s.waktu || 300, 
             bahas: s.bahas ?? s.pembahasan ?? s.kunci ?? '' 
         }; 
     }); 
+};
+
+const ELEMEN_META = {
+    menulis: ['Menulis', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'fa-pen-nib'],
+    berbicara: ['Berbicara', 'bg-amber-50 text-amber-700 border-amber-200', 'fa-microphone'],
+    membaca: ['Membaca', 'bg-blue-50 text-blue-700 border-blue-200', 'fa-book-open'],
+    menyimak: ['Menyimak', 'bg-purple-50 text-purple-700 border-purple-200', 'fa-headphones']
+};
+window.badgeElemen = e => {
+    const m = ELEMEN_META[e] || ELEMEN_META.menulis;
+    return '<span class="inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full border ' + m[1] + '"><i class="fas ' + m[2] + ' text-[8px]"></i>' + m[0] + '</span>';
+};
+let activeRec = null, activeRecIdx = -1;
+window.rekamSuaraEsai = function(idx, btn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return L.toast('Rekam suara belum didukung di peramban ini. Silakan ketik naskah lisanmu.', true);
+    if (activeRec && activeRecIdx === idx) {
+        try { activeRec.stop(); } catch (e) {}
+        activeRec = null; activeRecIdx = -1;
+        if (btn) btn.innerHTML = '<i class="fas fa-microphone mr-1"></i>Ucapkan Argumen (Suara → Teks)';
+        return;
+    }
+    if (activeRec) { try { activeRec.stop(); } catch (e) {} }
+    const rec = new SR();
+    rec.lang = 'id-ID';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    activeRec = rec; activeRecIdx = idx;
+    if (btn) btn.innerHTML = '<i class="fas fa-circle text-red-500 animate-pulse mr-1"></i>Merekam… Ketuk untuk stop';
+    rec.onresult = ev => {
+        const hasil = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+        if (hasil) {
+            const ta = document.querySelector('textarea.esai-input[data-i="' + idx + '"]');
+            if (ta) {
+                ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + hasil;
+                window.sesi.jawab[idx] = ta.value;
+                L.simpan(); hitungJawab();
+                L.toast('Ucapan berhasil disalin ke kolom jawaban!');
+            }
+        }
+    };
+    rec.onerror = () => L.toast('Izin mikrofon ditolak atau tidak terdeteksi suara.', true);
+    rec.onend = () => { activeRec = null; activeRecIdx = -1; if (btn) btn.innerHTML = '<i class="fas fa-microphone mr-1"></i>Ucapkan Argumen (Suara → Teks)'; };
+    rec.start();
 };
 
 window.modal = (judul, ket, ok, batal, ikon) => new Promise(r => { window.resolveM = r; $('mJudul').textContent = judul; $('mKet').textContent = ket; $('mOk').textContent = ok || 'Lanjutkan'; $('mBatal').textContent = batal || 'Batal'; $('mIkon').innerHTML = '<i class="fas ' + (ikon || 'fa-triangle-exclamation') + '"></i>'; $('modal').classList.replace('hidden', 'flex'); });
@@ -260,10 +307,17 @@ window.renderUjian = function() {
     ];
     
     window.soal.forEach((s, i) => {
+        const isBicara = s.elemen === 'berbicara';
         html.push('<article id="q' + i + '" class="kertas p-4 pl-5">');
-        html.push('<div class="flex items-center gap-2 mb-2.5"><span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center">' + (i + 1) + '</span>' + badge(s.tingkat) + '<span class="ml-auto text-[10px] font-semibold text-slate-400"><i class="far fa-clock"></i> ' + L.fmt(s.waktu) + '</span></div>');
-        html.push('<p class="font-reading text-[13px] text-slate-800 leading-[1.8] mb-3">' + esc(s.p) + '</p>');
-        html.push('<textarea class="esai-input" data-i="' + i + '" placeholder="Ketik jawabanmu di sini...">' + esc(window.sesi.jawab[i] || '') + '</textarea></article>');
+        html.push('<div class="flex items-center flex-wrap gap-1.5 mb-2.5"><span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0">' + (i + 1) + '</span>' + badge(s.tingkat) + badgeElemen(s.elemen) + '<span class="ml-auto text-[10px] font-semibold text-slate-400"><i class="far fa-clock"></i> ' + L.fmt(s.waktu) + '</span></div>');
+        if (s.konteks && s.konteks !== s.p) {
+            html.push('<div class="mb-2.5 rounded-xl border p-2.5 ' + (isBicara ? 'bg-amber-50/70 border-amber-200' : 'bg-emerald-50/60 border-emerald-200') + '"><p class="text-[9px] font-extrabold uppercase tracking-wider mb-1 ' + (isBicara ? 'text-amber-700' : 'text-emerald-700') + '"><i class="fas fa-quote-left mr-1"></i>Kutipan Pemicu</p><p class="font-reading text-[12px] text-slate-700 leading-relaxed">' + esc(s.konteks) + '</p></div>');
+        }
+        html.push('<p class="font-reading text-[13px] text-slate-800 leading-[1.8] mb-2.5 font-bold">' + esc(s.p) + '</p>');
+        if (isBicara) {
+            html.push('<button type="button" onclick="rekamSuaraEsai(' + i + ', this)" class="mb-2 inline-flex items-center text-[10px] font-bold px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 active:scale-95 transition"><i class="fas fa-microphone mr-1"></i>Ucapkan Argumen (Suara → Teks)</button>');
+        }
+        html.push('<textarea class="esai-input" data-i="' + i + '" placeholder="' + (isBicara ? 'Ucapkan lewat mikrofon di atas atau ketik naskah argumen lisanmu di sini...' : 'Ketik argumen tulismu secara runtut di sini...') + '">' + esc(window.sesi.jawab[i] || '') + '</textarea></article>');
     });
     
     html.push('</div><div class="h-6"></div>');
