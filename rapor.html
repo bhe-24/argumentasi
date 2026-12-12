@@ -232,10 +232,11 @@
         $('heroSekolah').textContent = (sw.sekolah || 'Sekolah belum diisi') + '  •  ' + sw.id;
         $('heroPeriode').textContent = 'Semester ' + per.smt + ' • T.A. ' + per.ta;
         if (sw.foto && /^data:image\//.test(sw.foto)) { $('heroFoto').src = sw.foto; $('heroFoto').classList.remove('hidden'); $('heroFotoIc').classList.add('hidden'); }
+        var f = ArgXP.fmt || function (n) { return String(n); };
         $('heroLvIc').className = 'fas ' + lv.ikon;
         $('heroLvNama').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
-        $('heroXp').textContent = xp;
-        $('heroLvInfo').textContent = lv.berikut ? lv.sisa + ' XP lagi menuju ' + lv.berikut.nama : 'Gelar tertinggi tercapai 🎉';
+        $('heroXp').textContent = f(xp);
+        $('heroLvInfo').textContent = lv.berikut ? f(lv.sisa) + ' XP lagi menuju ' + lv.berikut.nama : 'Gelar tertinggi tercapai 🎉';
         setTimeout(function () { $('heroBar').style.width = lv.persen + '%'; }, 120);
 
         $('stNilai').textContent = h.akhir == null ? '-' : h.akhir;
@@ -253,12 +254,12 @@
         var totalXp = Math.max(xp, 1);
         $('listXp').innerHTML = Object.keys(ArgXP.SUMBER_LABEL).map(function (s) {
             var v = rin[s] || 0, p = Math.round(v / totalXp * 100);
-            return '<div><div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>' + esc(ArgXP.SUMBER_LABEL[s]) + '</span><span class="text-amber-600">' + v + ' XP</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400" data-w="' + p + '"></div></div></div>';
+            return '<div><div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>' + esc(ArgXP.SUMBER_LABEL[s]) + '</span><span class="text-amber-600">' + f(v) + ' XP</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400" data-w="' + p + '"></div></div></div>';
         }).join('');
 
         $('listLencana').innerHTML = ArgXP.HADIAH.map(function (hd) {
             var buka = xp >= hd.xp;
-            return '<div class="rounded-xl border p-2 text-center ' + (buka ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-slate-100 opacity-55') + '"><div class="w-9 h-9 mx-auto rounded-full flex items-center justify-center text-white text-sm" style="background:' + (buka ? hd.warna : '#cbd5e1') + '"><i class="fas ' + (buka ? hd.ikon : 'fa-lock') + '"></i></div><p class="text-[9px] font-bold text-slate-700 leading-tight mt-1.5">' + esc(hd.nama) + '</p><p class="text-[8.5px] text-slate-400">' + hd.xp + ' XP</p></div>';
+            return '<div class="rounded-xl border p-2 text-center ' + (buka ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-slate-100 opacity-55') + '"><div class="w-9 h-9 mx-auto rounded-full flex items-center justify-center text-white text-sm" style="background:' + (buka ? hd.warna : '#cbd5e1') + '"><i class="fas ' + (buka ? hd.ikon : 'fa-lock') + '"></i></div><p class="text-[9px] font-bold text-slate-700 leading-tight mt-1.5">' + esc(hd.nama) + '</p><p class="text-[8.5px] text-slate-400">' + f(hd.xp) + ' XP</p></div>';
         }).join('');
 
         var led = ArgXP.ledger().slice(-6).reverse();
@@ -296,13 +297,14 @@
         });
         kompBody.push([{ text: 'Nilai Akhir (rata-rata kompetensi)', colSpan: 3, bold: true, alignment: 'right' }, {}, {}, { text: h.akhir == null ? '-' : String(h.akhir), bold: true, alignment: 'center', fillColor: '#ecfdf5' }, { text: h.akhir == null ? '-' : predikat(h.akhir), bold: true, alignment: 'center', fillColor: '#ecfdf5' }, { text: h.akhir == null ? '' : (h.akhir >= KKM ? 'Tuntas (KKM ' + KKM + ')' : 'Belum tuntas (KKM ' + KKM + ')'), fontSize: 8.5, fillColor: '#ecfdf5' }]);
 
+        var f = ArgXP.fmt || String;
         var xpBody = [[{ text: 'Sumber XP', style: 'th' }, { text: 'Perolehan', style: 'th', alignment: 'center' }]];
-        Object.keys(ArgXP.SUMBER_LABEL).forEach(function (s) { xpBody.push([ArgXP.SUMBER_LABEL[s], { text: (D.rin[s] || 0) + ' XP', alignment: 'center' }]); });
-        xpBody.push([{ text: 'TOTAL XP', bold: true }, { text: D.xp + ' XP', bold: true, alignment: 'center', fillColor: '#fef3c7' }]);
+        Object.keys(ArgXP.SUMBER_LABEL).forEach(function (s) { xpBody.push([ArgXP.SUMBER_LABEL[s], { text: f(D.rin[s] || 0) + ' XP', alignment: 'center' }]); });
+        xpBody.push([{ text: 'TOTAL XP', bold: true }, { text: f(D.xp) + ' XP', bold: true, alignment: 'center', fillColor: '#fef3c7' }]);
 
         var buka = ArgXP.HADIAH.filter(function (x) { return D.xp >= x.xp; });
         var klaim = ArgXP.klaimMap();
-        var hadiahList = buka.length ? { ul: buka.map(function (x) { return x.nama + ' (' + x.xp + ' XP, ' + (x.tipe === 'fisik' ? (klaim[x.id] ? 'sudah diklaim' : 'siap diklaim') : 'lencana digital') + ')'; }), fontSize: 9.5 } : { text: 'Belum ada penghargaan yang terbuka.', italics: true, color: abu, fontSize: 9.5 };
+        var hadiahList = buka.length ? { ul: buka.map(function (x) { return x.nama + ' (' + f(x.xp) + ' XP, ' + (x.tipe === 'fisik' ? (klaim[x.id] ? 'sudah diklaim' : 'siap diklaim') : 'lencana digital') + ')'; }), fontSize: 9.5 } : { text: 'Belum ada penghargaan yang terbuka.', italics: true, color: abu, fontSize: 9.5 };
 
         var kiri = { width: '*', stack: [{ table: { widths: [105, 8, '*'], body: idRows }, layout: 'noBorders', fontSize: 9.5 }] };
         var kolomId = [kiri];
@@ -320,7 +322,7 @@
                 { text: 'A. CAPAIAN KOMPETENSI', style: 'bab' },
                 { table: { headerRows: 1, widths: [22, 105, 38, 34, 62, '*'], body: kompBody }, layout: 'lightHorizontalLines', fontSize: 9, margin: [0, 0, 0, 10] },
                 { text: 'B. PENCAPAIAN XP & GELAR', style: 'bab' },
-                { text: 'Gelar saat ini: Lv.' + D.lv.no + ' ' + D.lv.nama + (D.lv.berikut ? '   •   ' + D.lv.sisa + ' XP lagi menuju ' + D.lv.berikut.nama : ''), fontSize: 9.5, margin: [0, 0, 0, 4] },
+                { text: 'Gelar saat ini: Lv.' + D.lv.no + ' ' + D.lv.nama + (D.lv.berikut ? '   •   ' + f(D.lv.sisa) + ' XP lagi menuju ' + D.lv.berikut.nama : ''), fontSize: 9.5, margin: [0, 0, 0, 4] },
                 { table: { widths: ['*', 110], body: xpBody }, layout: 'lightHorizontalLines', fontSize: 9.5, margin: [0, 0, 0, 10] },
                 { text: 'C. KEAKTIFAN BELAJAR', style: 'bab' },
                 { text: 'Hari belajar aktif: ' + h.aktif + ' hari   •   Streak saat ini: ' + ArgXP.streakAktif() + ' hari   •   Streak terbaik: ' + ArgXP.state().terbaik + ' hari', fontSize: 9.5, margin: [0, 0, 0, 10] },

@@ -1,7 +1,7 @@
 /* =========================================================================
    xp-core.js — Satu sumber kebenaran untuk XP, Level, Bonus & Hadiah.
    XP dikumpulkan dari: Latihan, Ruang Kreasi, Kelas, Arena Argumen, Bonus.
-   Total XP → Level (gelar) → Buku Rapor → Hadiah dari tim Argumentasi.
+   Total XP → Level (gelar) → Buku Rapor → Hadiah dari Agen Argumentasi App.
    ========================================================================= */
 (function (w) {
     'use strict';
@@ -20,40 +20,41 @@
     var LEDGER_KEY = 'arg_xp_ledger_v1';
     var STATE_KEY = 'arg_bonus_state_v1';
     var KLAIM_KEY = 'arg_hadiah_klaim_v1';
-    var GAME_DAILY_CAP = 150;   // batas XP dari Arena per hari (anti "farming")
+    var GAME_DAILY_CAP = 300;   // batas XP dari 4 cabang Arena per hari (anti farming)
 
-    /* ---- LEVEL / GELAR ---- */
+    /* ---- LEVEL / GELAR (skala perjalanan belajar jangka panjang) ---- */
     var LEVELS = [
-        { min: 0,    nama: 'Pemula Nalar',        ikon: 'fa-seedling' },
-        { min: 100,  nama: 'Penyusun Tesis',      ikon: 'fa-feather-pointed' },
-        { min: 300,  nama: 'Pemburu Bukti',       ikon: 'fa-magnifying-glass' },
-        { min: 600,  nama: 'Analis Logika',       ikon: 'fa-scale-balanced' },
-        { min: 1000, nama: 'Ahli Argumen',        ikon: 'fa-gavel' },
-        { min: 1500, nama: 'Master Debat',        ikon: 'fa-crown' },
-        { min: 2000, nama: 'Maestro Argumentasi', ikon: 'fa-trophy' }
+        { min: 0,     nama: 'Pemula Nalar',        ikon: 'fa-seedling' },
+        { min: 500,   nama: 'Penyusun Tesis',      ikon: 'fa-feather-pointed' },
+        { min: 1500,  nama: 'Pemburu Bukti',       ikon: 'fa-magnifying-glass' },
+        { min: 5000,  nama: 'Analis Logika',       ikon: 'fa-scale-balanced' },
+        { min: 10000, nama: 'Ahli Argumen',        ikon: 'fa-gavel' },
+        { min: 20000, nama: 'Master Debat',        ikon: 'fa-crown' },
+        { min: 35000, nama: 'Maestro Argumentasi', ikon: 'fa-trophy' }
     ];
 
-    /* ---- HADIAH (UBAH DI SINI BILA TIM MENGGANTI DAFTAR HADIAH) ----
-       tipe 'digital' = otomatis tampil sebagai lencana di Buku Rapor.
-       tipe 'fisik'   = dikirim tim Argumentasi setelah klaim diverifikasi. */
+    /* ---- HADIAH (Target XP setara harga asli barang; dikirim Agen Argumentasi App ke sekolah, selama persediaan masih ada) ---- */
     var HADIAH = [
-        { id: 'h100',  xp: 100,  tipe: 'digital', ikon: 'fa-feather-pointed', warna: '#10b981', nama: 'Lencana Penyusun Tesis',  ket: 'Lencana digital pertamamu, tampil di Buku Rapor.' },
-        { id: 'h300',  xp: 300,  tipe: 'digital', ikon: 'fa-magnifying-glass', warna: '#0ea5e9', nama: 'Lencana Pemburu Bukti',   ket: 'Tanda kamu mahir menimbang fakta dan opini.' },
-        { id: 'h600',  xp: 600,  tipe: 'fisik',   ikon: 'fa-pen',              warna: '#f59e0b', nama: 'Bolpoin Argumentasi',     ket: 'Bolpoin eksklusif Argumentasi dari tim kami.' },
-        { id: 'h1000', xp: 1000, tipe: 'fisik',   ikon: 'fa-book',             warna: '#8b5cf6', nama: 'Notebook Argumentasi',    ket: 'Buku catatan eksklusif untuk menulis tesis dan argumenmu.' },
-        { id: 'h1500', xp: 1500, tipe: 'fisik',   ikon: 'fa-gift',             warna: '#ec4899', nama: 'Paket Alat Tulis',        ket: 'Bolpoin, pensil, dan stiker Argumentasi dalam satu paket.' },
-        { id: 'h2000', xp: 2000, tipe: 'fisik',   ikon: 'fa-trophy',           warna: '#ef4444', nama: 'Hadiah Utama Kejutan',    ket: 'Hadiah spesial untuk Maestro Argumentasi.' }
+        { id: 'h250',  xp: 250,    tipe: 'digital', ikon: 'fa-feather-pointed', warna: '#10b981', nama: 'Lencana Penyusun Tesis',          harga: 'Lencana Digital', ket: 'Lencana digital pertamamu yang langsung tercatat di Buku Rapor.' },
+        { id: 'h1000', xp: 1000,   tipe: 'digital', ikon: 'fa-magnifying-glass',warna: '#0ea5e9', nama: 'Lencana Pemburu Bukti',           harga: 'Lencana Digital', ket: 'Penghargaan digital atas ketelitianmu memilah fakta dan opini.' },
+        { id: 'h2500', xp: 2500,   tipe: 'digital', ikon: 'fa-scale-balanced',  warna: '#6366f1', nama: 'Lencana Analis Logika',           harga: 'Lencana Digital', ket: 'Pengakuan digital atas kemampuan analisis logika dan struktur teks.' },
+        { id: 'h10k',  xp: 10000,  tipe: 'fisik',   ikon: 'fa-pen-fancy',       warna: '#f59e0b', nama: 'Bolpoin Gel Eksklusif',           harga: '±Rp10.000',       ket: 'Bolpoin gel edisi Argumentasi dikirim Agen Argumentasi App ke sekolahmu.' },
+        { id: 'h25k',  xp: 25000,  tipe: 'fisik',   ikon: 'fa-bookmark',        warna: '#06b6d4', nama: 'Set Stiker & Pembatas Buku',      harga: '±Rp25.000',       ket: 'Paket stiker literasi & pembatas buku premium dari Agen Argumentasi App.' },
+        { id: 'h35k',  xp: 35000,  tipe: 'fisik',   ikon: 'fa-book',            warna: '#8b5cf6', nama: 'Notebook Eksklusif Argumentasi',  harga: '±Rp35.000',       ket: 'Buku catatan eksklusif Argumentasi dikirim langsung ke sekolahmu.' },
+        { id: 'h55k',  xp: 55000,  tipe: 'fisik',   ikon: 'fa-gift',            warna: '#ec4899', nama: 'Paket Alat Tulis Lengkap',        harga: '±Rp55.000',       ket: 'Set lengkap bolpoin, pensil mekanik, highlighter, dan tempat pensil.' },
+        { id: 'h100k', xp: 100000, tipe: 'fisik',   ikon: 'fa-trophy',          warna: '#ef4444', nama: 'Paket Maestro (Totebag & Buku)',  harga: '±Rp100.000',      ket: 'Penghargaan tertinggi: totebag literasi + buku referensi dikirim ke sekolah.' }
     ];
 
     /* ---- BONUS STREAK ---- */
     var STREAK_MILESTONE = [
-        { hari: 3,  xp: 15,  label: 'Streak 3 hari' },
-        { hari: 7,  xp: 50,  label: 'Streak 7 hari' },
-        { hari: 14, xp: 100, label: 'Streak 14 hari' },
-        { hari: 30, xp: 250, label: 'Streak 30 hari' }
+        { hari: 3,  xp: 25,  label: 'Streak 3 hari' },
+        { hari: 7,  xp: 75,  label: 'Streak 7 hari' },
+        { hari: 14, xp: 175, label: 'Streak 14 hari' },
+        { hari: 30, xp: 400, label: 'Streak 30 hari' }
     ];
 
     function int(v) { v = parseInt(v, 10); return isFinite(v) && v > 0 ? v : 0; }
+    function fmt(n) { try { return (Number(n) || 0).toLocaleString('id-ID'); } catch (e) { return String(Number(n) || 0); } }
     function lsGet(k) { try { return w.localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { w.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
     function jsonGet(k, def) { try { var r = JSON.parse(lsGet(k)); return r == null ? def : r; } catch (e) { return def; } }
@@ -168,7 +169,7 @@
     function klaim(idHadiah) {
         var h = HADIAH.filter(function (x) { return x.id === idHadiah; })[0];
         if (!h) return { ok: false, alasan: 'Hadiah tidak dikenal.' };
-        if (total() < h.xp) return { ok: false, alasan: 'XP belum cukup.' };
+        if (total() < h.xp) return { ok: false, alasan: 'XP belum mencukupi target ' + fmt(h.xp) + ' XP.' };
         var m = klaimMap();
         if (m[idHadiah]) return { ok: true, sudah: true, data: m[idHadiah] };
         var sw = siswa(), tgl = hariIni();
@@ -180,11 +181,11 @@
 
     w.ArgXP = {
         KEYS: KEYS, SUMBER_LABEL: SUMBER_LABEL, LEVELS: LEVELS, HADIAH: HADIAH, STREAK_MILESTONE: STREAK_MILESTONE,
-        GAME_DAILY_CAP: GAME_DAILY_CAP,
+        GAME_DAILY_CAP: GAME_DAILY_CAP, fmt: fmt,
         total: total, rincian: rincian, level: level, ledger: ledger, tambah: tambah,
         klaimHarian: klaimHarian, sudahKlaimHariIni: sudahKlaimHariIni, streakAktif: streakAktif, bonusHarianXp: bonusHarianXp,
         state: state, tambahGame: tambahGame, sisaKuotaGame: sisaKuotaGame,
         siswa: siswa, idSiswa: idSiswa, terbuka: terbuka, klaim: klaim, klaimMap: klaimMap, hariIni: hariIni,
-        ALL_STORAGE_KEYS: [KEYS.game, KEYS.bonus, LEDGER_KEY, STATE_KEY, KLAIM_KEY]
+        ALL_STORAGE_KEYS: [KEYS.game, KEYS.bonus, LEDGER_KEY, STATE_KEY, KLAIM_KEY, 'arg_hadiah_kirim_v1']
     };
 })(window);

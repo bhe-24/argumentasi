@@ -36,7 +36,7 @@
             -webkit-overflow-scrolling: touch;
             cursor: grab;
             scroll-behavior: smooth;
-            background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 45%, #fefce8 100%);
+            background: linear-gradient(90deg, #dff6ff 0%, #e0f2fe 35%, #fef3c7 72%, #ffe4e6 100%);
             position: relative;
         }
         .map-viewport.grabbing {
@@ -46,7 +46,7 @@
         .map-canvas {
             position: relative;
             width: 2460px;
-            height: 318px;
+            height: 340px;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -135,14 +135,86 @@
             border-color: #047857;
         }
 
-        /* Animasi Jalur Jalan */
+        /* Animasi Jalur Jalan & Lanskap Hidup */
         .road-dash {
             stroke-dasharray: 10 10;
-            animation: roadFlow 1.6s linear infinite;
+            animation: roadFlow 1.4s linear infinite;
         }
         @keyframes roadFlow {
             from { stroke-dashoffset: 20; }
             to { stroke-dashoffset: 0; }
+        }
+        .anim-cloud { animation: cloudDrift 28s ease-in-out infinite alternate; }
+        .anim-cloud-slow { animation: cloudDrift 42s ease-in-out infinite alternate-reverse; }
+        @keyframes cloudDrift {
+            0% { transform: translateX(-22px); }
+            100% { transform: translateX(34px); }
+        }
+        .anim-sun { transform-box: fill-box; transform-origin: center; animation: sunPulse 5.5s ease-in-out infinite; }
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+            50% { transform: scale(1.08) rotate(12deg); opacity: 1; }
+        }
+        .anim-grass { transform-box: fill-box; transform-origin: bottom center; animation: grassSway 3.1s ease-in-out infinite; }
+        @keyframes grassSway {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(7deg); }
+        }
+        .anim-tree { transform-box: fill-box; transform-origin: bottom center; animation: treeSway 4.8s ease-in-out infinite; }
+        @keyframes treeSway {
+            0%, 100% { transform: rotate(-2.4deg); }
+            50% { transform: rotate(2.8deg); }
+        }
+        .anim-bird-wrap { animation: birdGlide 22s linear infinite; }
+        @keyframes birdGlide {
+            0% { transform: translate(-40px, 0px); opacity: 0; }
+            8% { opacity: 0.9; }
+            50% { transform: translate(220px, -14px); opacity: 0.95; }
+            92% { opacity: 0.9; }
+            100% { transform: translate(480px, 4px); opacity: 0; }
+        }
+        .anim-wing { transform-box: fill-box; transform-origin: center; animation: wingFlap 0.65s ease-in-out infinite; }
+        @keyframes wingFlap {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.32); }
+        }
+        .anim-water { stroke-dasharray: 12 10; animation: waterRipple 3.2s linear infinite; }
+        @keyframes waterRipple {
+            from { stroke-dashoffset: 22; }
+            to { stroke-dashoffset: 0; }
+        }
+        .anim-butterfly { animation: butterflyFloat 5.2s ease-in-out infinite; }
+        @keyframes butterflyFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(12px, -11px) scale(1.08); }
+            50% { transform: translate(22px, 3px) scale(0.95); }
+            75% { transform: translate(8px, -8px) scale(1.06); }
+        }
+        .anim-flag { transform-box: fill-box; transform-origin: left center; animation: flagWave 2.2s ease-in-out infinite; }
+        @keyframes flagWave {
+            0%, 100% { transform: skewY(0deg) scaleX(1); }
+            50% { transform: skewY(-6deg) scaleX(0.92); }
+        }
+        .map-traveler {
+            position: absolute;
+            z-index: 34;
+            pointer-events: none;
+            transform: translate(16px, -48px);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 6px 10px rgba(6, 78, 59, 0.28));
+        }
+        .map-traveler img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            animation: travelerBob 2s ease-in-out infinite;
+        }
+        @keyframes travelerBob {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .road-dash, .anim-cloud, .anim-cloud-slow, .anim-sun, .anim-grass, .anim-tree, .anim-bird-wrap, .anim-wing, .anim-water, .anim-butterfly, .anim-flag, .map-traveler img { animation: none !important; }
         }
 
         /* Kartu detail & kurawal struktur contoh */
@@ -202,53 +274,99 @@
 
                 <div id="mapViewport" class="map-viewport hide-scrollbar">
                     <div id="mapCanvas" class="map-canvas">
-                        <!-- SVG Peta Topografi, Lanskap, dan Jalan Berliku A -> J -->
-                        <svg id="mapSvg" width="2460" height="318" viewBox="0 0 2460 318" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute inset-0 pointer-events-none">
+                        <!-- SVG Peta Lanskap Animasi Hidup A -> J (Langit, Awan, Burung, Bukit, Danau, Rumput, Pohon, Jalur) -->
+                        <svg id="mapSvg" width="2460" height="340" viewBox="0 0 2460 340" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute inset-0 pointer-events-none">
                             <defs>
+                                <linearGradient id="skyBiomeGrad" x1="0" y1="0" x2="2460" y2="0" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#bae6fd"/>
+                                    <stop offset="32%" stop-color="#cffafe"/>
+                                    <stop offset="68%" stop-color="#fef3c7"/>
+                                    <stop offset="100%" stop-color="#ffe4e6"/>
+                                </linearGradient>
+                                <linearGradient id="meadowGrad" x1="0" y1="110" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#d1fae5"/>
+                                    <stop offset="55%" stop-color="#a7f3d0"/>
+                                    <stop offset="100%" stop-color="#6ee7b7"/>
+                                </linearGradient>
                                 <linearGradient id="roadGrad" x1="0" y1="0" x2="2460" y2="0" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#10b981"/>
-                                    <stop offset="35%" stop-color="#0ea5e9"/>
-                                    <stop offset="68%" stop-color="#f59e0b"/>
+                                    <stop offset="0%" stop-color="#059669"/>
+                                    <stop offset="35%" stop-color="#0284c7"/>
+                                    <stop offset="68%" stop-color="#d97706"/>
                                     <stop offset="100%" stop-color="#e11d48"/>
                                 </linearGradient>
-                                <pattern id="topoGrid" width="60" height="60" patternUnits="userSpaceOnUse">
-                                    <circle cx="30" cy="30" r="1.2" fill="#94a3b8" fill-opacity="0.22"/>
-                                </pattern>
+                                <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+                                    <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                                </radialGradient>
                             </defs>
 
-                            <!-- Latar titik topografi -->
-                            <rect width="2460" height="318" fill="url(#topoGrid)"/>
+                            <!-- Langit lintas 4 zona -->
+                            <rect width="2460" height="145" fill="url(#skyBiomeGrad)"/>
 
-                            <!-- Kontur bukit & sungai dekoratif peta -->
-                            <path d="M0 285 Q180 230 390 270 T820 265 T1280 280 T1740 255 T2200 278 L2460 265 L2460 318 L0 318 Z" fill="#d1fae5" fill-opacity="0.55"/>
-                            <path d="M0 52 Q240 15 480 48 T980 32 T1520 50 T2020 26 T2460 44 L2460 0 L0 0 Z" fill="#e0f2fe" fill-opacity="0.55"/>
-                            <ellipse cx="470" cy="272" rx="88" ry="20" fill="#bae6fd" fill-opacity="0.55"/>
-                            <ellipse cx="1450" cy="276" rx="110" ry="22" fill="#bae6fd" fill-opacity="0.5"/>
-                            <ellipse cx="2120" cy="70" rx="76" ry="18" fill="#fde68a" fill-opacity="0.45"/>
-
-                            <!-- Penanda zona perjalanan di peta -->
-                            <text x="115" y="42" fill="#047857" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 1 · FONDASI</text>
-                            <text x="850" y="42" fill="#0369a1" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 2 · ANATOMI &amp; BAHASA</text>
-                            <text x="1570" y="42" fill="#b45309" fill-opacity="0.48" font-size="10" font-weight="800" letter-spacing="2">ZONA 3 · LOGIKA KRITIS</text>
-                            <text x="2150" y="42" fill="#be123c" fill-opacity="0.52" font-size="10" font-weight="800" letter-spacing="2">ZONA 4 · PRAKTIK</text>
-
-                            <!-- Ikon lanskap kecil (pohon, bendera, gunung) -->
-                            <g opacity="0.55">
-                                <polygon points="240,260 254,230 268,260" fill="#34d399"/>
-                                <polygon points="256,260 268,238 280,260" fill="#10b981"/>
-                                <polygon points="735,90 748,66 761,90" fill="#34d399"/>
-                                <polygon points="1180,265 1196,232 1212,265" fill="#10b981"/>
-                                <polygon points="1690,85 1708,52 1726,85" fill="#fbbf24"/>
-                                <polygon points="1960,266 1978,234 1996,266" fill="#34d399"/>
-                                <polygon points="2365,102 2380,74 2395,102" fill="#fb7185"/>
+                            <!-- Matahari pagi (Zona 1) & Matahari senja (Zona 3) berpendar -->
+                            <g class="anim-sun">
+                                <circle cx="310" cy="48" r="36" fill="url(#sunGlowGrad)"/>
+                                <circle cx="310" cy="48" r="16" fill="#fef08a" stroke="#fbbf24" stroke-width="2"/>
+                            </g>
+                            <g class="anim-sun" style="animation-delay:-2.5s">
+                                <circle cx="1770" cy="52" r="40" fill="url(#sunGlowGrad)"/>
+                                <circle cx="1770" cy="52" r="18" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
                             </g>
 
+                            <!-- Awan berlapis melayang -->
+                            <g class="anim-cloud" opacity="0.88" fill="#ffffff">
+                                <path d="M90 58c0-9 8-15 17-14 4-9 17-12 25-6 6-4 17-1 19 7 8 1 13 8 11 15H90z"/>
+                                <path d="M590 44c0-8 7-13 15-12 4-8 16-10 23-5 6-3 15-1 17 6 7 1 11 7 10 13H590z"/>
+                                <path d="M1160 56c0-9 8-15 18-14 4-10 18-12 27-6 7-4 18-1 20 7 8 1 13 8 11 15h-76z"/>
+                                <path d="M1920 46c0-8 8-14 16-13 4-9 17-11 25-5 6-4 16-1 18 6 7 1 12 7 10 14h-69z"/>
+                            </g>
+                            <g class="anim-cloud-slow" opacity="0.68" fill="#ffffff">
+                                <path d="M370 72c0-7 6-11 13-10 3-7 13-9 19-4 5-3 13-1 14 5 6 1 10 6 8 11h-54z"/>
+                                <path d="M880 68c0-7 7-12 14-11 4-8 14-9 21-4 5-3 14-1 15 5 6 1 10 6 9 12h-59z"/>
+                                <path d="M1490 66c0-7 6-11 14-10 3-7 13-9 20-4 5-3 13-1 15 5 6 1 10 6 8 11h-57z"/>
+                                <path d="M2220 62c0-7 6-12 14-11 4-8 14-10 21-5 5-3 14-1 16 6 6 1 10 6 8 12h-59z"/>
+                            </g>
+
+                            <!-- Pegunungan jauh (kedalaman lanskap) -->
+                            <path d="M0 145 L110 86 L230 136 L380 78 L530 140 L700 84 L860 138 L1040 76 L1220 142 L1390 88 L1560 138 L1740 72 L1920 138 L2110 82 L2290 136 L2460 92 L2460 165 L0 165 Z" fill="#99f6e4" fill-opacity="0.58"/>
+                            <path d="M0 154 Q180 112 360 146 T780 134 T1240 152 T1680 130 T2140 148 T2460 138 L2460 190 L0 190 Z" fill="#86efac" fill-opacity="0.55"/>
+
+                            <!-- Padang rumput utama berundak -->
+                            <path d="M0 148 Q260 124 520 144 T1060 138 T1620 146 T2160 134 T2460 144 L2460 340 L0 340 Z" fill="url(#meadowGrad)"/>
+                            <path d="M0 265 Q240 232 490 262 T1020 256 T1580 268 T2100 248 T2460 264 L2460 340 L0 340 Z" fill="#34d399" fill-opacity="0.34"/>
+
+                            <!-- Danau & Sungai berkilau (Zona 1-2 & Zona 3) -->
+                            <g>
+                                <ellipse cx="510" cy="288" rx="115" ry="26" fill="#38bdf8" fill-opacity="0.52" stroke="#bae6fd" stroke-width="2"/>
+                                <path d="M440 285 Q480 278 520 285 T590 285" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="anim-water" opacity="0.8"/>
+                                <path d="M465 296 Q505 291 555 296" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" class="anim-water" style="animation-delay:-1.2s" opacity="0.75"/>
+
+                                <ellipse cx="1445" cy="292" rx="135" ry="27" fill="#0ea5e9" fill-opacity="0.44" stroke="#bae6fd" stroke-width="2"/>
+                                <path d="M1355 290 Q1405 282 1455 290 T1545 290" stroke="#ffffff" stroke-width="2" stroke-linecap="round" class="anim-water" opacity="0.8"/>
+                                <path d="M1390 301 Q1445 295 1510 301" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round" class="anim-water" style="animation-delay:-0.9s" opacity="0.7"/>
+                            </g>
+
+                            <!-- Penanda zona perjalanan di langit peta -->
+                            <text x="115" y="34" fill="#065f46" fill-opacity="0.65" font-size="10" font-weight="800" letter-spacing="2">ZONA 1 · LEMBAH FONDASI</text>
+                            <text x="840" y="34" fill="#0369a1" fill-opacity="0.68" font-size="10" font-weight="800" letter-spacing="2">ZONA 2 · DANAU ANATOMI &amp; BAHASA</text>
+                            <text x="1555" y="34" fill="#b45309" fill-opacity="0.72" font-size="10" font-weight="800" letter-spacing="2">ZONA 3 · BUKIT LOGIKA KRITIS</text>
+                            <text x="2130" y="34" fill="#be123c" fill-opacity="0.72" font-size="10" font-weight="800" letter-spacing="2">ZONA 4 · PUNCAK PRAKTIK</text>
+
+                            <!-- Lapisan lanskap prosedural (pohon, rumput bergoyang, bunga, burung terbang, kupu-kupu, gerbang finis) -->
+                            <g id="mapSceneryLayer"></g>
+
                             <!-- Bayangan jalan & jalan utama berliku melewati titik Pos A..J -->
-                            <path id="roadShadow" d="" stroke="#0f172a" stroke-opacity="0.09" stroke-width="20" stroke-linecap="round" fill="none"/>
-                            <path id="roadBase" d="" stroke="#ffffff" stroke-width="14" stroke-linecap="round" fill="none"/>
-                            <path id="roadTrack" d="" stroke="url(#roadGrad)" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"/>
-                            <path id="roadDash" d="" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" class="road-dash" opacity="0.85"/>
+                            <path id="roadShadow" d="" stroke="#064e3b" stroke-opacity="0.16" stroke-width="24" stroke-linecap="round" fill="none"/>
+                            <path id="roadBase" d="" stroke="#fef9c3" stroke-width="16" stroke-linecap="round" fill="none"/>
+                            <path id="roadTrack" d="" stroke="url(#roadGrad)" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.94"/>
+                            <path id="roadDash" d="" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" class="road-dash" opacity="0.9"/>
                         </svg>
+
+                        <!-- Maskot Penjelajah mengikut ke Pos aktif -->
+                        <div id="mapTraveler" class="map-traveler" style="left:135px; top:185px;">
+                            <img src="assets/mascot/Happy.png" alt="Maskot Penjelajah" draggable="false">
+                        </div>
 
                         <!-- Node Pos A..J dirender oleh JS -->
                         <div id="mapNodesLayer"></div>
@@ -632,12 +750,93 @@
             return d;
         }
 
+        function renderAnimatedScenery() {
+            const g = document.getElementById('mapSceneryLayer');
+            if (!g || g.dataset.ready) return;
+            g.dataset.ready = '1';
+            const parts = [];
+            const nearStation = (x, y) => STATIONS.some(s => Math.hypot(s.x - x, s.y - y) < 76);
+
+            // 1. Pohon pinus & pohon rindang bergoyang lembut di sepanjang lembah & bukit
+            const treeSpots = [
+                [56, 255, 'pine'], [220, 268, 'round'], [295, 168, 'pine'], [435, 160, 'round'],
+                [615, 272, 'pine'], [695, 152, 'round'], [825, 278, 'pine'], [960, 155, 'round'],
+                [1095, 270, 'pine'], [1205, 158, 'pine'], [1310, 274, 'round'], [1565, 156, 'pine'],
+                [1665, 278, 'round'], [1785, 162, 'pine'], [1905, 274, 'pine'], [2035, 160, 'round'],
+                [2175, 272, 'pine'], [2285, 156, 'round'], [2405, 265, 'pine']
+            ];
+            treeSpots.forEach(([x, y, kind], idx) => {
+                if (nearStation(x, y)) return;
+                const d = (idx * -0.55).toFixed(2);
+                if (kind === 'pine') {
+                    parts.push(`<g class="anim-tree" style="animation-delay:${d}s"><rect x="${x - 3}" y="${y - 12}" width="6" height="14" rx="2" fill="#92400e"/><polygon points="${x},${y - 44} ${x - 16},${y - 14} ${x + 16},${y - 14}" fill="#059669"/><polygon points="${x},${y - 54} ${x - 12},${y - 28} ${x + 12},${y - 28}" fill="#10b981"/></g>`);
+                } else {
+                    const topC = idx % 3 === 0 ? '#16a34a' : idx % 3 === 1 ? '#10b981' : '#f59e0b';
+                    parts.push(`<g class="anim-tree" style="animation-delay:${d}s"><rect x="${x - 3}" y="${y - 14}" width="6" height="16" rx="2" fill="#78350f"/><circle cx="${x}" cy="${y - 24}" r="14" fill="${topC}"/><circle cx="${x - 8}" cy="${y - 20}" r="9" fill="#34d399" fill-opacity="0.75"/><circle cx="${x + 8}" cy="${y - 21}" r="9" fill="${topC}"/></g>`);
+                }
+            });
+
+            // 2. Puluhan rumpun rumput bergoyang & bunga liar tertiup angin
+            const flowerColors = ['#f43f5e', '#f59e0b', '#a855f7', '#ec4899', '#38bdf8'];
+            for (let i = 0; i < 62; i++) {
+                const gx = 32 + i * 39 + ((i * 17) % 15);
+                const gy = 162 + ((i * 53) % 158);
+                if (nearStation(gx, gy)) continue;
+                if (Math.abs(gx - 510) < 120 && gy > 256) continue;
+                if (Math.abs(gx - 1445) < 138 && gy > 258) continue;
+                const delay = (-(i % 9) * 0.35).toFixed(2);
+                parts.push(`<g class="anim-grass" style="animation-delay:${delay}s"><path d="M${gx} ${gy} Q${gx - 5} ${gy - 9} ${gx - 8} ${gy - 14} M${gx} ${gy} Q${gx} ${gy - 11} ${gx + 1} ${gy - 16} M${gx} ${gy} Q${gx + 5} ${gy - 8} ${gx + 9} ${gy - 12}" stroke="#059669" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.78"/></g>`);
+                if (i % 4 === 0) {
+                    const fc = flowerColors[i % flowerColors.length];
+                    parts.push(`<circle cx="${gx + 4}" cy="${gy - 13}" r="2.6" fill="${fc}" opacity="0.9"/>`);
+                }
+            }
+
+            // 3. Kawanan burung terbang mengepakkan sayap melintasi langit
+            const birdFlocks = [
+                { x: 140, y: 58, delay: 0, dur: 21 },
+                { x: 640, y: 46, delay: -6, dur: 24 },
+                { x: 1180, y: 64, delay: -11, dur: 20 },
+                { x: 1640, y: 50, delay: -4, dur: 25 },
+                { x: 2040, y: 58, delay: -14, dur: 22 }
+            ];
+            birdFlocks.forEach(f => {
+                parts.push(
+                    `<g class="anim-bird-wrap" style="animation-duration:${f.dur}s; animation-delay:${f.delay}s">` +
+                        `<g class="anim-wing"><path d="M${f.x} ${f.y} q-6 -6 -12 0 M${f.x} ${f.y} q6 -6 12 0" stroke="#0f172a" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.72"/></g>` +
+                        `<g class="anim-wing" style="animation-delay:-0.25s"><path d="M${f.x + 22} ${f.y - 9} q-5 -5 -10 0 M${f.x + 22} ${f.y - 9} q5 -5 10 0" stroke="#334155" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.62"/></g>` +
+                        `<g class="anim-wing" style="animation-delay:-0.45s"><path d="M${f.x - 18} ${f.y + 8} q-4 -4 -8 0 M${f.x - 18} ${f.y + 8} q4 -4 8 0" stroke="#475569" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.55"/></g>` +
+                    `</g>`
+                );
+            });
+
+            // 4. Kupu-kupu warna-warni beterbangan di padang rumput
+            [[280, 222, '#f59e0b'], [760, 195, '#ec4899'], [1140, 232, '#38bdf8'], [1610, 205, '#a855f7'], [2010, 230, '#f43f5e']].forEach(([bx, by, bc], idx) => {
+                parts.push(`<g class="anim-butterfly" style="animation-delay:${(-idx * 1.1).toFixed(1)}s"><ellipse cx="${bx - 3}" cy="${by}" rx="4" ry="2.6" fill="${bc}" opacity="0.9"/><ellipse cx="${bx + 3}" cy="${by}" rx="4" ry="2.6" fill="${bc}" opacity="0.75"/><circle cx="${bx}" cy="${by}" r="1.2" fill="#1e293b"/></g>`);
+            });
+
+            // 5. Landmark tiap zona: Papan Mulai (Pos A) & Gerbang Finis Berbendera (Pos J)
+            parts.push(`<g><rect x="76" y="198" width="5" height="36" rx="2" fill="#78350f"/><rect x="54" y="200" width="48" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text x="78" y="211" text-anchor="middle" fill="#92400e" font-size="8" font-weight="800">MULAI</text></g>`);
+            parts.push(`<g><rect x="2394" y="138" width="5" height="62" rx="2" fill="#9f1239"/><path d="M2399 140 L2436 150 L2399 162 Z" fill="#f43f5e" class="anim-flag"/><circle cx="2396.5" cy="136" r="4" fill="#fbbf24"/></g>`);
+
+            g.innerHTML = parts.join('');
+        }
+
         function renderMap() {
+            renderAnimatedScenery();
             const pathD = buildSmoothRoadPath(STATIONS);
             ['roadShadow', 'roadBase', 'roadTrack', 'roadDash'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.setAttribute('d', pathD);
             });
+
+            // Pindahkan maskot penjelajah ke Pos aktif
+            const curSt = STATIONS[activeIdx];
+            const trav = document.getElementById('mapTraveler');
+            if (trav && curSt) {
+                trav.style.left = curSt.x + 'px';
+                trav.style.top = curSt.y + 'px';
+            }
 
             const layer = document.getElementById('mapNodesLayer');
             layer.innerHTML = STATIONS.map((s, i) => {

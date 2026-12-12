@@ -22,14 +22,59 @@
     <link rel="stylesheet" href="glass.css">
     <script src="xp-core.js"></script>
     <style>
-        /* Ubin ikon bergaya kaca */
-        #gridBelajarMandiri > a > div:first-child { background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(209,250,229,.6)); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 6px 14px rgba(5,150,105,.14), inset 0 1px 0 #fff; transition: transform .25s cubic-bezier(.2,.9,.3,1.3), box-shadow .25s; }
-        #gridBelajarMandiri > a:active > div:first-child { transform: scale(.9) rotate(-3deg); box-shadow: 0 2px 6px rgba(5,150,105,.2); }
-        #gridBelajarMandiri > a > div:first-child i { transition: transform .3s; }
-        #gridBelajarMandiri > a:hover > div:first-child i { transform: translateY(-2px) scale(1.12); }
-        #glassSheetBg { background: rgba(2,20,15,.42); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; transition: opacity .25s; }
-        #glassSheetBg.on { opacity: 1; }
-        .sheet-icon-glow { box-shadow: 0 10px 30px rgba(5,150,105,.35), inset 0 1px 0 rgba(255,255,255,.9); }
+        /* Ubin ikon bergaya kaca (glassmorphism) modern & halus tanpa popup penghalang */
+        #gridBelajarMandiri > a > div:first-child,
+        #gridArenaArgumen > a > div:first-child {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(209,250,229,.45));
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            backdrop-filter: blur(12px) saturate(150%);
+            border: 1px solid rgba(255,255,255,.9);
+            box-shadow: 0 6px 16px rgba(5,150,105,.12), inset 0 1px 1px rgba(255,255,255,.95);
+            transition: transform .22s cubic-bezier(.2,.9,.3,1.3), box-shadow .22s, border-color .22s;
+        }
+        #gridBelajarMandiri > a > div:first-child::after,
+        #gridArenaArgumen > a > div:first-child::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255,255,255,.65) 0%, transparent 45%, transparent 100%);
+            pointer-events: none;
+        }
+        #gridBelajarMandiri > a:hover > div:first-child,
+        #gridArenaArgumen > a:hover > div:first-child {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 10px 22px rgba(5,150,105,.2), inset 0 1px 1px #fff;
+            border-color: rgba(16,185,129,.45);
+        }
+        #gridBelajarMandiri > a:active > div:first-child,
+        #gridArenaArgumen > a:active > div:first-child {
+            transform: scale(.92);
+            box-shadow: 0 3px 8px rgba(5,150,105,.18);
+        }
+        #gridBelajarMandiri > a > div:first-child i,
+        #gridArenaArgumen > a > div:first-child i {
+            transition: transform .26s cubic-bezier(.2,1.2,.3,1);
+        }
+        #gridBelajarMandiri > a:hover > div:first-child i,
+        #gridArenaArgumen > a:hover > div:first-child i {
+            transform: scale(1.12);
+        }
+        /* Kartu profil + XP kaca elegan */
+        .top-glass-card {
+            background: linear-gradient(155deg, rgba(255,255,255,.96), rgba(240,253,244,.9));
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255,255,255,.95);
+            box-shadow: 0 10px 28px rgba(6,78,59,.13);
+        }
+        .xp-glass-strip {
+            background: linear-gradient(135deg, rgba(5,150,105,.11), rgba(245,158,11,.08));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(16,185,129,.22);
+        }
     </style>
     <script>
         tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }
@@ -196,65 +241,52 @@
                 </button>
             </div>
         </div>
-        <div class="bg-brand-green pb-10 px-4 relative z-10 rounded-b-[2rem] -mt-1"></div>
+        <div class="bg-brand-green pt-3 pb-12 px-4 relative z-10 rounded-b-[2rem]"></div>
 
-        <div class="px-4 -mt-10 relative z-20">
-            <div class="bg-white rounded-2xl shadow-md p-4">
+        <div class="px-4 -mt-9 relative z-20">
+            <div class="top-glass-card rounded-2xl p-3.5">
                 <!-- Grid Menu Profil dan Tanggal -->
-                <div class="grid grid-cols-2 gap-4 divide-x divide-slate-100">
-                    <div onclick="bukaModal('modalMenuProfil')" class="cursor-pointer group flex items-center gap-3">
+                <div class="grid grid-cols-2 gap-3 divide-x divide-emerald-100/80">
+                    <div onclick="bukaModal('modalMenuProfil')" class="cursor-pointer group flex items-center gap-2.5 min-w-0">
                         <div class="w-8 h-8 bg-brand-light text-brand-green rounded-full flex items-center justify-center shrink-0 border border-emerald-200 overflow-hidden relative">
                             <i id="profilIconHome" class="fas fa-user text-sm"></i>
                             <img id="profilImgHome" src="" class="absolute inset-0 w-full h-full object-cover hidden" alt="Foto">
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-[10px] text-slate-500 font-medium">Siapa namamu?</p>
-                            <h3 class="text-sm font-bold text-slate-800 truncate group-hover:text-brand-green transition-colors" id="displayName">Siswa Aktif</h3>
+                            <p class="text-[10px] text-slate-500 font-medium leading-tight">Siapa namamu?</p>
+                            <h3 class="text-sm font-bold text-slate-800 truncate group-hover:text-brand-green transition-colors leading-snug" id="displayName">Siswa Aktif</h3>
                         </div>
                     </div>
-                    <div class="pl-4 flex items-center gap-3">
-                        <div class="w-8 h-8 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center shrink-0">
+                    <div class="pl-3 flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center shrink-0 border border-amber-100">
                             <i class="far fa-calendar-alt text-sm"></i>
                         </div>
                         <div class="overflow-hidden">
-                            <p class="text-[10px] text-slate-500 font-medium">Kalender</p>
-                            <h3 class="text-[11px] font-bold text-slate-800 truncate" id="displayDate">Memuat...</h3>
+                            <p class="text-[10px] text-slate-500 font-medium leading-tight">Kalender</p>
+                            <h3 class="text-[11px] font-bold text-slate-800 truncate leading-snug" id="displayDate">Memuat...</h3>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Tulisan Banner Baru di Bawah Profil -->
-                <div class="mt-4 bg-brand-light/50 rounded-xl py-2.5 px-3 flex items-center justify-center border border-brand-light">
-                    <p class="text-[11px] font-bold text-brand-dark flex items-center gap-2">
-                        <i class="fas fa-sparkles text-amber-500"></i> Aplikasi Belajar Teks Argumentasi yang menyenangkan!
-                    </p>
-                </div>
+
+                <!-- Strip Ringkas XP & Level (Glassmorphism, menyatu dengan kartu atas) -->
+                <a href="rapor.html" id="xpCompactStrip" class="xp-glass-strip mt-3 rounded-xl px-3 py-2 block active:scale-[.99] transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <i class="fas fa-star text-amber-500 text-xs shrink-0"></i>
+                            <span id="wXp" class="font-extrabold text-xs text-emerald-900">0 XP</span>
+                        </div>
+                        <span id="wLvNama" class="text-[10px] font-bold text-emerald-800 bg-white/75 border border-emerald-200/70 px-2 py-0.5 rounded-full truncate">Lv.1 Pemula Nalar</span>
+                    </div>
+                    <div class="h-1.5 bg-white/75 rounded-full overflow-hidden mt-1.5 border border-emerald-100/80">
+                        <div id="wBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400" style="width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)"></div>
+                    </div>
+                    <p id="wInfo" class="text-[9.5px] font-semibold text-emerald-900/75 mt-1 truncate">Target berikutnya: 500 XP</p>
+                </a>
             </div>
         </div>
 
         <div id="homeScrollContainer" class="flex-grow overflow-y-auto hide-scrollbar pb-10">
-            <!-- DOMPET XP: tujuan XP = Rapor + Hadiah -->
             <div class="px-4 mt-5">
-                <div id="xpWallet" class="aurora rounded-3xl p-4 text-white shadow-lg">
-                    <div class="relative z-10 flex items-center justify-between gap-3">
-                        <a href="rapor.html" class="flex items-center gap-3 min-w-0 flex-1">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-amber-900 flex items-center justify-center text-xl shadow-lg shrink-0 bob"><i id="wLvIc" class="fas fa-seedling"></i></div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] uppercase tracking-[.18em] text-white/70 font-semibold">Dompet XP &bull; Buku Rapor</p>
-                                <p class="font-black text-xl leading-tight"><span id="wXp">0</span> <span class="text-xs font-bold text-white/70">XP</span></p>
-                                <p id="wLvNama" class="text-[10.5px] font-bold text-white/90 truncate">-</p>
-                            </div>
-                        </a>
-                        <button id="wBtnBonus" type="button" onclick="klaimBonusBeranda()" class="shine shrink-0 bg-gradient-to-r from-amber-300 to-orange-400 text-amber-950 font-extrabold text-[11px] px-3 py-2 rounded-xl shadow-md active:scale-95 transition"><i class="fas fa-fire mr-1"></i>Bonus</button>
-                    </div>
-                    <div class="relative z-10 h-2 bg-white/20 rounded-full overflow-hidden mt-3"><div id="wBar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-400" style="width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)"></div></div>
-                    <div class="relative z-10 flex items-center justify-between mt-1.5 text-[10px] text-white/80 font-semibold">
-                        <span id="wInfo">-</span>
-                        <a href="hadiah.html" class="underline underline-offset-2">Lihat hadiah <i class="fas fa-chevron-right text-[8px]"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="px-4 mt-6">
                 <div class="text-center mb-3">
                     <span class="bg-brand-light text-brand-dark text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider">Belajar Mandiri</span>
                 </div>
@@ -339,45 +371,47 @@
                         </div>
                         <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Portal Guru</span>
                     </a>
+                </div>
+            </div>
 
-                    <!-- 11. Arena Argumen -->
-                    <a href="arena.html" class="flex flex-col items-center group active:scale-95 transition-transform">
-                        <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1">
-                            <i class="fas fa-bolt-lightning text-xl text-yellow-500"></i>
+            <!-- ARENA ARGUMEN (4 CABANG PERMAINAN — DATA OTOMATIS AI DI BELAKANG LAYAR) -->
+            <div class="px-4 mt-6">
+                <div class="text-center mb-3">
+                    <span class="bg-amber-100 text-amber-800 text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+                        <i class="fas fa-bolt-lightning text-amber-500"></i> Arena Argumen
+                    </span>
+                </div>
+                <div id="gridArenaArgumen" class="grid grid-cols-4 gap-2">
+                    <!-- 1. Kilat Fakta & Opini -->
+                    <a href="arena-fakta.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5">
+                            <i class="fas fa-scale-unbalanced text-xl text-emerald-600"></i>
                         </div>
-                        <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Arena Argumen</span>
+                        <span class="text-[10px] text-slate-700 font-semibold text-center leading-tight">Fakta &amp; Opini</span>
                     </a>
 
-                    <!-- 12. Buku Rapor -->
-                    <a href="rapor.html" class="flex flex-col items-center group active:scale-95 transition-transform">
-                        <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1">
-                            <i class="fas fa-book-open-reader text-xl text-indigo-600"></i>
+                    <!-- 2. Susun Kerangka -->
+                    <a href="arena-struktur.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5">
+                            <i class="fas fa-sitemap text-xl text-indigo-600"></i>
                         </div>
-                        <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Buku Rapor</span>
+                        <span class="text-[10px] text-slate-700 font-semibold text-center leading-tight">Susun Kerangka</span>
                     </a>
 
-                    <!-- 13. Hadiah -->
-                    <a href="hadiah.html" class="flex flex-col items-center group active:scale-95 transition-transform">
-                        <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1">
-                            <i class="fas fa-gift text-xl text-rose-500"></i>
+                    <!-- 3. Detektif Logika -->
+                    <a href="arena-logika.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5">
+                            <i class="fas fa-magnifying-glass text-xl text-amber-600"></i>
                         </div>
-                        <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Hadiah</span>
+                        <span class="text-[10px] text-slate-700 font-semibold text-center leading-tight">Detektif Logika</span>
                     </a>
 
-                    <!-- 14. Pengaturan -->
-                    <a href="setting.html" class="flex flex-col items-center group active:scale-95 transition-transform">
-                        <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1">
-                            <i class="fas fa-gear text-xl text-slate-600"></i>
+                    <!-- 4. Duel Tanggapan -->
+                    <a href="arena-debat.html" class="flex flex-col items-center group active:scale-95 transition-transform">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5">
+                            <i class="fas fa-comments text-xl text-rose-500"></i>
                         </div>
-                        <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Pengaturan</span>
-                    </a>
-
-                    <!-- 15. Panduan -->
-                    <a href="panduan.html" class="flex flex-col items-center group active:scale-95 transition-transform">
-                        <div class="w-11 h-11 bg-white border border-slate-100 shadow-xs rounded-xl flex items-center justify-center mb-1">
-                            <i class="fas fa-circle-question text-xl text-teal-500"></i>
-                        </div>
-                        <span class="text-[10px] text-slate-600 font-medium text-center leading-tight">Panduan</span>
+                        <span class="text-[10px] text-slate-700 font-semibold text-center leading-tight">Duel Tanggapan</span>
                     </a>
                 </div>
             </div>
@@ -2069,96 +2103,52 @@
 
         document.addEventListener('DOMContentLoaded', () => { fetchMateri(); fetchDevelopers(); });
     </script>
-<!-- LEMBAR KACA (GLASS SHEET) SAAT IKON DIKETUK -->
-    <div id="glassSheetBg" class="fixed inset-0 z-[9998] hidden items-end sm:items-center justify-center p-3" onclick="if(event.target===this)tutupGlassSheet()" role="dialog" aria-modal="true" aria-labelledby="gsJudul">
-        <div id="glassSheet" class="glass w-full max-w-sm rounded-[28px] p-5 text-center relative overflow-hidden" style="background:rgba(255,255,255,.78)">
-            <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-emerald-300/40 blur-2xl"></div>
-            <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-amber-300/40 blur-2xl"></div>
-            <div class="relative z-10">
-                <div class="w-[68px] h-[68px] mx-auto rounded-[22px] bg-white sheet-icon-glow flex items-center justify-center bob"><i id="gsIc" class="fas fa-layer-group text-3xl"></i></div>
-                <h3 id="gsJudul" class="font-extrabold text-slate-800 text-base mt-3">-</h3>
-                <p id="gsDesc" class="text-[11.5px] text-slate-600 leading-relaxed mt-1">-</p>
-                <div id="gsStat" class="mt-3 inline-flex items-center gap-1.5 bg-white/70 border border-white rounded-full px-3 py-1 text-[10.5px] font-bold text-emerald-700 hidden"></div>
-                <div class="grid grid-cols-2 gap-2.5 mt-4">
-                    <button type="button" onclick="tutupGlassSheet()" class="bg-white/80 border border-slate-200 text-slate-700 font-bold text-xs py-3 rounded-2xl active:scale-95 transition">Nanti saja</button>
-                    <a id="gsBuka" href="#" class="shine bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs py-3 rounded-2xl shadow-md active:scale-95 transition flex items-center justify-center gap-1.5">Buka <i class="fas fa-arrow-right text-[10px]"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
     (function () {
         'use strict';
-        var INFO = {
-            'teks.html': ['Teks Argumen', 'Koleksi teks argumentasi pilihan untuk dibaca, dibedah strukturnya, dan dijadikan bahan latihan.'],
-            'materi.html': ['Materi Umum', 'Peta perjalanan materi A sampai J: pengertian, struktur, kaidah kebahasaan, hingga uji pemahaman.'],
-            'artikel.html': ['Artikel Berita', 'Artikel dan berita terkini untuk melatih membaca kritis dan menemukan argumen penulis.'],
-            'latihan.html': ['Latihan Analisis', 'Latihan 4 elemen berbahasa (membaca, menyimak, menulis, berbicara). Setiap latihan menambah XP dan nilai.'],
-            'handout.html': ['Handout Buku', 'Handout dan buku PDF yang bisa dibaca langsung maupun diunduh.'],
-            'koleksi-flipbook.html': ['Flipbook', 'Buku interaktif yang halamannya bisa dibalik seperti buku sungguhan.'],
-            'kreasi/index.html': ['Ruang Kreasi', 'Ruang berkarya: membedah teks, menulis argumen, dan berlatih menanggapi lawan debat.'],
-            'class.html': ['Masuk Kelas', 'Masuk ke kelas dari gurumu dengan kode, kerjakan misi, dan naiki klasemen.'],
-            'profil.html': ['Profil Siswa', 'Kartu pelajar digital, identitas, dan pintu menuju Buku Rapor.'],
-            'login.html': ['Portal Guru', 'Area khusus guru dan admin untuk mengelola kelas, materi, dan nilai siswa.'],
-            'arena.html': ['Arena Argumen', 'Game kilat: Fakta atau Opini, Susun Kerangka, dan Detektif Logika. Main sambil menang XP!'],
-            'rapor.html': ['Buku Rapor', 'Nilai dan XP-mu dirangkum seperti buku rapor nasional dan bisa diunduh dalam bentuk PDF.'],
-            'hadiah.html': ['Hadiah', 'Klaim bonus harian, kejar streak, lalu buka hadiah dari tim Argumentasi.'],
-            'setting.html': ['Pengaturan', 'Atur data belajar, notifikasi, ulangi tur aplikasi, dan cadangkan datamu.'],
-            'panduan.html': ['Panduan', 'Panduan lengkap cara memakai Argumentasi dari awal.']
-        };
-        function stat(href) {
-            try {
-                if (!window.ArgXP) return '';
-                var xp = ArgXP.total(), lv = ArgXP.level(xp);
-                if (href === 'profil.html' || href === 'rapor.html') return '<i class="fas fa-star text-amber-500"></i> ' + xp + ' XP &bull; Lv.' + lv.no + ' ' + lv.nama;
-                if (href === 'hadiah.html') return '<i class="fas fa-gift text-rose-500"></i> ' + ArgXP.terbuka().length + '/' + ArgXP.HADIAH.length + ' hadiah terbuka' + (ArgXP.sudahKlaimHariIni() ? '' : ' &bull; bonus siap diklaim');
-                if (href === 'arena.html') return '<i class="fas fa-bolt text-yellow-500"></i> Kuota XP hari ini ' + ArgXP.sisaKuotaGame();
-                if (href === 'latihan.html') return '<i class="fas fa-star text-amber-500"></i> ' + xp + ' XP terkumpul';
-            } catch (e) {}
-            return '';
-        }
-        var bg = document.getElementById('glassSheetBg'), sheet = document.getElementById('glassSheet');
-        window.bukaGlassSheet = function (a) {
-            var href = a.getAttribute('href') || '#', info = INFO[href] || [(a.textContent || '').trim(), 'Buka halaman ini.'];
-            var ic = a.querySelector('i'); document.getElementById('gsIc').className = ic ? ic.className.replace('text-xl', 'text-3xl') : 'fas fa-layer-group text-3xl';
-            document.getElementById('gsJudul').textContent = info[0]; document.getElementById('gsDesc').textContent = info[1];
-            var st = stat(href), el = document.getElementById('gsStat'); if (st) { el.innerHTML = st; el.classList.remove('hidden'); } else el.classList.add('hidden');
-            document.getElementById('gsBuka').setAttribute('href', href);
-            bg.classList.remove('hidden'); bg.classList.add('flex'); void bg.offsetWidth; bg.classList.add('on');
-            sheet.classList.remove('glass-pop'); void sheet.offsetWidth; sheet.classList.add('glass-pop');
-        };
-        window.tutupGlassSheet = function () { bg.classList.remove('on'); setTimeout(function () { bg.classList.add('hidden'); bg.classList.remove('flex'); }, 230); };
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bg.classList.contains('hidden')) tutupGlassSheet(); });
-        var grid = document.getElementById('gridBelajarMandiri');
-        if (grid) grid.addEventListener('click', function (e) {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-            var a = e.target.closest('a'); if (!a || !grid.contains(a)) return;
-            var tur = document.getElementById('tourOverlay'); if (tur && !tur.classList.contains('hidden')) return;
-            e.preventDefault(); bukaGlassSheet(a);
-        });
-
-        /* Dompet XP di beranda */
-        function segarkanDompet() {
+        /* Strip ringkas XP & Level di kartu atas beranda */
+        function segarkanStripXp() {
             if (!window.ArgXP) return;
-            var xp = ArgXP.total(), lv = ArgXP.level(xp);
-            document.getElementById('wXp').textContent = xp;
-            document.getElementById('wLvIc').className = 'fas ' + lv.ikon;
-            document.getElementById('wLvNama').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
-            document.getElementById('wInfo').textContent = lv.berikut ? lv.sisa + ' XP lagi menuju ' + lv.berikut.nama : 'Gelar tertinggi tercapai';
-            setTimeout(function () { document.getElementById('wBar').style.width = lv.persen + '%'; }, 150);
-            var b = document.getElementById('wBtnBonus');
-            if (ArgXP.sudahKlaimHariIni()) { b.disabled = true; b.className = 'shrink-0 bg-white/25 text-white/80 font-bold text-[11px] px-3 py-2 rounded-xl'; b.innerHTML = '<i class="fas fa-check mr-1"></i>Streak ' + ArgXP.streakAktif(); }
-            else { b.disabled = false; b.innerHTML = '<i class="fas fa-fire mr-1"></i>+' + ArgXP.bonusHarianXp(ArgXP.streakAktif() + 1) + ' XP'; }
+            var xp = ArgXP.total(), lv = ArgXP.level(xp), f = ArgXP.fmt || String;
+            var elXp = document.getElementById('wXp');
+            var elLv = document.getElementById('wLvNama');
+            var elInfo = document.getElementById('wInfo');
+            var elBar = document.getElementById('wBar');
+            if (elXp) elXp.textContent = f(xp) + ' XP';
+            if (elLv) elLv.textContent = 'Lv.' + lv.no + ' ' + lv.nama;
+            if (elInfo) elInfo.textContent = lv.berikut ? ('Target: ' + f(lv.berikut.min) + ' XP • ' + lv.berikut.nama) : 'Gelar tertinggi tercapai';
+            if (elBar) setTimeout(function () { elBar.style.width = lv.persen + '%'; }, 120);
         }
-        window.klaimBonusBeranda = function () {
-            var r = ArgXP.klaimHarian(); if (!r.ok) return;
-            segarkanDompet();
-            if (typeof window.showToast === 'function') { try { window.showToast('+' + (r.xp + r.xpExtra) + ' XP bonus harian! Streak ' + r.streak + ' hari'); } catch (e) {} }
-            else { var b = document.getElementById('wInfo'); b.textContent = '+' + (r.xp + r.xpExtra) + ' XP! Streak ' + r.streak + ' hari 🔥'; }
-        };
-        document.addEventListener('DOMContentLoaded', segarkanDompet);
-        window.addEventListener('pageshow', segarkanDompet);
+
+        /* Prefetch paket soal Arena Argumen di belakang layar (otomatis, senyap, non-blocking) */
+        function siapkanPaketArenaLatar() {
+            try {
+                var KEY = 'arg_arena_ai_pack_v1';
+                var cache = JSON.parse(localStorage.getItem(KEY) || 'null');
+                var today = (window.ArgXP && ArgXP.hariIni) ? ArgXP.hariIni() : new Date().toISOString().slice(0, 10);
+                if (cache && cache.date === today && cache.fakta && cache.fakta.length >= 6) return;
+                if (sessionStorage.getItem('arg_arena_fetching')) return;
+                sessionStorage.setItem('arg_arena_fetching', '1');
+                fetch('/api/central', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'arena_pack' })
+                }).then(function (r) { return r.ok ? r.json() : null; })
+                  .then(function (d) {
+                      if (d && d.pack && d.pack.fakta && d.pack.fakta.length >= 4) {
+                          localStorage.setItem(KEY, JSON.stringify({ date: today, ts: Date.now(), sumber: d.sumber || [], pack: d.pack }));
+                      }
+                  }).catch(function () {}).finally(function () {
+                      try { sessionStorage.removeItem('arg_arena_fetching'); } catch (_) {}
+                  });
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            segarkanStripXp();
+            setTimeout(siapkanPaketArenaLatar, 1800);
+        });
+        window.addEventListener('pageshow', segarkanStripXp);
     })();
     </script>
 </body>

@@ -671,17 +671,18 @@
             const tglVerif = localStorage.getItem(keys.tglverifikasi) || formatTanggalIndo(new Date());
 
             const totalXp = hitungTotalXp();
-            const xpTarget = 2000;
+            const xpTarget = 35000;
             const xpPercent = Math.min(100, Math.round((totalXp / xpTarget) * 100));
             const rataNilai = hitungRataNilai();
+            const fmtXp = (window.ArgXP && ArgXP.fmt) ? ArgXP.fmt(totalXp) : String(totalXp);
 
             // Set Data di Kartu Digital (card.png)
             document.getElementById('cardNamaText').textContent = nama || 'Belum diisi';
             document.getElementById('cardSekolahText').textContent = sekolah || 'Belum diatur';
             document.getElementById('cardNilaiBadge').textContent = `Nilai: ${rataNilai} (${rataNilai}%)`;
-            document.getElementById('cardXpBadge').textContent = `${totalXp} XP (${xpPercent}%)`;
+            document.getElementById('cardXpBadge').textContent = `${fmtXp} XP (${xpPercent}%)`;
             document.getElementById('cardUniqueId').textContent = `ID: ${dapatkanIdUnikSiswa()}`;
-            try { const _lv = ArgXP.level(totalXp); document.getElementById('raporXpMini').textContent = totalXp; document.getElementById('raporLvMini').textContent = `Lv.${_lv.no} ${_lv.nama}`; } catch (e) {}
+            try { const _lv = ArgXP.level(totalXp); document.getElementById('raporXpMini').textContent = fmtXp; document.getElementById('raporLvMini').textContent = `Lv.${_lv.no} ${_lv.nama}`; } catch (e) {}
 
             const cardPhoto = document.getElementById('cardUserPhoto');
             const photoPlaceholder = document.getElementById('cardPhotoPlaceholder');
@@ -996,7 +997,7 @@
                 const fotoData = localStorage.getItem(keys.foto);
 
                 const totalXp = hitungTotalXp();
-                const xpTarget = 2000;
+                const xpTarget = 35000;
                 const xpPercent = Math.min(100, Math.round((totalXp / xpTarget) * 100));
                 const rataNilai = hitungRataNilai();
 
