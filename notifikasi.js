@@ -448,10 +448,14 @@ const NotifikasiApp = (function() {
                 body,
                 icon: icon.startsWith('http') ? icon : ('./' + icon),
                 badge: './icon-192.png',
-                vibrate: [100, 50, 100],
-                data: { url: url || './index.html', id: notifItem.id },
+                vibrate: [120, 60, 120],
+                data: { url: url || './notifikasi.html', id: notifItem.id, category },
                 tag: notifItem.id,
-                renotify: true
+                renotify: true,
+                actions: [
+                    { action: 'open', title: 'Buka Sekarang' },
+                    { action: 'dismiss', title: 'Nanti' }
+                ]
             };
 
             // Selalu utamakan Service Worker Registration di perangkat mobile Android / iOS
@@ -461,12 +465,12 @@ const NotifikasiApp = (function() {
                 }).catch(err => {
                     console.log('SW showNotification fallback:', err);
                     try {
-                        new Notification(title, notifOpts);
+                        new Notification(title, { body, icon: notifOpts.icon, badge: notifOpts.badge, tag: notifOpts.tag });
                     } catch(e){}
                 });
             } else {
                 try {
-                    new Notification(title, notifOpts);
+                    new Notification(title, { body, icon: notifOpts.icon, badge: notifOpts.badge, tag: notifOpts.tag });
                 } catch(e) {
                     console.log('Fallback Notification error:', e);
                 }
@@ -676,8 +680,10 @@ const NotifikasiApp = (function() {
 
         function getCategoryMeta(cat) {
             switch(cat) {
+                case 'prestasi':
+                    return { icon: 'fa-trophy', bg: 'bg-amber-50 text-amber-600 border-amber-200', label: 'Prestasi & Hadiah' };
                 case 'latihan':
-                    return { icon: 'fa-bullseye', bg: 'bg-emerald-50 text-emerald-600 border-emerald-200', label: 'Latihan' };
+                    return { icon: 'fa-bullseye', bg: 'bg-emerald-50 text-emerald-600 border-emerald-200', label: 'Latihan & Arena' };
                 case 'sistem':
                     return { icon: 'fa-rocket', bg: 'bg-blue-50 text-blue-600 border-blue-200', label: 'Sistem' };
                 case 'motivasi':
@@ -727,23 +733,9 @@ const NotifikasiApp = (function() {
         container.innerHTML = html;
     }
 
-    // BUKA PUSAT NOTIFIKASI (MODAL DRAWER)
+    // BUKA PUSAT NOTIFIKASI — arahkan langsung ke halaman khusus notifikasi.html agar tombol Back HP nyaman
     function bukaPusatNotifikasi() {
-        const modal = document.getElementById('modalPusatNotifikasi');
-        if (!modal) return;
-
-        renderNotificationCenter('all');
-        updatePermissionBannerUI();
-
-        modal.classList.remove('hidden');
-        requestAnimationFrame(() => {
-            modal.classList.remove('opacity-0');
-            const box = modal.querySelector('#notifDrawerBox');
-            if (box) {
-                box.classList.remove('translate-y-full');
-                box.classList.add('translate-y-0');
-            }
-        });
+        window.location.href = 'notifikasi.html';
     }
 
     function tutupPusatNotifikasi() {
@@ -757,6 +749,134 @@ const NotifikasiApp = (function() {
             box.classList.add('translate-y-full');
         }
         setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    function hapusNotifikasi(id) {
+        const list = getNotifications().filter(n => n.id !== id);
+        saveNotifications(list);
+        renderNotificationCenter();
+        updateBadgeUI();
+    }
+
+    // Kirim event prestasi / kemenangan / hadiah / latihan langsung ke inbox + OS tray
+    function kirimEvent(opts) {
+        if (!opts || !opts.title) return Promise.resolve();
+        const res = kirimNotifikasiKePonsel({
+            id: opts.id || ('evt_' + Date.now()),
+            title: opts.title,
+            body: opts.body || '',
+            category: opts.category || 'prestasi',
+            url: opts.url || 'notifikasi.html',
+            forceAlert: Boolean(opts.forceAlert)
+        });
+        setTimeout(sinkronStateKeSw, 250);
+        return res;
+    }
+
+    // Sinkronkan ringkasan status siswa ke Service Worker (IndexedDB) & daftarkan Periodic Background Sync
+    async function sinkronStateKeSw() {
+        try {
+            const settings = getSettings();
+            const nama = localStorage.getItem('namaSiswaCendekia') || '';
+            let bonusState = {};
+            try { bonusState = JSON.parse(localStorage.getItem('arg_bonus_state_v1') || '{}') || {}; } catch (e) {}
+            let lastLatihanDate = '';
+            try {
+                const latRaw = JSON.parse(localStorage.getItem('lat_v1') || '{}');
+                const keys = latRaw && latRaw.hari ? Object.keys(latRaw.hari).sort() : [];
+                if (keys.length) lastLatihanDate = keys[keys.length - 1];
+            } catch (e) {}
+
+            let unclaimedGiftId = '', unclaimedGiftName = '';
+            if (window.ArgXP) {
+                const xp = ArgXP.total();
+                const km = ArgXP.klaimMap();
+                const ready = ArgXP.HADIAH.find(h => h.tipe === 'fisik' && xp >= h.xp && !km[h.id]);
+                if (ready) { unclaimedGiftId = ready.id; unclaimedGiftName = ready.nama; }
+            }
+
+            const arenaCappedDate = (bonusState.game && bonusState.game.xp >= (window.ArgXP ? ArgXP.GAME_DAILY_CAP : 300))
+                ? (bonusState.game.tgl || '')
+                : '';
+
+            const snapshot = {
+                nama,
+                enabled: settings.enabled !== false,
+                latihan: settings.latihan !== false,
+                streak: Number(bonusState.streak) || 0,
+                lastBonusDate: bonusState.terakhir || '',
+                lastLatihanDate,
+                arenaCappedDate,
+                unclaimedGiftId,
+                unclaimedGiftName,
+                updatedAt: Date.now()
+            };
+
+            if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.ready.catch(() => null);
+                const target = (reg && reg.active) || navigator.serviceWorker.controller;
+                if (target) {
+                    target.postMessage({ type: 'SYNC_NOTIF_STATE', snapshot });
+                }
+                if (reg && 'Notification' in window && Notification.permission === 'granted') {
+                    if ('periodicSync' in reg) {
+                        try {
+                            const perm = navigator.permissions ? await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null) : null;
+                            if (!perm || perm.state === 'granted') {
+                                await reg.periodicSync.register('arg-notif-sync', { minInterval: 6 * 60 * 60 * 1000 });
+                            }
+                        } catch (e) {}
+                    }
+                    if ('sync' in reg) {
+                        try { await reg.sync.register('arg-notif-check'); } catch (e) {}
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
+    // Tarik notifikasi yang diterima SW saat aplikasi sedang ditutup ke dalam inbox lokal
+    async function tarikInboxSw() {
+        try {
+            if (!latihanBg || !latihanBg.readKey) return;
+            const swItems = await latihanBg.readKey('sw_bg_inbox');
+            if (!Array.isArray(swItems) || !swItems.length) return;
+            const list = getNotifications();
+            let changed = false;
+            swItems.forEach(item => {
+                if (item && item.id && !list.some(x => x.id === item.id)) {
+                    list.unshift(item);
+                    changed = true;
+                }
+            });
+            if (changed) {
+                list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                if (list.length > 50) list.length = 50;
+                saveNotifications(list);
+            }
+        } catch (e) {}
+    }
+
+    function tesNotifikasiOs() {
+        if (!('Notification' in window)) {
+            tampilkanToast('Peramban ini tidak mendukung notifikasi OS.', true);
+            return Promise.resolve(false);
+        }
+        if (Notification.permission !== 'granted') {
+            requestPermission();
+            return Promise.resolve(false);
+        }
+        return kirimNotifikasiKePonsel({
+            id: 'test_os_' + Date.now(),
+            title: '🔔 Notifikasi Argumentasi Aktif!',
+            body: 'Notifikasi di luar aplikasi berjalan lancar. Kamu akan diberi tahu saat menang hadiah, naik level, atau latihan siap dikerjakan lagi.',
+            category: 'sistem',
+            url: 'notifikasi.html',
+            forceAlert: true
+        }).then(() => {
+            tampilkanToast('Notifikasi uji coba dikirim ke bilah status HP ✔');
+            return true;
+        });
     }
 
     function tandaiSemuaDibaca() {
@@ -1196,6 +1316,7 @@ const NotifikasiApp = (function() {
         }
 
         return {
+            readKey,
             readJob: () => readKey('latihan_job'),
             writeJob: (j) => writeKey('latihan_job', j),
             wakeSwQueue,
@@ -1211,19 +1332,21 @@ const NotifikasiApp = (function() {
         updatePermissionBannerUI();
         latihanBg.startBridge();
 
-        // Jalankan pengecekan notifikasi otomatis saat aplikasi dibuka
+        // Jalankan pengecekan notifikasi otomatis & sinkronisasi latar belakang saat aplikasi dibuka
         setTimeout(() => {
+            tarikInboxSw();
             cekNotifikasiPembaruanSistem();
             cekNotifikasiLatihanOtomatis();
             cekPengingatBelajarSiswa();
             sinkronisasiNotifikasiAdmin();
+            sinkronStateKeSw();
         }, 1500);
 
         // Pasang listener jika Service Worker menerima event
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'NOTIF_RECEIVED') {
-                    updateBadgeUI();
+                    tarikInboxSw().then(() => updateBadgeUI());
                 }
             });
         }
@@ -1240,6 +1363,11 @@ const NotifikasiApp = (function() {
         init,
         requestPermission,
         kirimNotifikasiKePonsel,
+        kirimEvent,
+        sinkronStateKeSw,
+        tarikInboxSw,
+        tesNotifikasiOs,
+        hapusNotifikasi,
         bukaPusatNotifikasi,
         tutupPusatNotifikasi,
         bukaModalPanduanIzin,

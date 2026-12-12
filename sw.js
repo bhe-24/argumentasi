@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v8';
+const CACHE_NAME = 'arg-pwa-otomatis-v9';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -110,21 +110,25 @@ self.addEventListener('fetch', (e) => {
     );
 });
 
-// 4. Penanganan Notifikasi Ponsel (PWA Push & Click Handler)
+// 4. Penanganan Notifikasi Ponsel (PWA Push, Background Sync & Click Handler)
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const targetUrl = (event.notification.data && event.notification.data.url)
+    if (event.action === 'dismiss') return;
+
+    const rawUrl = (event.notification.data && event.notification.data.url)
         ? event.notification.data.url
-        : './';
+        : './notifikasi.html';
+    const targetUrl = new URL(rawUrl, self.location.href).href;
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
             for (const client of clientList) {
                 if (client.url && 'focus' in client) {
-                    client.focus();
-                    if ('navigate' in client) {
-                        return client.navigate(targetUrl);
-                    }
+                    return client.focus().then(() => {
+                        if ('navigate' in client) return client.navigate(targetUrl);
+                    }).catch(() => {
+                        if (clients.openWindow) return clients.openWindow(targetUrl);
+                    });
                 }
             }
             if (clients.openWindow) {
@@ -132,6 +136,174 @@ self.addEventListener('notificationclick', (event) => {
             }
         })
     );
+});
+
+async function simpanKeSwInbox(item) {
+    try {
+        const list = (await idbRead('sw_bg_inbox')) || [];
+        if (!list.some(x => x && x.id === item.id)) {
+            list.unshift(item);
+            if (list.length > 40) list.length = 40;
+            await idbWrite('sw_bg_inbox', list);
+        }
+    } catch (e) {}
+}
+
+async function tampilkanOsNotifSw({ id, title, body, url = './notifikasi.html', category = 'pengumuman', renotify = false }) {
+    if (!self.Notification || Notification.permission !== 'granted' || !self.registration || !self.registration.showNotification) {
+        return false;
+    }
+    const delivered = (await idbRead('sw_delivered_ids')) || {};
+    if (id && delivered[id] && !renotify) return false;
+    if (id) {
+        delivered[id] = Date.now();
+        // Pangkas entri lama > 90 item agar ringan
+        const keys = Object.keys(delivered);
+        if (keys.length > 90) {
+            keys.sort((a, b) => delivered[a] - delivered[b]).slice(0, keys.length - 80).forEach(k => delete delivered[k]);
+        }
+        await idbWrite('sw_delivered_ids', delivered);
+    }
+
+    await simpanKeSwInbox({
+        id: id || ('sw_' + Date.now()),
+        title,
+        body,
+        category,
+        url: String(url || 'index.html').replace(/^\.\//, ''),
+        read: false,
+        createdAt: new Date().toISOString()
+    });
+
+    try {
+        await self.registration.showNotification(title, {
+            body,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            vibrate: [120, 60, 120],
+            tag: id || ('arg_' + Date.now()),
+            renotify: !!renotify,
+            data: { url: url || './notifikasi.html', id, category },
+            actions: [
+                { action: 'open', title: 'Buka Sekarang' },
+                { action: 'dismiss', title: 'Nanti' }
+            ]
+        });
+        const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        clientsList.forEach(c => { try { c.postMessage({ type: 'NOTIF_RECEIVED', id }); } catch (_) {} });
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 4b. Web Push Standard (bekerja penuh bahkan saat aplikasi ditutup total)
+self.addEventListener('push', (event) => {
+    event.waitUntil((async () => {
+        let data = {};
+        try {
+            data = event.data ? event.data.json() : {};
+        } catch (e) {
+            data = { title: 'Argumentasi App', body: event.data ? event.data.text() : 'Ada pembaruan baru untukmu!' };
+        }
+        await tampilkanOsNotifSw({
+            id: data.id || ('push_' + Date.now()),
+            title: data.title || 'Argumentasi App',
+            body: data.body || 'Buka aplikasi untuk melihat informasi terbaru.',
+            url: data.url || './notifikasi.html',
+            category: data.category || 'pengumuman',
+            renotify: true
+        });
+    })());
+});
+
+// 4c. Pengecekan Latar Belakang (Periodic Background Sync & Background Sync saat aplikasi ditutup)
+async function cekNotifikasiLatarBelakang() {
+    const now = new Date();
+    const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+    // A. Cek siaran server baru (/api/notifikasi)
+    try {
+        const resp = await fetch('./api/notifikasi?limit=8', { cache: 'no-store' });
+        if (resp && resp.ok) {
+            const json = await resp.json().catch(() => null);
+            if (json && json.success && Array.isArray(json.data)) {
+                for (const item of json.data.slice(0, 3)) {
+                    if (!item || !item.id || !item.title) continue;
+                    await tampilkanOsNotifSw({
+                        id: 'srv_' + item.id,
+                        title: item.title,
+                        body: item.body || '',
+                        url: item.url ? ('./' + String(item.url).replace(/^\.\//, '')) : './notifikasi.html',
+                        category: item.category || 'pengumuman'
+                    });
+                }
+            }
+        }
+    } catch (e) {}
+
+    // B. Cek jadwal & pencapaian siswa dari snapshot lokal (latihan siap lagi, kuota arena reset, streak, hadiah)
+    try {
+        const snap = await idbRead('sw_notif_snapshot');
+        if (!snap || snap.enabled === false) return;
+        const nama = snap.nama ? (snap.nama + ', ') : '';
+
+        // 1. Latihan Harian 24 jam sudah bisa dikerjakan lagi
+        if (snap.lastLatihanDate && snap.lastLatihanDate !== todayStr && snap.latihan !== false) {
+            await tampilkanOsNotifSw({
+                id: 'bg_latihan_ready_' + todayStr,
+                title: '🎯 Latihan Harian Sudah Bisa Dikerjakan!',
+                body: `${nama}paket soal penalaran hari ini sudah terbuka. Yuk kumpulkan XP & tingkatkan nilai rapormu!`,
+                url: './latihan.html',
+                category: 'latihan'
+            });
+        }
+
+        // 2. Kuota XP Arena Argumen hari baru sudah penuh lagi
+        if (snap.arenaCappedDate && snap.arenaCappedDate !== todayStr) {
+            await tampilkanOsNotifSw({
+                id: 'bg_arena_reset_' + todayStr,
+                title: '⚡ Kuota 300 XP Arena Argumen Penuh Lagi!',
+                body: `${nama}4 cabang permainan Arena Argumen siap dimainkan kembali hari ini dengan soal AI terbaru.`,
+                url: './arena.html',
+                category: 'latihan'
+            });
+        }
+
+        // 3. Pengingat Bonus Harian & Streak agar tidak putus
+        if (snap.streak > 0 && snap.lastBonusDate && snap.lastBonusDate !== todayStr) {
+            await tampilkanOsNotifSw({
+                id: 'bg_streak_keep_' + todayStr,
+                title: `🔥 Jaga Streak ${snap.streak} Harimu!`,
+                body: `${nama}klaim bonus XP harian hari ini agar streak tidak terputus dan makin dekat ke target hadiah!`,
+                url: './hadiah.html',
+                category: 'prestasi'
+            });
+        }
+
+        // 4. Hadiah terbuka siap diklaim
+        if (snap.unclaimedGiftId && snap.unclaimedGiftName) {
+            await tampilkanOsNotifSw({
+                id: 'bg_gift_ready_' + snap.unclaimedGiftId,
+                title: `🎁 Selamat! ${snap.unclaimedGiftName} Terbuka!`,
+                body: `${nama}XP kamu sudah mencapai target! Segera buka halaman Hadiah untuk klaim sebelum persediaan habis.`,
+                url: './hadiah.html',
+                category: 'prestasi'
+            });
+        }
+    } catch (e) {}
+}
+
+self.addEventListener('periodicsync', (event) => {
+    if (event.tag === 'arg-notif-sync') {
+        event.waitUntil(cekNotifikasiLatarBelakang());
+    }
+});
+
+self.addEventListener('sync', (event) => {
+    if (event.tag === 'arg-notif-check') {
+        event.waitUntil(cekNotifikasiLatarBelakang());
+    }
 });
 
 /* =========================================================================
@@ -543,13 +715,19 @@ function resumeLatihanQueueIfIdle() {
     return activeQueuePromise;
 }
 
-// 6. Listener Pesan dari Client (notifikasi & antrean latihan latar belakang)
+// 6. Listener Pesan dari Client (notifikasi, sinkron snapshot latar & antrean latihan)
 self.addEventListener('message', (event) => {
     const d = event.data;
     if (!d) return;
     if (d.type === 'SHOW_NOTIFICATION') {
         const { title, options } = d;
         self.registration.showNotification(title, options);
+    } else if (d.type === 'SYNC_NOTIF_STATE' && d.snapshot) {
+        const p = idbWrite('sw_notif_snapshot', d.snapshot);
+        if (event.waitUntil) event.waitUntil(p);
+    } else if (d.type === 'RUN_BG_NOTIF_CHECK') {
+        const p = cekNotifikasiLatarBelakang();
+        if (event.waitUntil) event.waitUntil(p);
     } else if (d.type === 'LATIHAN_ENQUEUE' || d.type === 'LATIHAN_RESUME') {
         if (event.waitUntil) {
             event.waitUntil(resumeLatihanQueueIfIdle());

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pusat Notifikasi - Argumentasi</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="glass.css">
+    <script src="xp-core.js"></script>
+    <script src="notifikasi.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .notif-card {
+            background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            transition: transform 0.16s ease-out, border-color 0.16s;
+        }
+        .notif-card.unread {
+            background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 100%);
+            border-color: rgba(16, 185, 129, 0.35);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.09);
+        }
+        .notif-card:active { transform: scale(0.985); }
+        .toggle-track { width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background 0.2s; }
+        .toggle-track.on { background: #059669; }
+        .toggle-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; position: absolute; top: 3px; left: 3px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+        .toggle-track.on .toggle-thumb { transform: translateX(16px); }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+<div class="w-full max-w-md bg-slate-50 relative min-h-screen shadow-2xl flex flex-col sm:border-x border-slate-200 overflow-x-hidden">
+
+    <!-- HEADER STICKY -->
+    <header class="bg-brand-green sticky top-0 w-full z-50 px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <a href="index.html" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center shrink-0 active:scale-95 transition" aria-label="Kembali ke Beranda">
+                <i class="fas fa-arrow-left text-sm"></i>
+            </a>
+            <div class="min-w-0">
+                <h1 class="text-white font-bold text-sm leading-tight truncate">Pusat Notifikasi</h1>
+                <p id="headerUnreadSub" class="text-[10px] text-emerald-100 leading-tight truncate">Info prestasi, latihan &amp; pengumuman</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="tandaiSemua()" title="Tandai semua dibaca" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs active:scale-95 transition">
+                <i class="fas fa-check-double"></i>
+            </button>
+            <button type="button" onclick="togglePanelSetelan()" title="Pengaturan notifikasi" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs active:scale-95 transition">
+                <i class="fas fa-sliders"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO GLASS STATUS NOTIFIKASI DI LUAR APLIKASI -->
+    <section class="aurora px-4 pt-3 pb-14 text-white">
+        <div class="relative z-10 glass-dark rounded-3xl p-4 rise">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="permIconBox" class="w-11 h-11 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-lg shadow shrink-0">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[9.5px] uppercase tracking-[.16em] text-white/70 font-bold">Notifikasi Luar Aplikasi</p>
+                        <p id="permStatusTitle" class="font-extrabold text-sm leading-tight mt-0.5">Memeriksa izin ponsel…</p>
+                        <p id="permStatusDesc" class="text-[10px] text-white/80 leading-snug mt-0.5">Info menang hadiah, naik level, &amp; latihan siap lagi langsung ke layar HP.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3.5">
+                <button id="btnAksiIzin" type="button" onclick="aksiUtamaIzin()" class="shine bg-gradient-to-r from-amber-300 to-orange-400 text-amber-950 font-extrabold text-[11px] py-2.5 px-3 rounded-xl shadow active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-bell"></i> <span>Aktifkan</span>
+                </button>
+                <button id="btnCekLatar" type="button" onclick="sinkronUlang()" class="bg-white/20 hover:bg-white/25 border border-white/25 text-white font-bold text-[11px] py-2.5 px-3 rounded-xl active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-arrows-rotate"></i> <span>Segarkan</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- KONTEN UTAMA -->
+    <main class="-mt-8 px-4 relative z-20 pb-8 space-y-4 flex-grow">
+
+        <!-- PANEL SETELAN CEPAT (COLLAPSIBLE GLASS) -->
+        <section id="panelSetelan" class="hidden glass rounded-2xl p-4 space-y-3 rise">
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-2">
+                <h2 class="text-xs font-extrabold text-slate-800 flex items-center gap-2"><i class="fas fa-sliders text-brand-green"></i> Preferensi Notifikasi</h2>
+                <button type="button" onclick="togglePanelSetelan()" class="text-[10px] font-bold text-slate-400 hover:text-slate-700">Tutup</button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <div><p class="font-bold text-slate-800">Aktifkan Semua Notifikasi</p><p class="text-[10px] text-slate-500">Terima info prestasi, hadiah &amp; pengingat belajar</p></div>
+                    <button type="button" onclick="ubahSetelan('enabled')" id="sw_enabled" class="toggle-track"><span class="toggle-thumb"></span></button>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="font-bold text-slate-800">Latihan &amp; Arena Siap Lagi</p><p class="text-[10px] text-slate-500">Pengingat saat siklus 24 jam &amp; kuota XP terbuka</p></div>
+                    <button type="button" onclick="ubahSetelan('latihan')" id="sw_latihan" class="toggle-track"><span class="toggle-thumb"></span></button>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="font-bold text-slate-800">Nada &amp; Getar Ponsel</p><p class="text-[10px] text-slate-500">Bunyi halus dan getar saat info penting masuk</p></div>
+                    <button type="button" onclick="ubahSetelan('sound')" id="sw_sound" class="toggle-track"><span class="toggle-thumb"></span></button>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="font-bold text-slate-800">Siaran Admin &amp; Pengumuman</p><p class="text-[10px] text-slate-500">Info resmi pengiriman hadiah &amp; pembaruan aplikasi</p></div>
+                    <button type="button" onclick="ubahSetelan('admin')" id="sw_admin" class="toggle-track"><span class="toggle-thumb"></span></button>
+                </div>
+            </div>
+            <div class="pt-2 border-t border-emerald-100 flex items-center justify-between gap-2">
+                <button type="button" onclick="NotifikasiApp.bukaModalPanduanIzin()" class="text-[10.5px] font-bold text-brand-green hover:underline"><i class="fas fa-circle-question mr-1"></i>Panduan izin HP</button>
+                <button type="button" onclick="hapusSemua()" class="text-[10.5px] font-bold text-rose-500 hover:underline"><i class="fas fa-trash-can mr-1"></i>Bersihkan riwayat</button>
+            </div>
+        </section>
+
+        <!-- KARTU AKSI CEPAT PINTAR (SIAP DIKERJAKAN / DIKLAIM HARI INI) -->
+        <section id="smartCardsWrap" class="space-y-2 hidden"></section>
+
+        <!-- FILTER KATEGORI -->
+        <div id="filterTabs" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5"></div>
+
+        <!-- DAFTAR NOTIFIKASI -->
+        <section id="notifGroups" class="space-y-4"></section>
+
+        <!-- EMPTY STATE -->
+        <div id="notifEmpty" class="hidden glass rounded-3xl p-8 text-center space-y-2">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-2xl border border-emerald-100">
+                <i class="far fa-bell-slash"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm">Belum ada notifikasi di kategori ini</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Mainkan Arena Argumen, kerjakan Latihan Analisis, atau klaim Bonus Harian untuk menerima info prestasi &amp; pengingat di sini.</p>
+        </div>
+    </main>
+
+    <!-- FOOTER RESMI -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center shrink-0 mt-auto">
+        <img src="https://i.imgur.com/a9S8h2Z.png" alt="Logo" class="h-4 object-contain mx-auto mb-2 grayscale opacity-50">
+        <p class="text-[9px] text-slate-400 font-medium">&copy; 2026 Platform Argumentasi.</p>
+    </footer>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var activeFilter = 'all';
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function safeUrl(u) {
+        var s = String(u || 'index.html').trim();
+        return /^(javascript|vbscript|data):/i.test(s) ? 'index.html' : s;
+    }
+
+    var CATS = [
+        { id: 'all', label: 'Semua', icon: 'fa-layer-group' },
+        { id: 'prestasi', label: 'Prestasi & Hadiah', icon: 'fa-trophy' },
+        { id: 'latihan', label: 'Latihan & Arena', icon: 'fa-bullseye' },
+        { id: 'pengumuman', label: 'Pengumuman', icon: 'fa-bullhorn' },
+        { id: 'sistem', label: 'Sistem', icon: 'fa-rocket' }
+    ];
+
+    function catMeta(cat) {
+        if (cat === 'prestasi') return { icon: 'fa-trophy', bg: 'bg-amber-50 text-amber-600 border-amber-200', badge: 'bg-amber-100 text-amber-800', label: 'Prestasi & Hadiah' };
+        if (cat === 'latihan') return { icon: 'fa-bullseye', bg: 'bg-emerald-50 text-emerald-600 border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', label: 'Latihan & Arena' };
+        if (cat === 'sistem') return { icon: 'fa-rocket', bg: 'bg-sky-50 text-sky-600 border-sky-200', badge: 'bg-sky-100 text-sky-800', label: 'Sistem' };
+        if (cat === 'motivasi') return { icon: 'fa-lightbulb', bg: 'bg-orange-50 text-orange-600 border-orange-200', badge: 'bg-orange-100 text-orange-800', label: 'Semangat' };
+        return { icon: 'fa-bullhorn', bg: 'bg-purple-50 text-purple-600 border-purple-200', badge: 'bg-purple-100 text-purple-800', label: 'Pengumuman' };
+    }
+
+    function fmtRelatif(iso) {
+        if (!iso) return '';
+        var diff = Date.now() - new Date(iso).getTime();
+        var m = Math.floor(diff / 60000);
+        if (m < 1) return 'Baru saja';
+        if (m < 60) return m + ' mnt lalu';
+        var j = Math.floor(m / 60);
+        if (j < 24) return j + ' jam lalu';
+        var h = Math.floor(j / 24);
+        return h + ' hari lalu';
+    }
+
+    function grupHari(iso) {
+        if (!iso) return 'Sebelumnya';
+        var d = new Date(iso), now = new Date();
+        var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        var t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        if (t >= d0) return 'Hari Ini';
+        if (t >= d0 - 86400000) return 'Kemarin';
+        return 'Sebelumnya';
+    }
+
+    function renderStatusIzin() {
+        var box = $('permIconBox'), t = $('permStatusTitle'), d = $('permStatusDesc'), btn = $('btnAksiIzin');
+        if (!('Notification' in window)) {
+            t.textContent = 'Mode Notifikasi Dalam Aplikasi';
+            d.textContent = 'Peramban ini belum mendukung notifikasi OS; semua info tetap tampil rapi di halaman ini.';
+            btn.innerHTML = '<i class="fas fa-circle-info"></i> <span>Panduan</span>';
+            return;
+        }
+        var p = Notification.permission;
+        if (p === 'granted') {
+            box.className = 'w-11 h-11 rounded-2xl bg-emerald-300 text-emerald-950 flex items-center justify-center text-lg shadow shrink-0';
+            box.innerHTML = '<i class="fas fa-bell-concierge"></i>';
+            t.textContent = 'Aktif di Luar Aplikasi ✔';
+            d.textContent = 'Notifikasi OS aktif! Info menang hadiah, naik level, & latihan siap lagi masuk otomatis.';
+            btn.className = 'bg-emerald-300 hover:bg-emerald-200 text-emerald-950 font-extrabold text-[11px] py-2.5 px-3 rounded-xl shadow active:scale-95 transition flex items-center justify-center gap-1.5';
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Tes Notifikasi</span>';
+        } else if (p === 'denied') {
+            box.className = 'w-11 h-11 rounded-2xl bg-rose-300 text-rose-950 flex items-center justify-center text-lg shadow shrink-0';
+            box.innerHTML = '<i class="fas fa-bell-slash"></i>';
+            t.textContent = 'Izin Diblokir di Ponsel';
+            d.textContent = 'Buka blokir di setelan HP agar notifikasi tetap masuk meski aplikasi ditutup.';
+            btn.innerHTML = '<i class="fas fa-wrench"></i> <span>Cara Buka</span>';
+        } else {
+            box.className = 'w-11 h-11 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-lg shadow shrink-0';
+            box.innerHTML = '<i class="fas fa-bell"></i>';
+            t.textContent = 'Belum Diaktifkan';
+            d.textContent = 'Aktifkan sekali agar info hadiah, streak, & latihan 24 jam tampil di layar HP.';
+            btn.innerHTML = '<i class="fas fa-bell"></i> <span>Aktifkan</span>';
+        }
+    }
+
+    function renderSmartCards() {
+        var wrap = $('smartCardsWrap');
+        if (!wrap || !window.ArgXP) return;
+        var cards = [];
+        var xp = ArgXP.total(), f = ArgXP.fmt || String;
+        var km = ArgXP.klaimMap();
+        var giftReady = ArgXP.HADIAH.find(function (h) { return h.tipe === 'fisik' && xp >= h.xp && !km[h.id]; });
+        if (giftReady) {
+            cards.push({
+                href: 'hadiah.html',
+                bg: 'from-amber-500 to-rose-500',
+                icon: 'fa-gift',
+                title: 'Hadiah Siap Diklaim: ' + giftReady.nama,
+                desc: 'XP kamu sudah mencapai ' + f(giftReady.xp) + ' XP! Isi formulir pengiriman Agen ke sekolah sebelum stok habis.'
+            });
+        }
+        if (!ArgXP.sudahKlaimHariIni()) {
+            var nextXp = ArgXP.bonusHarianXp(ArgXP.streakAktif() + 1);
+            cards.push({
+                href: 'hadiah.html',
+                bg: 'from-emerald-600 to-teal-500',
+                icon: 'fa-fire',
+                title: 'Bonus Harian +' + nextXp + ' XP Siap Diklaim!',
+                desc: ArgXP.streakAktif() > 0 ? ('Pertahankan streak ' + ArgXP.streakAktif() + ' harimu sekarang.') : 'Mulai streak harianmu hari ini untuk kumpulkan XP lebih cepat.'
+            });
+        }
+        var sisaArena = ArgXP.sisaKuotaGame();
+        if (sisaArena >= 300) {
+            cards.push({
+                href: 'arena.html',
+                bg: 'from-indigo-600 to-sky-500',
+                icon: 'fa-bolt-lightning',
+                title: 'Kuota 300 XP Arena Argumen Sudah Penuh!',
+                desc: '4 cabang permainan AI lintas bidang siap dimainkan kembali hari ini.'
+            });
+        }
+        if (!cards.length) {
+            wrap.classList.add('hidden');
+            wrap.innerHTML = '';
+            return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Siap Untukmu Sekarang</p>' +
+            cards.slice(0, 2).map(function (c) {
+                return '<a href="' + c.href + '" class="block rounded-2xl p-3.5 text-white bg-gradient-to-r ' + c.bg + ' shadow-md active:scale-[.98] transition">' +
+                    '<div class="flex items-center gap-3">' +
+                        '<div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-base shrink-0"><i class="fas ' + c.icon + '"></i></div>' +
+                        '<div class="min-w-0 flex-1"><p class="font-extrabold text-xs leading-tight">' + esc(c.title) + '</p><p class="text-[10px] text-white/90 mt-0.5 leading-snug">' + esc(c.desc) + '</p></div>' +
+                        '<i class="fas fa-chevron-right text-white/80 text-xs shrink-0"></i>' +
+                    '</div></a>';
+            }).join('');
+    }
+
+    function renderSetelanUI() {
+        var s = NotifikasiApp.getSettings();
+        ['enabled', 'latihan', 'sound', 'admin'].forEach(function (k) {
+            var el = $('sw_' + k);
+            if (el) el.classList.toggle('on', Boolean(s[k]));
+        });
+    }
+
+    function renderAll() {
+        renderStatusIzin();
+        renderSmartCards();
+        renderSetelanUI();
+
+        var all = NotifikasiApp.getNotifications();
+        var unreadTotal = all.filter(function (n) { return !n.read; }).length;
+        $('headerUnreadSub').textContent = unreadTotal > 0 ? (unreadTotal + ' notifikasi belum dibaca') : 'Semua notifikasi sudah dibaca';
+
+        // Filter pills
+        $('filterTabs').innerHTML = CATS.map(function (c) {
+            var count = c.id === 'all' ? unreadTotal : all.filter(function (n) { return !n.read && n.category === c.id; }).length;
+            var act = activeFilter === c.id;
+            return '<button type="button" onclick="pilihFilter(\'' + c.id + '\')" class="shrink-0 px-3 py-1.5 rounded-full text-[10.5px] font-bold border transition active:scale-95 flex items-center gap-1.5 ' +
+                (act ? 'bg-brand-green text-white border-brand-green shadow-xs' : 'bg-white text-slate-600 border-slate-200') + '">' +
+                '<i class="fas ' + c.icon + ' text-[10px]"></i><span>' + c.label + '</span>' +
+                (count > 0 ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-black ' + (act ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800') + '">' + count + '</span>' : '') +
+                '</button>';
+        }).join('');
+
+        var filtered = activeFilter === 'all' ? all : all.filter(function (n) { return n.category === activeFilter; });
+        var container = $('notifGroups'), empty = $('notifEmpty');
+        if (!filtered.length) {
+            container.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+        }
+        empty.classList.add('hidden');
+
+        var groups = { 'Hari Ini': [], 'Kemarin': [], 'Sebelumnya': [] };
+        filtered.forEach(function (n) { groups[grupHari(n.createdAt)].push(n); });
+
+        var html = '';
+        ['Hari Ini', 'Kemarin', 'Sebelumnya'].forEach(function (gName) {
+            var items = groups[gName];
+            if (!items.length) return;
+            html += '<div><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">' + gName + '</p><div class="space-y-2.5">' +
+                items.map(function (n) {
+                    var m = catMeta(n.category);
+                    var unread = !n.read;
+                    var idEsc = esc(n.id), urlEsc = esc(safeUrl(n.url));
+                    return '<div class="notif-card ' + (unread ? 'unread' : '') + ' rounded-2xl p-3.5 flex gap-3 relative">' +
+                        '<div onclick="bukaItem(\'' + idEsc + '\', \'' + urlEsc + '\')" class="flex gap-3 flex-1 min-w-0 cursor-pointer">' +
+                            '<div class="w-10 h-10 rounded-xl ' + m.bg + ' border flex items-center justify-center shrink-0 text-sm"><i class="fas ' + m.icon + '"></i></div>' +
+                            '<div class="flex-1 min-w-0">' +
+                                '<div class="flex items-center justify-between gap-2 mb-0.5">' +
+                                    '<span class="text-[8.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md ' + m.badge + '">' + m.label + '</span>' +
+                                    '<span class="text-[9.5px] text-slate-400 font-medium shrink-0">' + fmtRelatif(n.createdAt) + '</span>' +
+                                '</div>' +
+                                '<h4 class="text-xs font-bold ' + (unread ? 'text-slate-900' : 'text-slate-700') + ' leading-snug">' + esc(n.title) + '</h4>' +
+                                '<p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">' + esc(n.body) + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="flex flex-col items-end justify-between shrink-0 pl-1">' +
+                            (unread ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs"></span>' : '<span></span>') +
+                            '<button type="button" onclick="hapusItem(\'' + idEsc + '\')" title="Hapus" class="w-6 h-6 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center text-[10px] transition"><i class="fas fa-xmark"></i></button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('') +
+            '</div></div>';
+        });
+        container.innerHTML = html;
+    }
+
+    window.pilihFilter = function (cat) { activeFilter = cat; renderAll(); };
+    window.bukaItem = function (id, url) { NotifikasiApp.bukaAksiNotifikasi(id, url); };
+    window.hapusItem = function (id) { NotifikasiApp.hapusNotifikasi(id); renderAll(); };
+    window.tandaiSemua = function () { NotifikasiApp.tandaiSemuaDibaca(); renderAll(); NotifikasiApp.tampilkanToast('Semua notifikasi ditandai sudah dibaca ✔'); };
+    window.hapusSemua = function () { NotifikasiApp.bersihkanSemuaNotifikasi(); renderAll(); };
+    window.togglePanelSetelan = function () { $('panelSetelan').classList.toggle('hidden'); };
+    window.ubahSetelan = function (key) {
+        var s = NotifikasiApp.getSettings();
+        s[key] = !s[key];
+        if (key === 'sound') s.vibrate = s.sound;
+        NotifikasiApp.saveSettings(s);
+        NotifikasiApp.sinkronStateKeSw();
+        renderSetelanUI();
+    };
+    window.aksiUtamaIzin = function () {
+        if (!('Notification' in window)) { NotifikasiApp.bukaModalPanduanIzin(); return; }
+        if (Notification.permission === 'granted') {
+            NotifikasiApp.tesNotifikasiOs().then(renderAll);
+        } else if (Notification.permission === 'denied') {
+            NotifikasiApp.bukaModalPanduanIzin();
+        } else {
+            NotifikasiApp.requestPermission($('btnAksiIzin'));
+            setTimeout(function () { NotifikasiApp.sinkronStateKeSw(); renderAll(); }, 900);
+        }
+    };
+    window.sinkronUlang = function () {
+        var btn = $('btnCekLatar');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Memeriksa…</span>';
+        Promise.all([
+            NotifikasiApp.tarikInboxSw(),
+            NotifikasiApp.sinkronStateKeSw()
+        ]).then(function () {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'RUN_BG_NOTIF_CHECK' });
+            }
+            setTimeout(function () {
+                NotifikasiApp.tarikInboxSw().then(function () {
+                    renderAll();
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-arrows-rotate"></i> <span>Segarkan</span>';
+                    NotifikasiApp.tampilkanToast('Notifikasi diperbarui ✔');
+                });
+            }, 600);
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        NotifikasiApp.tarikInboxSw().then(renderAll);
+        setTimeout(renderAll, 1900);
+    });
+})();
+</script>
+</body>
+</html>

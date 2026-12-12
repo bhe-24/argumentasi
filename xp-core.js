@@ -89,9 +89,42 @@
     /* Tambah XP ke sumber tertentu. Mengembalikan XP yang benar-benar masuk. */
     function tambah(sumber, n, ket) {
         n = int(n); if (!KEYS[sumber] || !n) return 0;
+        var prevTotal = total();
+        var prevLv = level(prevTotal);
         lsSet(KEYS[sumber], String(int(lsGet(KEYS[sumber])) + n));
+        var newTotal = total();
+        var newLv = level(newTotal);
         catat(sumber, n, ket);
-        try { w.dispatchEvent(new CustomEvent('argxp:berubah', { detail: { sumber: sumber, xp: n } })); } catch (e) {}
+        try { w.dispatchEvent(new CustomEvent('argxp:berubah', { detail: { sumber: sumber, xp: n, total: newTotal } })); } catch (e) {}
+        try {
+            if (w.NotifikasiApp && typeof w.NotifikasiApp.kirimEvent === 'function') {
+                if (newLv.no > prevLv.no) {
+                    w.NotifikasiApp.kirimEvent({
+                        id: 'lv_up_' + newLv.no,
+                        title: '🏆 Selamat! Naik ke Lv.' + newLv.no + ' ' + newLv.nama + '!',
+                        body: 'Total XP kamu kini ' + fmt(newTotal) + ' XP. Terus belajar untuk membuka hadiah menarik dari Agen Argumentasi App!',
+                        category: 'prestasi',
+                        url: 'rapor.html'
+                    });
+                }
+                HADIAH.forEach(function (h) {
+                    if (prevTotal < h.xp && newTotal >= h.xp) {
+                        w.NotifikasiApp.kirimEvent({
+                            id: 'gift_unlock_' + h.id,
+                            title: '🎁 Target Tercapai: ' + h.nama + '!',
+                            body: h.tipe === 'fisik'
+                                ? ('Selamat! Kamu mencapai ' + fmt(h.xp) + ' XP. Buka halaman Hadiah untuk mengisi formulir pengiriman Agen ke sekolah sebelum stok habis!')
+                                : ('Lencana digital baru terbuka di Buku Rapor Digital kamu!'),
+                            category: 'prestasi',
+                            url: 'hadiah.html'
+                        });
+                    }
+                });
+                if (typeof w.NotifikasiApp.sinkronStateKeSw === 'function') {
+                    w.NotifikasiApp.sinkronStateKeSw();
+                }
+            }
+        } catch (e) {}
         return n;
     }
 

@@ -680,7 +680,22 @@
                   }).join('')
                 : '<p class="text-center font-bold text-emerald-700"><i class="fas fa-circle-check mr-1"></i>Sempurna! Semua soal pada ronde ini berhasil dijawab tepat.</p>';
 
-            if (akurasi >= 70 && G.nyawa > 0) confettiBurst();
+            if (akurasi >= 70 && G.nyawa > 0) {
+                confettiBurst();
+                try {
+                    if (w.NotifikasiApp && typeof w.NotifikasiApp.kirimEvent === 'function') {
+                        w.NotifikasiApp.kirimEvent({
+                            id: 'arena_win_' + modeKey + '_' + (w.ArgXP ? ArgXP.hariIni() : 'today') + (rekor ? '_rec' : ''),
+                            title: rekor ? ('🏆 Rekor Baru di ' + M.nama + '!') : ('🎉 Menang di ' + M.nama + '!'),
+                            body: 'Nilai ' + akurasi + ' (Predikat ' + pred + ') dengan skor ' + G.skor + ' (+' + xpMasuk + ' XP). Hasil otomatis tercatat di Buku Rapor Digital.',
+                            category: 'prestasi',
+                            url: 'rapor.html'
+                        });
+                    }
+                } catch (e) {}
+            } else {
+                try { if (w.NotifikasiApp && w.NotifikasiApp.sinkronStateKeSw) w.NotifikasiApp.sinkronStateKeSw(); } catch (e) {}
+            }
             tampil('scrEnd');
             segarkanInfoIntro();
         }
