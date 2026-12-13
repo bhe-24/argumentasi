@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="../tour-guide.js"></script>
     <script>
         tailwind.config = {
             theme: { 
@@ -596,6 +597,43 @@
         } catch (error) { window.location.href = '../login.html'; }
     });
 
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'guru_buat_kelas',
+            roleLabel: 'Buat Kelas Guru',
+            fabBottom: '82px',
+            waitFor: function () {
+                var sk = document.getElementById('authSkeleton');
+                return sk && sk.classList.contains('hidden');
+            },
+            steps: [
+                {
+                    selector: '#stepperHeader',
+                    section: '4 Tahap',
+                    title: 'Alur Pembuatan Kelas AI',
+                    desc: 'Buat kelas baru dalam 4 langkah terstruktur: Identitas Kelas, CP/TP & Rubrik Guru, Unggah PDF Bahan Ajar AI, lalu Publikasikan Kode.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#inputNamaKelas',
+                    section: 'Tahap 1',
+                    title: 'Nama Kelas & Jenjang',
+                    desc: 'Isi nama kelas (mis. XI Bahasa 2) dan detail pengenal agar siswa mudah mengenali kelas saat memindai kode gabung.',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: '#btnNext',
+                    section: 'Navigasi Tahap',
+                    title: 'Atur Rubrik & Ekstrak Bahan Ajar',
+                    desc: 'Ketuk Lanjut untuk mengisi CP/TP + Rubrik Penilaian Esai AI (opsional), lalu unggah PDF agar AI merangkai materi & soal otomatis.',
+                    tip: 'Rubrik Guru bersifat opsional — bila dikosongkan, sistem tetap menilai akurat memakai rubrik standar.',
+                    mascot: 'Happy.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <!-- Canvas Confetti untuk Efek 'Boom!' -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="tour-guide.js"></script>
 
     <script>
         tailwind.config = {
@@ -1253,10 +1254,10 @@ Ayo uji kemampuan bernalar kritis dan asah keterampilan berargumentasi Anda di A
 
             allKeysToRemove.forEach(k => localStorage.removeItem(k));
 
-            // Bersihkan sisa kunci latihan
+            // Bersihkan sisa kunci latihan & status tur
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const k = localStorage.key(i);
-                if (k && (k.startsWith('lat_v1_') || k.startsWith('kreasi_') || k.startsWith('rb_'))) {
+                if (k && (k.startsWith('lat_v1_') || k.startsWith('kreasi_') || k.startsWith('rb_') || k.startsWith('arg_tour_'))) {
                     localStorage.removeItem(k);
                 }
             }
@@ -1318,6 +1319,38 @@ Ayo uji kemampuan bernalar kritis dan asah keterampilan berargumentasi Anda di A
                 toast.classList.add('translate-y-[-20px]', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 3200);
+        }
+    </script>
+    <script>
+        if (window.TourGuide) {
+            TourGuide.init({
+                pageId: 'profil',
+                roleLabel: 'Profil Siswa',
+                steps: [
+                    {
+                        selector: '#studentIdCard',
+                        section: 'Kartu Pelajar',
+                        title: 'Kartu Identitas Digital HD',
+                        desc: 'Kartu ini menampilkan namamu, asal sekolah, capaian nilai rata-rata, dan persentase target XP. Ketuk atau tahan untuk membagikan atau mengunduh PNG HD.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#sectionRapor',
+                        section: 'Tujuan XP',
+                        title: 'Buku Rapor, Hadiah & Arena',
+                        desc: 'Semua poin XP kamu bermuara di sini: buka Buku Rapor Digital untuk melihat transkrip nilai & unduh PDF, atau masuk ke Hadiah untuk klaim barang asli dikirim Agen ke sekolah.',
+                        tip: 'Target hadiah seperti Bolpoin (10.000 XP) & Notebook (35.000 XP) tersedia selama persediaan masih ada!',
+                        mascot: 'Oke.png'
+                    },
+                    {
+                        selector: '#sectionMenuIdentitas, #sectionFormAwal',
+                        section: 'Data & Akun',
+                        title: 'Kelola Identitas & Pengaturan',
+                        desc: 'Perbarui nama, asal sekolah, tanggal lahir, atau buka menu Pengaturan untuk cadangkan data dan mengulang tur aplikasi.',
+                        mascot: 'Happy.png'
+                    }
+                ]
+            });
         }
     </script>
 </body>

@@ -12,6 +12,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="tour-guide.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -735,6 +736,42 @@
                 btn.disabled = false; btn.classList.remove('opacity-60');
             }
         };
+    </script>
+    <script>
+        if (window.TourGuide) {
+            TourGuide.init({
+                pageId: 'baca',
+                roleLabel: 'Ruang Baca',
+                waitFor: function () {
+                    var el = document.getElementById('stateContent');
+                    return el && !el.classList.contains('hidden');
+                },
+                steps: [
+                    {
+                        selector: '#topHeader',
+                        section: 'Kontrol Baca',
+                        title: 'Ukuran Huruf & Bagikan Teks',
+                        desc: 'Gunakan tombol huruf di header untuk mengatur kenyamanan ukuran teks, atau tombol bagikan untuk mengirim tautan pratinjau beserta foto artikel.',
+                        mascot: 'Oke.png'
+                    },
+                    {
+                        selector: '#btnResume, #resumeResult',
+                        section: 'Analisis AI',
+                        title: 'Bedah Struktur & Ciri Teks',
+                        desc: 'Ketuk tombol ini agar AI membedah susunan alur teks, ciri-ciri bacaan, sekaligus memasang kurawal warna langsung di paragraf!',
+                        tip: 'Hijau menandai Tesis, Biru menandai Argumen, dan Ungu menandai Kesimpulan.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#readingContent',
+                        section: 'Teks & Kurawal',
+                        title: 'Area Bacaan & Kurawal Warna',
+                        desc: 'Setelah membedah struktur, setiap paragraf dikelompokkan dalam kurawal warna dengan penjelasan singkat peran paragraf tersebut.',
+                        mascot: 'Oke.png'
+                    }
+                ]
+            });
+        }
     </script>
 </body>
 </html>

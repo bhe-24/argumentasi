@@ -9,6 +9,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="tour-guide.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1250,6 +1251,45 @@
         renderDetailPos();
         setTimeout(() => centerMapOnStation(0), 100);
         muatTeksPilihanAplikasi();
+    </script>
+    <script>
+        if (window.TourGuide) {
+            TourGuide.init({
+                pageId: 'materi',
+                roleLabel: 'Peta Materi',
+                steps: [
+                    {
+                        selector: '#miniNav',
+                        section: 'Peta Materi',
+                        title: 'Lompat Cepat Pos A–J',
+                        desc: 'Ketuk huruf A sampai J di bilah ini untuk berpindah cepat antar topik materi Teks Argumentasi.',
+                        tip: 'Pos yang sudah dibuka otomatis ditandai centang hijau.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#mapViewport',
+                        section: 'Peta Lanskap',
+                        title: 'Peta Perjalanan Interaktif',
+                        desc: 'Geser kanvas peta ke kanan atau kiri untuk menelusuri 4 zona materi dan ikuti perjalanan Maskot menuju puncak Pos J!',
+                        mascot: 'Oke.png'
+                    },
+                    {
+                        selector: '#detailPanel',
+                        section: 'Isi & Contoh',
+                        title: 'Materi Lengkap & Pos J Uji Cepat',
+                        desc: 'Baca penjelasan pengertian, struktur, kaidah kebahasaan, dan sesat pikir di sini. Khusus di Pos J, contoh teks diambil langsung dari Teks Argumentasi Pilihan beserta kuis cepatnya.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#btnNextPos',
+                        section: 'Navigasi',
+                        title: 'Lanjut Antar-Pos',
+                        desc: 'Gunakan tombol Sebelumnya & Pos Berikutnya di bawah untuk menuntaskan materi secara berurutan.',
+                        mascot: 'Oke.png'
+                    }
+                ]
+            });
+        }
     </script>
 </body>
 </html>

@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="../tour-guide.js"></script>
 
     <script>
         tailwind.config = {
@@ -753,6 +754,71 @@
             document.body.appendChild(a); a.click(); a.remove();
             showToast('QR Code diunduh!');
         };
+    </script>
+    <script>
+        if (window.TourGuide) {
+            TourGuide.init({
+                pageId: 'guru_ruang_kelas',
+                roleLabel: 'Kontrol Kelas Guru',
+                waitFor: function () {
+                    var nav = document.getElementById('navClassName');
+                    return !!document.getElementById('tabMisi') && nav && nav.textContent.trim() !== 'Memuat...';
+                },
+                onFinish: function () {
+                    var t = document.getElementById('tabMisi');
+                    if (t) t.click();
+                },
+                steps: [
+                    {
+                        selector: '#classCodeDisplay',
+                        section: 'Identitas Kelas',
+                        title: 'Kode Gabung & Bagikan QR',
+                        desc: 'Bagikan kode kelas ini ke siswa, atau tampilkan QR di layar kelas melalui tombol QR di bilah kendali atas.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#btnPreviewSiswa',
+                        section: 'Kendali Cepat',
+                        title: 'Pratinjau Siswa & Arsip Kelas',
+                        desc: 'Gunakan tombol Pratinjau untuk melihat langsung ruang kelas dari sisi siswa, atau aktif/arsipkan kelas kapan saja.',
+                        mascot: 'Oke.png'
+                    },
+                    {
+                        selector: '#missionControlsContainer',
+                        section: '6 Misi & Soal',
+                        title: 'Kunci/Buka Misi & Edit Soal',
+                        desc: 'Guru berkuasa penuh membuka atau mengunci 6 misi belajar secara realtime serta menyunting butir soal tiap modul di preview-latihan.',
+                        tip: 'Kunci misi ujian jika jam pelajaran belum dimulai — layar siswa langsung terupdate otomatis!',
+                        mascot: 'Happy.png',
+                        beforeStep: function () { var t = document.getElementById('tabMisi'); if (t) t.click(); }
+                    },
+                    {
+                        selector: '#inPengumuman',
+                        section: 'Materi & Rubrik',
+                        title: 'Siaran Pengumuman Realtime',
+                        desc: 'Tulis instruksi atau jadwal ulangan di sini; pengumuman langsung tampil di bagian atas ruang belajar seluruh siswa.',
+                        mascot: 'Oke.png',
+                        beforeStep: function () { var t = document.getElementById('tabMateri'); if (t) t.click(); }
+                    },
+                    {
+                        selector: '#editRubrik',
+                        section: 'Materi & Rubrik',
+                        title: 'CP, TP & Rubrik Penilaian Esai AI',
+                        desc: 'Sesuaikan Capaian Pembelajaran dan kriteria Rubrik Penilaian Esai agar AI menilai jawaban ketik siswa tepat mengikuti pedoman guru.',
+                        mascot: 'Happy.png',
+                        beforeStep: function () { var t = document.getElementById('tabMateri'); if (t) t.click(); }
+                    },
+                    {
+                        selector: '#studentsListBox',
+                        section: 'Klasemen & Nilai',
+                        title: 'Podium, Bonus XP Guru & Ekspor CSV',
+                        desc: 'Ketuk nama siswa untuk melihat rincian skor 6 misi, berikan Bonus XP (+10/+25/+50) atas keaktifan di kelas, atau ekspor rekap nilai ke CSV.',
+                        mascot: 'Happy.png',
+                        beforeStep: function () { var t = document.getElementById('tabKlasemen'); if (t) t.click(); }
+                    }
+                ]
+            });
+        }
     </script>
 </body>
 </html>

@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="../tour-guide.js"></script>
 
     <script>
         tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }
@@ -484,6 +485,56 @@
         else if (act === 'reload') loadClassesData();
         else if (act === 'reload-page') location.reload();
     });
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'guru_dashboard',
+            roleLabel: 'Portal Guru',
+            waitFor: function () {
+                var p = document.getElementById('panelGuru');
+                return p && !p.classList.contains('hidden');
+            },
+            steps: [
+                {
+                    selector: '#sapaanReal',
+                    section: 'Identitas Guru',
+                    title: 'Selamat Datang di Portal Guru!',
+                    desc: 'Di bagian atas tampil akun pendidik terverifikasi Bapak/Ibu beserta pintasan cepat membuat kelas baru atau keluar akun.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#statKelasAktif',
+                    section: 'Ringkasan',
+                    title: 'Statistik Kelas & Siswa',
+                    desc: 'Pantau jumlah kelas aktif, total siswa yang sudah bergabung, dan riwayat kelas yang diarsipkan dalam satu pandangan.',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: 'a[href="buat-kelas.html"]',
+                    section: 'Aksi Utama',
+                    title: 'Buat Kelas Baru (AI)',
+                    desc: 'Unggah PDF bahan ajar agar AI menyusun 6 misi soal & ringkasan secara otomatis, lengkap dengan opsi Rubrik Penilaian Esai khusus Guru.',
+                    tip: 'Jika rubrik esai tidak diisi, sistem otomatis menggunakan standar penilaian nasional.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#activeClassesGrid',
+                    section: 'Kelola Kelas',
+                    title: 'Kartu Kelas Aktif & Kode QR',
+                    desc: 'Salin kode gabung 6 digit, tampilkan kode QR proyektor kelas, atau ketuk kartu kelas untuk masuk ke Pusat Kendali Kelas Guru.',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: 'a[href="../materi.html"]',
+                    section: 'Sumber Ajar',
+                    title: 'Peta Materi & Handout Referensi',
+                    desc: 'Akses langsung Peta Materi Umum dan daftar Handout PDF yang juga dipakai oleh seluruh siswa.',
+                    mascot: 'Happy.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

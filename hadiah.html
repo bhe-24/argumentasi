@@ -150,6 +150,7 @@
 
 <script src="xp-core.js"></script>
 <script src="notifikasi.js"></script>
+<script src="tour-guide.js"></script>
 <script>
 (function () {
     'use strict';
@@ -251,6 +252,38 @@
 
     document.addEventListener('DOMContentLoaded', render);
 })();
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'hadiah',
+            roleLabel: 'Hadiah & Bonus',
+            steps: [
+                {
+                    selector: 'section.aurora .glass-dark',
+                    section: 'Dompet XP',
+                    title: 'Total XP & Target Gelar',
+                    desc: 'Pantau akumulasi XP kamu dari Latihan, Arena Argumen, Ruang Kreasi, Kelas, dan Bonus Harian di sini.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#btnHarian',
+                    section: 'Bonus Harian',
+                    title: 'Klaim Bonus & Streak Harian',
+                    desc: 'Buka aplikasi dan ketuk Klaim setiap hari untuk bonus XP yang makin besar, plus bonus ekstra pada hari ke-3, 7, 14, dan 30!',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: '#road',
+                    section: 'Jalur Hadiah',
+                    title: 'Klaim Hadiah Senilai Barang Asli',
+                    desc: 'Capai target XP (seperti 10.000 XP Bolpoin atau 35.000 XP Notebook), lalu klik Klaim untuk mengisi formulir pengiriman dari Agen Argumentasi App langsung ke sekolahmu.',
+                    tip: 'Berlaku selama persediaan masih ada!',
+                    mascot: 'Happy.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

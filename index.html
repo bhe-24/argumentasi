@@ -21,6 +21,7 @@
     <script src="notifikasi.js"></script>
     <link rel="stylesheet" href="glass.css">
     <script src="xp-core.js"></script>
+    <script src="tour-guide.js"></script>
     <style>
         /* Ubin ikon bergaya kaca (frosted glass ringan 60fps tanpa backdrop-filter berat saat scroll) */
         #gridBelajarMandiri,
@@ -128,36 +129,34 @@
             transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
         }
 
-        /* ===== TUR PETUNJUK APLIKASI (SPOTLIGHT + BLUR) ===== */
+        /* ===== TUR PETUNJUK APLIKASI (SCRIM RINGAN 60FPS + SPOTLIGHT ELASTIS) ===== */
         .tour-blur-panel {
             position: fixed;
-            background: rgba(15, 23, 42, 0.56);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+            background: rgba(6, 24, 20, 0.56);
             z-index: 100050;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.22s ease;
         }
         .tour-spotlight-ring {
             position: fixed;
             z-index: 100055;
-            border-radius: 16px;
-            border: 2.5px solid #10b981;
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 0 0 8px rgba(16, 185, 129, 0.32), 0 12px 28px rgba(0, 0, 0, 0.25);
+            border-radius: 18px;
+            border: 2.5px solid #34d399;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.94), 0 0 0 9px rgba(16, 185, 129, 0.28), 0 14px 30px rgba(6, 78, 59, 0.28);
             background: transparent;
-            transition: top 0.32s cubic-bezier(0.22, 1, 0.36, 1), left 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-            animation: tour-ring-pulse 2s ease-in-out infinite;
+            transition: top 0.34s cubic-bezier(0.22, 1, 0.36, 1), left 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tour-ring-pulse 2.2s ease-in-out infinite;
         }
         @keyframes tour-ring-pulse {
-            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 0 0 7px rgba(16, 185, 129, 0.32), 0 10px 24px rgba(0, 0, 0, 0.22); }
-            50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.98), 0 0 0 11px rgba(16, 185, 129, 0.45), 0 14px 30px rgba(5, 150, 105, 0.32); }
+            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.94), 0 0 0 8px rgba(16, 185, 129, 0.28), 0 12px 26px rgba(0, 0, 0, 0.24); }
+            50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.98), 0 0 0 13px rgba(16, 185, 129, 0.42), 0 16px 32px rgba(5, 150, 105, 0.32); }
         }
         .tour-tooltip {
             position: fixed;
             z-index: 100060;
-            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1), left 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            transition: top 0.32s cubic-bezier(0.22, 1, 0.36, 1), left 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.22s ease;
         }
         .tour-arrow-float {
-            animation: tour-arrow-bob 1.25s ease-in-out infinite;
+            animation: tour-arrow-bob 1.4s ease-in-out infinite;
         }
         @keyframes tour-arrow-bob {
             0%, 100% { transform: translateX(-50%) translateY(0); }
@@ -234,7 +233,7 @@
         <div class="bg-brand-green pt-3 pb-12 px-4 relative z-10 rounded-b-[2rem]"></div>
 
         <div class="px-4 -mt-9 relative z-20">
-            <div class="top-glass-card rounded-2xl p-3.5">
+            <div id="topProfileCard" class="top-glass-card rounded-2xl p-3.5">
                 <!-- Grid Menu Profil dan Tanggal -->
                 <div class="grid grid-cols-2 gap-3 divide-x divide-emerald-100/80">
                     <div onclick="bukaModal('modalMenuProfil')" class="cursor-pointer group flex items-center gap-2.5 min-w-0">
@@ -478,7 +477,7 @@
                 </div>
 
                 <!-- Kartu Grafik 3D Container -->
-                <div class="bg-gradient-to-br from-white via-amber-50/25 to-orange-50/30 rounded-3xl p-4 border border-amber-200/60 shadow-[0_10px_25px_-5px_rgba(245,158,11,0.08),0_8px_10px_-6px_rgba(0,0,0,0.03)] relative overflow-hidden">
+                <div id="grafikNilaikuCard" class="bg-gradient-to-br from-white via-amber-50/25 to-orange-50/30 rounded-3xl p-4 border border-amber-200/60 shadow-[0_10px_25px_-5px_rgba(245,158,11,0.08),0_8px_10px_-6px_rgba(0,0,0,0.03)] relative overflow-hidden">
                     
                     <!-- Ringkasan Statistik Mini (Chips) -->
                     <div class="grid grid-cols-2 gap-2 mb-3">
@@ -642,7 +641,7 @@
                 </div>
 
                 <p class="text-[10.5px] text-slate-400 text-center mt-3.5 leading-snug">
-                    Ingin kenalan singkat dengan menu <strong class="text-slate-600">Belajar Mandiri</strong>?
+                    Ingin tur lengkap mengenal seluruh fitur untuk <strong class="text-slate-600">Siswa &amp; Guru</strong>?
                 </p>
 
                 <div class="grid grid-cols-2 gap-2.5 mt-4">
@@ -657,36 +656,37 @@
         </div>
     </div>
 
-    <!-- ==================== OVERLAY TUR TERPANDU (SPOTLIGHT + BLUR + PANAH) ==================== -->
+    <!-- ==================== OVERLAY TUR TERPANDU (SCRIM RINGAN + SPOTLIGHT + MASKOT + PANAH) ==================== -->
     <div id="tourOverlay" class="hidden" aria-live="polite">
-        <!-- 4 Panel Blur mengelilingi kotak sorotan agar target tetap tajam & berwarna asli -->
+        <!-- 4 Panel Scrim mengelilingi kotak sorotan agar target tetap tajam & berwarna asli -->
         <div id="tourBlurTop" class="tour-blur-panel"></div>
         <div id="tourBlurBottom" class="tour-blur-panel"></div>
         <div id="tourBlurLeft" class="tour-blur-panel"></div>
         <div id="tourBlurRight" class="tour-blur-panel"></div>
 
-        <!-- Bingkai sorotan di atas ikon aktif (juga mencegah tap tidak sengaja keluar halaman) -->
+        <!-- Bingkai sorotan di atas elemen aktif (juga mencegah tap tidak sengaja keluar halaman) -->
         <div id="tourSpotlightRing" class="tour-spotlight-ring" onclick="pantulTooltipTur()"></div>
 
         <!-- Kartu Petunjuk & Panah Penunjuk -->
         <div id="tourTooltip" class="tour-tooltip opacity-0">
-            <!-- Panah Penunjuk Dinamis (otomatis mengarah ke ikon yang disorot) -->
+            <!-- Panah Penunjuk Dinamis (otomatis mengarah ke elemen yang disorot) -->
             <div id="tourArrow" class="absolute pointer-events-none tour-arrow-float flex flex-col items-center">
                 <svg id="tourArrowSvg" width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
                     <path d="M14 2L25 16H3L14 2Z" fill="#ffffff" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>
                 </svg>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-2xl border-2 border-emerald-400/90 p-4">
+            <div class="rounded-3xl shadow-[0_20px_48px_rgba(6,24,20,0.3)] border border-emerald-200/90 p-4" style="background:linear-gradient(160deg,#ffffff 0%,#f5fdf9 100%)">
                 <!-- Baris atas: badge nomor langkah + tombol kembali -->
                 <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img id="tourStepMascot" src="assets/mascot/Happy.png" alt="Maskot" class="w-9 h-9 object-contain shrink-0 drop-shadow-xs">
                         <div id="tourStepIconWrap" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm shrink-0 border border-emerald-100">
                             <i id="tourStepIcon" class="fas fa-layer-group"></i>
                         </div>
                         <div class="min-w-0">
-                            <span id="tourStepBadge" class="text-[9.5px] font-extrabold uppercase tracking-wider text-brand-green block leading-none">Belajar Mandiri · 1 / 10</span>
-                            <h4 id="tourStepTitle" class="font-extrabold text-slate-800 text-sm leading-tight truncate mt-0.5">Teks Argumen</h4>
+                            <span id="tourStepBadge" class="text-[9.5px] font-extrabold uppercase tracking-wider text-brand-green block leading-none">Beranda · 1 / 16</span>
+                            <h4 id="tourStepTitle" class="font-extrabold text-slate-800 text-sm leading-tight truncate mt-0.5">Cari &amp; Notifikasi</h4>
                         </div>
                     </div>
                     <button id="btnTourPrev" type="button" onclick="langkahTurSebelum()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-[11px] shrink-0 active:scale-95 transition hidden" title="Langkah sebelumnya">
@@ -694,20 +694,21 @@
                     </button>
                 </div>
 
-                <!-- Penjelasan fungsi ikon -->
+                <!-- Penjelasan fungsi fitur -->
                 <p id="tourStepDesc" class="text-[11.5px] text-slate-600 leading-relaxed"></p>
+                <div id="tourStepTip" class="hidden mt-2 px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[10.5px] text-amber-900 leading-snug"></div>
 
                 <!-- Bilah progres langkah -->
-                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
-                    <div id="tourProgressBar" class="h-full bg-brand-green rounded-full transition-all duration-300" style="width: 10%"></div>
+                <div class="w-full h-1.5 bg-slate-200/75 rounded-full overflow-hidden mt-3">
+                    <div id="tourProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-300" style="width: 6%"></div>
                 </div>
 
                 <!-- Tombol aksi: Skip (langsung ke akhir) & Terus (langkah demi langkah) -->
-                <div class="flex items-center justify-between gap-2 mt-3.5">
-                    <button type="button" onclick="lewatiTur()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs active:scale-95 transition">
+                <div class="flex items-center justify-between gap-2 mt-3">
+                    <button type="button" onclick="lewatiTur()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs active:scale-95 transition">
                         Skip
                     </button>
-                    <button id="btnTourNext" type="button" onclick="langkahTurBerikut()" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-green hover:bg-brand-dark text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <button id="btnTourNext" type="button" onclick="langkahTurBerikut()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center justify-center gap-1.5">
                         <span>Terus</span> <i class="fas fa-arrow-right text-[11px]"></i>
                     </button>
                 </div>
@@ -937,78 +938,166 @@
             installPopup.classList.add('popup-hide');
         };
 
-        /* ==================== POP-UP SELAMAT DATANG & TUR PETUNJUK BELAJAR MANDIRI ==================== */
+        /* ==================== POP-UP SELAMAT DATANG & TUR PETUNJUK APLIKASI LENGKAP (16 LANGKAH) ==================== */
         const TOUR_DONE_KEY = 'arg_tour_welcome_done_v1';
         const TOUR_STEPS = [
             {
+                key: 'header',
+                selector: '#topHeader',
+                section: 'Beranda Atas',
+                title: 'Cari, Panduan & Notifikasi',
+                icon: 'fa-bell',
+                iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                mascot: 'Happy.png',
+                desc: 'Gunakan kolom cari untuk menemukan teks, materi, atau berita secara instan. Ikon tanda tanya menuju panduan lengkap, dan ikon lonceng membuka Pusat Notifikasi (hadiah, streak, dan info luar aplikasi).',
+                tip: 'Aktifkan izin notifikasi di Pusat Notifikasi agar info penting masuk ke layar HP meski aplikasi ditutup.'
+            },
+            {
+                key: 'profil_xp',
+                selector: '#topProfileCard',
+                section: 'Identitas & XP',
+                title: 'Profil, Kalender & Target XP',
+                icon: 'fa-star',
+                iconBoxCls: 'bg-amber-50 text-amber-600 border-amber-100',
+                mascot: 'Oke.png',
+                desc: 'Ketuk namamu untuk mengatur foto/identitas siswa. Strip XP di bagian bawah menampilkan gelar saat ini dan progres ke target berikutnya; ketuk strip XP untuk langsung membuka Buku Rapor Digital.',
+                tip: 'Semua XP dari Latihan, Arena Argumen, Kelas, dan Bonus terkumpul jadi satu di sini.'
+            },
+            {
                 key: 'teks',
+                section: 'Belajar Mandiri',
                 title: 'Teks Argumen',
                 icon: 'fa-layer-group',
                 iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-                desc: 'Kumpulan contoh teks argumentasi pilihan. Kamu bisa membaca, mempelajari struktur tesis-argumen-kesimpulan, dan melihat rangkuman AI.'
+                mascot: 'Happy.png',
+                desc: 'Kumpulan Teks Argumentasi Pilihan. Di halaman baca kamu bisa mengaktifkan fitur Bedah Struktur & Ciri Teks dengan kurawal berwarna untuk Tesis, Argumen, dan Kesimpulan.',
+                tip: 'Contoh teks di sini juga otomatis muncul sebagai bahan uji di Peta Materi & Latihan!'
             },
             {
                 key: 'materi',
-                title: 'Materi Umum',
+                section: 'Belajar Mandiri',
+                title: 'Materi Umum (Peta A–J)',
                 icon: 'fa-book-bookmark',
                 iconBoxCls: 'bg-indigo-50 text-indigo-600 border-indigo-100',
-                desc: 'Pusat pencarian materi dan referensi edukasi terpercaya untuk memperluas pemahamanmu tentang konsep teks argumentasi.'
+                mascot: 'Oke.png',
+                desc: 'Peta Perjalanan Materi interaktif dari Pos A sampai Pos J (pengertian, unsur, struktur, kaidah kebahasaan, sesat pikir) dengan lanskap animasi dan Uji Cepat di Pos J.',
+                tip: 'Geser peta ke kanan atau ketuk huruf A–J di atas untuk melompat antar pos.'
             },
             {
                 key: 'artikel',
+                section: 'Belajar Mandiri',
                 title: 'Artikel Berita',
                 icon: 'fa-newspaper',
                 iconBoxCls: 'bg-blue-50 text-blue-600 border-blue-100',
-                desc: 'Bacaan artikel & berita faktual terkini agar kamu terlatih membedakan fakta objektif dan opini di kehidupan sehari-hari.'
+                mascot: 'Happy.png',
+                desc: 'Bacaan artikel & berita faktual terkini agar kamu terlatih membedakan fakta objektif, data statistik, dan opini penulis dalam teks publik.'
             },
             {
                 key: 'latihan',
-                title: 'Latihan Analisis',
+                section: 'Belajar Mandiri',
+                title: 'Latihan Analisis (4 Elemen)',
                 icon: 'fa-gamepad',
                 iconBoxCls: 'bg-purple-50 text-purple-600 border-purple-100',
-                desc: 'Latihan harian dengan Gacha materi! Berisi Pilihan Ganda HOTS, Bedah Struktur, Esai AI, dan Uji Berpikir Kritis untuk mengumpulkan XP.'
+                mascot: 'Oke.png',
+                desc: 'Latihan harian 4 elemen berbahasa (Membaca, Menyimak audio, Menulis esai AI, & Berbicara mikrofon) berbasis penggalan Teks Pilihan dan Handout.',
+                tip: 'Proses AI berjalan di antrean latar belakang; kamu tetap bisa pindah halaman sambil menunggu soal siap!'
             },
             {
                 key: 'handout',
+                section: 'Belajar Mandiri',
                 title: 'Handout Buku',
                 icon: 'fa-file-pdf',
                 iconBoxCls: 'bg-amber-50 text-amber-600 border-amber-100',
-                desc: 'Koleksi modul ajar dan handout PDF resmi yang bisa kamu baca maupun unduh sebagai bahan belajar pendamping.'
+                mascot: 'Happy.png',
+                desc: 'Koleksi modul ajar dan buku PDF resmi yang dapat dibaca langsung maupun diunduh untuk belajar mandiri.'
             },
             {
                 key: 'flipbook',
-                title: 'Flipbook',
+                section: 'Belajar Mandiri',
+                title: 'Flipbook Interaktif',
                 icon: 'fa-book-open',
                 iconBoxCls: 'bg-orange-50 text-orange-600 border-orange-100',
-                desc: 'Buku bacaan digital interaktif yang halamannya dapat dibolak-balik secara visual layaknya membuka buku cetak.'
+                mascot: 'Oke.png',
+                desc: 'Buku bacaan digital interaktif yang halamannya dapat dibalik secara visual seperti membuka buku cetak.'
             },
             {
                 key: 'kreasi',
+                section: 'Belajar Mandiri',
                 title: 'Ruang Kreasi',
                 icon: 'fa-lightbulb',
                 iconBoxCls: 'bg-rose-50 text-rose-600 border-rose-100',
-                desc: 'Tempat menuangkan gagasan dan menulis teks argumentasimu sendiri lengkap dengan evaluasi otomatis dan saran perbaikan.'
+                mascot: 'Happy.png',
+                desc: 'Bengkel menulis untuk melatih menyusun tesis, mencari kata penghubung yang tepat, menulis paragraf argumentasi, dan melawan argumen tandingan.'
             },
             {
                 key: 'kelas',
+                section: 'Belajar Mandiri',
                 title: 'Masuk Kelas',
                 icon: 'fa-door-open',
                 iconBoxCls: 'bg-cyan-50 text-cyan-600 border-cyan-100',
-                desc: 'Gabung ke ruang kelas gurumu menggunakan kode 6 digit atau pindai QR untuk mengerjakan misi dan latihan kelas.'
+                mascot: 'Oke.png',
+                desc: 'Gabung ke ruang kelas gurumu memakai kode 6 digit atau pindai QR, kerjakan 6 misi kelas, baca pengumuman guru, dan bersaing di klasemen.'
             },
             {
                 key: 'profil',
-                title: 'Profil',
+                section: 'Belajar Mandiri',
+                title: 'Profil, Rapor & Hadiah',
                 icon: 'fa-user-astronaut',
                 iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-                desc: 'Atur nama, foto profil, lihat Kartu Pelajar Digital, pantau total XP, serta akses menu Pengaturan aplikasi.'
+                mascot: 'Happy.png',
+                desc: 'Lihat Kartu Pelajar Digital HD, buka Buku Rapor Digital (unduh PDF resmi), klaim Bonus Harian/Streak, dan tukarkan target XP dengan hadiah dari Agen Argumentasi App!',
+                tip: 'Notebook Eksklusif, Bolpoin, dan paket hadiah dikirim langsung oleh Agen ke sekolahmu.'
             },
             {
                 key: 'guru',
+                section: 'Portal Pendidik',
                 title: 'Portal Guru',
                 icon: 'fa-user-shield',
                 iconBoxCls: 'bg-slate-100 text-slate-700 border-slate-200',
-                desc: 'Akses khusus untuk guru dan pendidik mengelola ruang kelas, mengunggah bahan ajar, serta memantau nilai siswa.'
+                mascot: 'Oke.png',
+                desc: 'Masuk sebagai Guru atau Admin untuk membuat kelas AI, mengatur rubrik penilaian esai guru, mengunci/membuka 6 misi, menyiarkan pengumuman, serta memberi Bonus XP ke siswa.',
+                tip: 'Saat masuk ke halaman Guru nanti, ada tur khusus kendali ruang kelas untuk Bapak/Ibu Guru!'
+            },
+            {
+                key: 'arena',
+                selector: '#gridArenaArgumen',
+                section: 'Permainan Edukatif',
+                title: 'Arena Argumen (4 Cabang)',
+                icon: 'fa-bolt-lightning',
+                iconBoxCls: 'bg-amber-50 text-amber-600 border-amber-200',
+                mascot: 'Happy.png',
+                desc: 'Asah kecepatan berpikir lewat 4 cabang permainan: Fakta & Opini, Susun Kerangka, Detektif Logika, dan Duel Tanggapan. Soal diperbarui AI lintas bidang di belakang layar!',
+                tip: 'Tiap cabang dilengkapi maskot, rapor ronde permainan, dan batas 300 XP/hari.'
+            },
+            {
+                key: 'teks_pilihan',
+                selector: '#listTeks',
+                section: 'Bacaan Beranda',
+                title: 'Teks Argumentasi Pilihan',
+                icon: 'fa-book-open-reader',
+                iconBoxCls: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+                mascot: 'Oke.png',
+                desc: 'Daftar bacaan argumentasi terbaru yang langsung siap dibuka. Ketuk salah satu kartu untuk membaca dan membedah strukturnya.'
+            },
+            {
+                key: 'artikel_terkini',
+                selector: '#listArtikel',
+                section: 'Bacaan Beranda',
+                title: 'Artikel & Berita Terkini',
+                icon: 'fa-newspaper',
+                iconBoxCls: 'bg-blue-50 text-blue-600 border-blue-100',
+                mascot: 'Happy.png',
+                desc: 'Cuplikan berita & artikel pilihan terbaru di beranda sebagai bahan pengamatan fakta dan opini dunia nyata.'
+            },
+            {
+                key: 'grafik',
+                selector: '#grafikNilaikuCard',
+                section: 'Analitik Belajar',
+                title: 'Grafik Nilaiku 3D',
+                icon: 'fa-chart-simple',
+                iconBoxCls: 'bg-orange-50 text-orange-600 border-orange-200',
+                mascot: 'Happy.png',
+                desc: 'Pantau grafik batang XP (kuning) dan garis rata-rata nilai (oranye) per hari atau hari ini. Setiap latihan dan ronde Arena otomatis memperbarui grafik ini!'
             }
         ];
 
@@ -1101,6 +1190,9 @@
         function getTargetIkonTur(idx) {
             const step = TOUR_STEPS[idx];
             if (!step) return null;
+            if (step.selector) {
+                return document.querySelector(step.selector) || null;
+            }
             return document.querySelector(`#gridBelajarMandiri a[data-tour="${step.key}"]`) ||
                    document.querySelectorAll('#gridBelajarMandiri > a')[idx] || null;
         }
@@ -1124,14 +1216,14 @@
             const padX = 6;
             const padY = 6;
 
-            const L = Math.max(0, Math.round(rect.left - padX));
-            const T = Math.max(0, Math.round(rect.top - padY));
-            const R = Math.min(vw, Math.round(rect.right + padX));
-            const B = Math.min(vh, Math.round(rect.bottom + padY));
+            const L = Math.max(4, Math.round(rect.left - padX));
+            const T = Math.max(4, Math.round(rect.top - padY));
+            const R = Math.min(vw - 4, Math.round(rect.right + padX));
+            const B = Math.min(vh - 4, Math.round(rect.bottom + padY));
             const W = Math.max(24, R - L);
             const H = Math.max(24, B - T);
 
-            // 4 Panel Blur presisi (area di dalam [L..R, T..B] dibiarkan 100% tajam tanpa blur)
+            // 4 Panel Scrim ringan presisi (area di dalam [L..R, T..B] dibiarkan 100% tajam tanpa blur berat)
             blurTop.style.cssText = `top:0;left:0;width:100vw;height:${T}px;`;
             blurBottom.style.cssText = `top:${B}px;left:0;width:100vw;height:${Math.max(0, vh - B)}px;`;
             blurLeft.style.cssText = `top:${T}px;left:0;width:${L}px;height:${H}px;`;
@@ -1147,40 +1239,47 @@
             const frameRect = appFrame ? appFrame.getBoundingClientRect() : { left: 0, right: vw };
             const boundLeft = Math.max(12, frameRect.left + 12);
             const boundRight = Math.min(vw - 12, frameRect.right - 12);
-            const tipWidth = Math.min(340, Math.max(250, boundRight - boundLeft));
+            const tipWidth = Math.min(344, Math.max(250, boundRight - boundLeft));
             tooltip.style.width = `${tipWidth}px`;
 
             const targetCenterX = L + W / 2;
             const tipLeft = Math.round(Math.max(boundLeft, Math.min(boundRight - tipWidth, targetCenterX - tipWidth / 2)));
 
-            const tipHeight = tooltip.offsetHeight || 190;
+            const tipHeight = tooltip.offsetHeight || 205;
             const gap = 18;
             let placeBelow = true;
             let tipTop = B + gap;
 
-            if (tipTop + tipHeight > vh - 12 && T - gap - tipHeight >= 12) {
-                placeBelow = false;
-                tipTop = Math.round(T - gap - tipHeight);
-            } else {
-                tipTop = Math.round(Math.min(vh - tipHeight - 12, Math.max(12, tipTop)));
+            if (tipTop + tipHeight > vh - 12) {
+                if (T - gap - tipHeight >= 12) {
+                    placeBelow = false;
+                    tipTop = Math.round(T - gap - tipHeight);
+                } else {
+                    placeBelow = false;
+                    tipTop = Math.round(Math.max(12, vh - tipHeight - 12));
+                }
             }
 
             tooltip.style.left = `${tipLeft}px`;
             tooltip.style.top = `${tipTop}px`;
             tooltip.classList.remove('opacity-0');
 
-            // Arahkan ujung panah tepat ke titik tengah horizontal ikon yang sedang disorot
+            // Arahkan ujung panah tepat ke titik tengah horizontal elemen yang sedang disorot
             if (arrow && arrowSvg) {
                 const arrowLeft = Math.round(Math.max(24, Math.min(tipWidth - 24, targetCenterX - tipLeft)));
                 arrow.style.left = `${arrowLeft}px`;
                 if (placeBelow) {
+                    arrow.classList.remove('hidden');
                     arrow.style.top = '-15px';
                     arrow.style.bottom = 'auto';
                     arrowSvg.style.transform = 'rotate(0deg)';
-                } else {
+                } else if (T >= tipTop + tipHeight) {
+                    arrow.classList.remove('hidden');
                     arrow.style.top = 'auto';
                     arrow.style.bottom = '-15px';
                     arrowSvg.style.transform = 'rotate(180deg)';
+                } else {
+                    arrow.classList.add('hidden');
                 }
             }
         }
@@ -1191,10 +1290,23 @@
             const step = TOUR_STEPS[idx];
             const total = TOUR_STEPS.length;
 
-            document.getElementById('tourStepBadge').textContent = `Belajar Mandiri · ${idx + 1} / ${total}`;
+            document.getElementById('tourStepBadge').textContent = `${step.section || 'Beranda'} · ${idx + 1} / ${total}`;
             document.getElementById('tourStepTitle').textContent = step.title;
             document.getElementById('tourStepDesc').textContent = step.desc;
             document.getElementById('tourProgressBar').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+            const mascotEl = document.getElementById('tourStepMascot');
+            if (mascotEl) mascotEl.src = 'assets/mascot/' + (step.mascot || 'Happy.png');
+
+            const tipBox = document.getElementById('tourStepTip');
+            if (tipBox) {
+                if (step.tip) {
+                    tipBox.innerHTML = '<i class="fas fa-lightbulb text-amber-500 mr-1.5"></i>' + step.tip;
+                    tipBox.classList.remove('hidden');
+                } else {
+                    tipBox.classList.add('hidden');
+                }
+            }
 
             const iconWrap = document.getElementById('tourStepIconWrap');
             const iconEl = document.getElementById('tourStepIcon');
@@ -1218,7 +1330,8 @@
                 const r = target.getBoundingClientRect();
                 if (r.top < 70 || r.bottom > window.innerHeight - 160) {
                     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    setTimeout(posisikanTour, 260);
+                    setTimeout(posisikanTour, 240);
+                    setTimeout(posisikanTour, 480);
                 }
             }
             requestAnimationFrame(posisikanTour);

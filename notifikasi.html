@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="glass.css">
     <script src="xp-core.js"></script>
     <script src="notifikasi.js"></script>
+    <script src="tour-guide.js"></script>
     <script>
         tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }
     </script>
@@ -406,6 +407,38 @@
         setTimeout(renderAll, 1900);
     });
 })();
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'notifikasi',
+            roleLabel: 'Pusat Notifikasi',
+            steps: [
+                {
+                    selector: '#btnAksiIzin',
+                    section: 'Luar Aplikasi',
+                    title: 'Notifikasi di Layar HP',
+                    desc: 'Aktifkan izin notifikasi agar informasi menang Arena, target hadiah terbuka, jaga streak, dan jadwal latihan 24 jam masuk ke layar ponsel meski aplikasi ditutup.',
+                    tip: 'Setelah aktif, tombol ini berubah menjadi Tes Notifikasi untuk uji instan.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#filterTabs',
+                    section: 'Kategori',
+                    title: 'Filter Info Penting',
+                    desc: 'Saring pemberitahuan berdasarkan Prestasi & Hadiah, Latihan & Arena, Pengumuman resmi, atau Pembaruan Sistem.',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: '#notifGroups, #notifEmpty',
+                    section: 'Kotak Masuk',
+                    title: 'Riwayat & Aksi Cepat',
+                    desc: 'Ketuk salah satu kartu notifikasi untuk langsung melompat ke halaman terkait (Rapor, Hadiah, atau Latihan), atau tekan tombol penggeser di pojok kanan atas untuk preferensi suara.',
+                    mascot: 'Happy.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

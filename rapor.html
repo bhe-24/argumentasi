@@ -145,6 +145,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <script src="xp-core.js"></script>
+<script src="tour-guide.js"></script>
 <script>
 (function () {
     'use strict';
@@ -366,6 +367,45 @@
 
     document.addEventListener('DOMContentLoaded', render);
 })();
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'rapor',
+            roleLabel: 'Buku Rapor',
+            steps: [
+                {
+                    selector: 'section.aurora',
+                    section: 'Identitas Rapor',
+                    title: 'Ringkasan Siswa, Gelar & XP',
+                    desc: 'Bagian atas rapor merangkum nama, sekolah, semester berjalan, gelar pencapaian, serta progres menuju gelar berikutnya.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#listKompetensi',
+                    section: 'A. Kompetensi',
+                    title: 'Daftar Nilai Standar KKM 75',
+                    desc: 'Setiap latihan (Pilihan Ganda, Struktur, Esai, Berpikir Kritis) dan permainan Arena Argumen dirata-rata di sini lengkap dengan predikat A–D dan deskripsi otomatis.',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: '#listLencana',
+                    section: 'C. Penghargaan',
+                    title: 'Lencana & Penghargaan',
+                    desc: 'Lencana digital yang sudah terbuka tampil berwarna di rapor ini, dan bisa kamu lengkapi lewat jalur Hadiah.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#btnPdf',
+                    section: 'Ekspor Resmi',
+                    title: 'Unduh Buku Rapor PDF',
+                    desc: 'Ketuk tombol ini kapan saja untuk mencetak Rapor Digital format A4 lengkap dengan tabel nilai, rincian XP, catatan pembimbing, dan kolom tanda tangan.',
+                    tip: 'Semua nilai tersimpan otomatis dari latihan dan Arena yang kamu selesaikan.',
+                    mascot: 'Happy.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

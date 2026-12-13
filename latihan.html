@@ -12,8 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Poppins', 'sans-serif'] }, colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } } } } }</script>
-    <!-- Sistem Notifikasi PWA Terpadu -->
+    <!-- Sistem Notifikasi & Tur Panduan -->
     <script src="notifikasi.js"></script>
+    <script src="tour-guide.js"></script>
     <script>
 /* latihan-core — penyimpanan per-browser (localStorage + IndexedDB), XP, timer, toast, PDF */
 (function () {
@@ -643,6 +644,50 @@ try {
     snap.forEach(d => { const v = d.data(); if (v.fileUrl && v.status !== 'draft' && v.status !== 'dihapus') list.push({ id: d.id, judul: v.judul || 'Materi', coverImage: v.coverImage || '', fileUrl: v.fileUrl }); });
     window.setHandouts(list);
 } catch (e) { console.error(e); window.galatHandouts(); }
+</script>
+<script>
+    if (window.TourGuide) {
+        TourGuide.init({
+            pageId: 'latihan',
+            roleLabel: 'Ruang Latihan',
+            fabBottom: '82px',
+            waitFor: function () {
+                var k = document.getElementById('kartu');
+                return k && k.children && k.children.length >= 2;
+            },
+            steps: [
+                {
+                    selector: '#hXp',
+                    section: 'Poin & Rapor',
+                    title: 'XP Latihan & Buku Rapor',
+                    desc: 'Setiap soal yang berhasil kamu kerjakan menambah XP di sini dan langsung masuk ke Grafik Nilaiku serta Buku Rapor Digital.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#hero',
+                    section: 'Materi Hari Ini',
+                    title: 'Status Materi & Antrean AI',
+                    desc: 'Di sini tampil handout terpilih untuk hari ini beserta progres perakitan soal oleh antrean AI di latar belakang.',
+                    tip: 'Saat AI menyiapkan soal, kamu tetap bisa pindah ke halaman lain — notifikasi akan berbunyi saat soal siap!',
+                    mascot: 'Oke.png'
+                },
+                {
+                    selector: '#kartu',
+                    section: '4 Elemen Bahasa',
+                    title: '4 Modul Latihan Aktif',
+                    desc: 'Pilih Pilihan Ganda (Membaca & Menyimak audio), Analisis Struktur, Esai AI (Menulis & Berbicara mikrofon), serta Berpikir Kritis berbasis Teks Pilihan.',
+                    mascot: 'Happy.png'
+                },
+                {
+                    selector: '#fab, #resetInfo, #riwayat',
+                    section: 'Putar Materi',
+                    title: 'Gacha Materi Harian',
+                    desc: 'Jika materi hari ini belum dipilih, ketuk tombol roda berputar untuk memilih handout harian dan membuka seluruh latihan.',
+                    mascot: 'Oke.png'
+                }
+            ]
+        });
+    }
 </script>
 </body>
 </html>

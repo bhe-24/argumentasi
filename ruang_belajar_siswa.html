@@ -8,6 +8,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="tour-guide.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1342,6 +1343,56 @@
         }
 
         init();
+    </script>
+    <script>
+        if (window.TourGuide) {
+            TourGuide.init({
+                pageId: 'kelas_siswa',
+                roleLabel: 'Ruang Kelas',
+                waitFor: function () {
+                    var sk = document.getElementById('skeletonState');
+                    return !sk || sk.classList.contains('hidden');
+                },
+                onFinish: function () {
+                    var t = document.getElementById('tabMisi');
+                    if (t) t.click();
+                },
+                steps: [
+                    {
+                        selector: '#studentXpDisplay',
+                        section: 'Poin Kelas',
+                        title: 'XP & Identitas di Kelas',
+                        desc: 'Total XP kamu di ruang kelas tampil di pojok atas dan otomatis dijumlahkan ke Buku Rapor Digital serta target Hadiah.',
+                        mascot: 'Happy.png'
+                    },
+                    {
+                        selector: '#tabMisi, #missionNodesContainer',
+                        section: 'Tab Misi',
+                        title: '6 Misi Belajar & Pengumuman Guru',
+                        desc: 'Kerjakan 6 misi secara berurutan (Pilihan Ganda, Struktur, Esai, Kritis, Peta & Ilmiah). Pengumuman penting dari guru juga muncul otomatis di tab ini!',
+                        tip: 'Misi dengan ikon gembok sedang dikunci oleh guru atau menunggu misi sebelumnya selesai.',
+                        mascot: 'Oke.png',
+                        beforeStep: function () { var t = document.getElementById('tabMisi'); if (t) t.click(); }
+                    },
+                    {
+                        selector: '#tabMateri',
+                        section: 'Tab Materi',
+                        title: 'Materi, CP/TP & Modul Guru',
+                        desc: 'Geser atau ketuk Tab Materi untuk membaca Capaian Pembelajaran, ringkasan bahan ajar, dan mengunduh PDF yang disiapkan guru.',
+                        mascot: 'Happy.png',
+                        beforeStep: function () { var t = document.getElementById('tabMateri'); if (t) t.click(); }
+                    },
+                    {
+                        selector: '#tabKlasemen',
+                        section: 'Tab Klasemen',
+                        title: 'Klasemen & Bonus Guru',
+                        desc: 'Lihat peringkatmu di kelas, nilai rata-rata teman sekelas, serta tambahan Bonus XP jika diberikan oleh gurumu.',
+                        mascot: 'Oke.png',
+                        beforeStep: function () { var t = document.getElementById('tabKlasemen'); if (t) t.click(); }
+                    }
+                ]
+            });
+        }
     </script>
 </body>
 </html>

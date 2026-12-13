@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v9';
+const CACHE_NAME = 'arg-pwa-otomatis-v10';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -12,7 +12,8 @@ const urlsToCache = [
     './notifikasi.js',
     './xp-core.js',
     './glass.css',
-    './arena-engine.js'
+    './arena-engine.js',
+    './tour-guide.js'
 ];
 
 // 1. Proses Install & Langsung Aktif (Skip Waiting)
