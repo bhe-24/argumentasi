@@ -447,7 +447,7 @@ const NotifikasiApp = (function() {
             const notifOpts = {
                 body,
                 icon: icon.startsWith('http') ? icon : ('./' + icon),
-                badge: './icon-192.png',
+                badge: './badge-96.png',
                 vibrate: [120, 60, 120],
                 data: { url: url || './notifikasi.html', id: notifItem.id, category },
                 tag: notifItem.id,

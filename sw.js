@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v11';
+const CACHE_NAME = 'arg-pwa-otomatis-v12';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -9,6 +9,7 @@ const urlsToCache = [
     './animasi-menarik.gif',
     './icon-192.png',
     './icon-512.png',
+    './badge-96.png',
     './notifikasi.js',
     './xp-core.js',
     './glass.css',
@@ -180,7 +181,7 @@ async function tampilkanOsNotifSw({ id, title, body, url = './notifikasi.html', 
         await self.registration.showNotification(title, {
             body,
             icon: './icon-192.png',
-            badge: './icon-192.png',
+            badge: './badge-96.png',
             vibrate: [120, 60, 120],
             tag: id || ('arg_' + Date.now()),
             renotify: !!renotify,
@@ -650,7 +651,7 @@ async function processLatihanQueue() {
                                 await self.registration.showNotification('🎯 Soal Latihan Hari Ini Siap!', {
                                     body: `Semua paket soal untuk "${job.judul}" telah selesai disiapkan dan siap dikerjakan.`,
                                     icon: './icon-192.png',
-                                    badge: './icon-192.png',
+                                    badge: './badge-96.png',
                                     tag: 'latihan_ready_' + job.cycleKey,
                                     data: { url: './latihan.html' }
                                 });
@@ -722,7 +723,11 @@ self.addEventListener('message', (event) => {
     if (!d) return;
     if (d.type === 'SHOW_NOTIFICATION') {
         const { title, options } = d;
-        self.registration.showNotification(title, options);
+        const fixedOpts = Object.assign({}, options || {});
+        if (!fixedOpts.badge || fixedOpts.badge.indexOf('icon-192') !== -1) {
+            fixedOpts.badge = './badge-96.png';
+        }
+        self.registration.showNotification(title, fixedOpts);
     } else if (d.type === 'SYNC_NOTIF_STATE' && d.snapshot) {
         const p = idbWrite('sw_notif_snapshot', d.snapshot);
         if (event.waitUntil) event.waitUntil(p);
