@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v10';
+const CACHE_NAME = 'arg-pwa-otomatis-v11';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
