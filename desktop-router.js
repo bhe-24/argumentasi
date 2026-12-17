@@ -18,13 +18,26 @@
         if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
             return true;
         }
-        var width = w.innerWidth || (doc.documentElement && doc.documentElement.clientWidth) || (w.screen && w.screen.width) || 1280;
+        var finePointer = false;
         var coarse = false;
         try {
+            finePointer = !!(w.matchMedia && (w.matchMedia('(pointer: fine)').matches || w.matchMedia('(any-pointer: fine)').matches));
             coarse = !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches);
         } catch (e) {}
-        if (coarse && width < 820) return true;
-        if (width < 820) return true;
+
+        // iPadOS mode desktop melaporkan Macintosh tetapi tidak memiliki pointer presisi (mouse/trackpad)
+        if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1 && !finePointer) {
+            return true;
+        }
+
+        // OS komputer/laptop eksplisit selalu masuk versi Desktop (termasuk jendela split-screen / DPI tinggi)
+        if (/Windows NT|Macintosh|CrOS|X11|Linux/i.test(ua)) {
+            return false;
+        }
+
+        var width = w.innerWidth || (doc.documentElement && doc.documentElement.clientWidth) || (w.screen && w.screen.width) || 1280;
+        if (coarse && width < 900) return true;
+        if (width < 768) return true;
         return false;
     }
 

@@ -26,21 +26,21 @@
     { "source": "/desktop/guru/", "destination": "/guru/index.html" },
     { "source": "/desktop/guru/([^/.]+)\\.html", "destination": "/guru/$1.html" },
     { "source": "/desktop/guru/([^/.]+)", "destination": "/guru/$1.html" },
-    { "source": "/desktop/guru/([^/]+\\.(js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+    { "source": "/desktop/guru/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
 
     { "source": "/desktop/latihan/([^/.]+)\\.html", "destination": "/latihan/$1.html" },
     { "source": "/desktop/latihan/([^/.]+)", "destination": "/latihan/$1.html" },
-    { "source": "/desktop/latihan/([^/]+\\.(js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+    { "source": "/desktop/latihan/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
 
     { "source": "/desktop/kelas/([^/.]+)\\.html", "destination": "/kelas/$1.html" },
     { "source": "/desktop/kelas/([^/.]+)", "destination": "/kelas/$1.html" },
-    { "source": "/desktop/kelas/([^/]+\\.(js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+    { "source": "/desktop/kelas/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
 
     { "source": "/desktop/kreasi", "destination": "/kreasi/index.html" },
     { "source": "/desktop/kreasi/", "destination": "/kreasi/index.html" },
     { "source": "/desktop/kreasi/([^/.]+)\\.html", "destination": "/kreasi/$1.html" },
     { "source": "/desktop/kreasi/([^/.]+)", "destination": "/kreasi/$1.html" },
-    { "source": "/desktop/kreasi/([^/]+\\.(js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+    { "source": "/desktop/kreasi/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
 
     { "source": "/desktop/pilgan", "destination": "/kreasi/pilgan.html" },
     { "source": "/desktop/pilgan.html", "destination": "/kreasi/pilgan.html" },
@@ -63,7 +63,7 @@
     { "source": "/desktop/tandingan.html", "destination": "/kreasi/tandingan.html" },
     { "source": "/desktop/kreasi-tandingan", "destination": "/kreasi/tandingan.html" },
 
-    { "source": "/desktop/([^/]+\\.(js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+    { "source": "/desktop/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
     { "source": "/desktop/([^/.]+)\\.html", "destination": "/$1.html" },
     { "source": "/desktop/([^/.]+)", "destination": "/$1.html" },
 
@@ -149,6 +149,18 @@
     { "source": "/tandingan.html", "destination": "/kreasi/tandingan.html" }
   ],
   "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/desktop-router.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
