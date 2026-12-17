@@ -99,6 +99,8 @@
     { "source": "/admin/develop.html", "destination": "/admin/develop.html" },
     { "source": "/admin/profil", "destination": "/admin/profil.html" },
     { "source": "/admin/profil.html", "destination": "/admin/profil.html" },
+    { "source": "/admin/dokumentasi-pdf", "destination": "/admin/dokumentasi-pdf.html" },
+    { "source": "/admin/dokumentasi-pdf.html", "destination": "/admin/dokumentasi-pdf.html" },
     { "source": "/admin/form_artikel", "destination": "/admin/form_artikel.html" },
     { "source": "/admin/form_artikel.html", "destination": "/admin/form_artikel.html" },
     { "source": "/admin/form_materi", "destination": "/admin/form_materi.html" },

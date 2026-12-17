@@ -90,6 +90,7 @@
                 { href: '/desktop/admin/pengguna', icon: 'fa-users', label: 'Manajemen Pengguna', match: ['/desktop/admin/pengguna'] },
                 { href: '/desktop/admin/develop', icon: 'fa-code', label: 'Tim Developer', match: ['/desktop/admin/develop', '/desktop/admin/form_develop'] },
                 { href: '/desktop/admin/profil', icon: 'fa-user-gear', label: 'Profil Admin', match: ['/desktop/admin/profil'] },
+                { href: '/desktop/admin/dokumentasi-pdf', icon: 'fa-file-pdf', label: 'Dokumentasi Lengkap (PDF)', match: ['/desktop/admin/dokumentasi-pdf'] },
                 { href: '/desktop/', icon: 'fa-house', label: 'Ke Beranda Aplikasi', match: [] }
             ]
         }
