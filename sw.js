@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v16';
+const CACHE_NAME = 'arg-pwa-otomatis-v17';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -109,7 +109,7 @@ async function matchCachedPage(req, url) {
 
     if (noSearch.pathname === '/index.html' || noSearch.pathname.endsWith('/index.html')) {
         const isDeskIdx = noSearch.pathname.startsWith('/desktop/');
-        const targetRoot = new URL(isDeskIdx ? './desktop/' : './', self.location.href);
+        const targetRoot = new URL(isDeskIdx ? '/desktop/' : '/', self.location.origin);
         const r = await caches.match(targetRoot.href);
         if (r && !r.redirected) return r;
     }
@@ -136,10 +136,10 @@ async function matchCachedPage(req, url) {
         }
     }
 
-    const offlinePage = await caches.match(new URL('./offline.html', self.location.href).href);
+    const offlinePage = await caches.match(new URL('/offline.html', self.location.origin).href);
     if (offlinePage && !offlinePage.redirected) return offlinePage;
 
-    const fallbackHome = await caches.match(new URL('./', self.location.href).href);
+    const fallbackHome = await caches.match(new URL('/', self.location.origin).href);
     if (fallbackHome && !fallbackHome.redirected) return fallbackHome;
 
     return null;
@@ -313,8 +313,8 @@ async function tampilkanOsNotifSw({ id, title, body, url = './notifikasi.html', 
     try {
         await self.registration.showNotification(title, {
             body,
-            icon: './icon-192.png',
-            badge: './badge-96.png',
+            icon: '/icon-192.png',
+            badge: '/badge-96.png',
             vibrate: [120, 60, 120],
             tag: id || ('arg_' + Date.now()),
             renotify: !!renotify,
@@ -359,7 +359,7 @@ async function cekNotifikasiLatarBelakang() {
 
     // A. Cek siaran server baru (/api/notifikasi)
     try {
-        const resp = await fetch('./api/notifikasi?limit=8', { cache: 'no-store' });
+        const resp = await fetch('/api/notifikasi?limit=8', { cache: 'no-store' });
         if (resp && resp.ok) {
             const json = await resp.json().catch(() => null);
             if (json && json.success && Array.isArray(json.data)) {
@@ -600,7 +600,7 @@ async function callCentralApi(body, timeoutMs = 28000) {
     const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
     try {
-        const endpoint = new URL('./api/central', self.location.href).href;
+        const endpoint = new URL('/api/central', self.location.origin).href;
         const reqOpts = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -783,8 +783,8 @@ async function processLatihanQueue() {
                             try {
                                 await self.registration.showNotification('🎯 Soal Latihan Hari Ini Siap!', {
                                     body: `Semua paket soal untuk "${job.judul}" telah selesai disiapkan dan siap dikerjakan.`,
-                                    icon: './icon-192.png',
-                                    badge: './badge-96.png',
+                                    icon: '/icon-192.png',
+                                    badge: '/badge-96.png',
                                     tag: 'latihan_ready_' + job.cycleKey,
                                     data: { url: './latihan.html' }
                                 });
@@ -858,7 +858,7 @@ self.addEventListener('message', (event) => {
         const { title, options } = d;
         const fixedOpts = Object.assign({}, options || {});
         if (!fixedOpts.badge || fixedOpts.badge.indexOf('icon-192') !== -1) {
-            fixedOpts.badge = './badge-96.png';
+            fixedOpts.badge = '/badge-96.png';
         }
         self.registration.showNotification(title, fixedOpts);
     } else if (d.type === 'SYNC_NOTIF_STATE' && d.snapshot) {

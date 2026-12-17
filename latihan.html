@@ -292,9 +292,19 @@ let handouts = null, segmen = [], berputar = false, terpilih = null, memproses =
 let bgJob = null, lastCelebratedId = null, localWatchTimer = null;
 
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-        .then(reg => { try { reg.update(); } catch (e) {} })
-        .catch(() => {});
+    navigator.serviceWorker.getRegistrations()
+        .then(regs => Promise.all((regs || []).map(r => {
+            try {
+                if (new URL(r.scope).pathname.startsWith('/desktop')) return r.unregister();
+            } catch (e) {}
+            return null;
+        })))
+        .catch(() => {})
+        .finally(() => {
+            navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+                .then(reg => { try { reg.update(); } catch (e) {} })
+                .catch(() => {});
+        });
 }
 
 function packReady(pack, k) {
@@ -365,7 +375,7 @@ function render() {
         } else if (jobError) {
             bottomHero = `<div class="mt-3.5 bg-red-950/35 border border-white/20 rounded-xl p-2.5">
                 <p class="text-[10px] text-amber-100 leading-snug mb-2">${esc(activeJob.errorMsg || 'Koneksi atau antrean AI sempat padat.')}</p>
-                <button onclick="lanjutkanAntrean()" class="w-full bg-white text-brand-green font-bold py-2 rounded-lg text-xs shadow active:scale-95 transition"><i class="fas fa-rotate-right mr-1.5"></i>Lanjutkan Antrean (${siapCount}/4)</button>
+                <button type="button" onclick="lanjutkanAntrean()" class="w-full bg-white hover:bg-emerald-50 text-brand-green font-bold py-2 rounded-lg text-xs shadow active:scale-95 transition cursor-pointer"><i class="fas fa-rotate-right mr-1.5"></i>Lanjutkan Antrean (${siapCount}/4)</button>
             </div>`;
         } else {
             bottomHero = `<button onclick="siapkanDariHub()" class="mt-3.5 w-full bg-white text-brand-green font-bold py-2.5 rounded-xl text-xs shadow-md active:scale-95 transition"><i class="fas fa-wand-magic-sparkles mr-1.5"></i>Siapkan Soal Sekarang</button>`;
@@ -526,6 +536,7 @@ async function bangunAntrean(spin, resumeExisting) {
         };
     }
 
+    await L.setKey('latihan_lock', { owner: '', expiresAt: 0 });
     await L.setKey('latihan_job', job);
     bgJob = job;
     render();
@@ -537,17 +548,17 @@ async function bangunAntrean(spin, resumeExisting) {
         if (!woke && 'serviceWorker' in navigator) {
             navigator.serviceWorker.ready.then(() => bgBridge.wakeSwQueue('LATIHAN_ENQUEUE')).catch(() => {});
         }
-        bgBridge.scheduleFallbackCheck(job.id, 1800);
+        bgBridge.scheduleFallbackCheck(job.id, resumeExisting ? 700 : 1800);
     } else if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({ type: 'LATIHAN_ENQUEUE' });
     }
 }
 
 window.siapkanDariHub = () => { const H = hariIni(); if (!H || !H.spin) return; terpilih = H.spin; siapkan(); };
-window.lanjutkanAntrean = () => {
+window.lanjutkanAntrean = async () => {
     const H = hariIni();
     if (!H || !H.spin) return;
-    bangunAntrean(H.spin, true);
+    await bangunAntrean(H.spin, true);
     L.toast('Antrean pembuatan soal dilanjutkan di latar belakang.');
 };
 window.siapkan = async () => {

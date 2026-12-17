@@ -245,11 +245,30 @@
         if (elNet) elNet.textContent = getStatusText(role);
     }
 
+    function cleanupRogueDesktopSw() {
+        if (w.__argCleanedDesktopSw || !('serviceWorker' in navigator)) return;
+        w.__argCleanedDesktopSw = true;
+        try {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+                var jobs = (regs || []).map(function (r) {
+                    try {
+                        if (new URL(r.scope).pathname.indexOf('/desktop') === 0) return r.unregister();
+                    } catch (e) {}
+                    return null;
+                });
+                return Promise.all(jobs);
+            }).then(function () {
+                return navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+            }).catch(function () {});
+        } catch (e) {}
+    }
+
     if (doc.readyState === 'loading') {
         doc.addEventListener('DOMContentLoaded', mountSidebar);
     } else {
         mountSidebar();
     }
+    cleanupRogueDesktopSw();
     w.addEventListener('online', syncSidebarStats);
     w.addEventListener('offline', syncSidebarStats);
     w.addEventListener('argxp:berubah', syncSidebarStats);
