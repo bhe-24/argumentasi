@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda Desktop - Argumentasi App</title>
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#059669">
+
+    <script src="/desktop-router.js"></script>
+    <script src="/offline-core.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/glass.css">
+    <link rel="stylesheet" href="/desktop/shell/desktop-shell.css">
+    <script src="/notifikasi.js"></script>
+    <script src="/xp-core.js"></script>
+    <script src="/tour-guide.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: { brand: { green: '#059669', light: '#d1fae5', dark: '#064e3b' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', 'Segoe UI', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
+        .desk-main { margin-left: 264px; min-height: 100vh; display: flex; flex-direction: column; }
+        .desk-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        }
+        .desk-tile {
+            background: linear-gradient(155deg, #ffffff 0%, #f4fdf8 65%, #e6f9f0 100%);
+            border: 1px solid rgba(16, 185, 129, 0.22);
+            border-radius: 18px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .desk-tile:hover {
+            transform: translateY(-3px);
+            border-color: #059669;
+            box-shadow: 0 12px 24px rgba(5, 150, 105, 0.12);
+        }
+        .arena-tile {
+            background: linear-gradient(155deg, #ffffff 0%, #fffdf4 60%, #fef3c7 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 18px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .arena-tile:hover {
+            transform: translateY(-3px);
+            border-color: #f59e0b;
+            box-shadow: 0 12px 24px rgba(245, 158, 11, 0.14);
+        }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        @media (max-width: 819px) { .desk-main { margin-left: 0; } #argDesktopSidebar { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR KIRI TETAP 264PX -->
+    <aside id="argDesktopSidebar">
+        <a href="/desktop/" class="ds-brand">
+            <img src="/icon-192.png" alt="Logo Argumentasi">
+            <div><h2>Argumentasi App</h2><span>Versi Komputer &amp; Laptop</span></div>
+        </a>
+        <div class="ds-xp-box">
+            <div class="ds-xp-top"><span id="sbNama">Siswa Aktif</span><b id="sbXp">0 XP</b></div>
+            <div class="ds-xp-sub" id="sbLevel">Lv.1 Pemula Nalar</div>
+        </div>
+        <nav class="ds-nav">
+            <div class="ds-sec-lbl">Menu Utama</div>
+            <a href="/desktop/" class="ds-link active"><i class="fas fa-home"></i><span>Beranda Desktop</span></a>
+            <a href="/desktop/teks.html" class="ds-link"><i class="fas fa-layer-group"></i><span>Teks Argumen</span></a>
+            <a href="/desktop/materi.html" class="ds-link"><i class="fas fa-book-bookmark"></i><span>Peta Materi A–J</span></a>
+            <a href="/desktop/artikel.html" class="ds-link"><i class="fas fa-newspaper"></i><span>Artikel Berita</span></a>
+            <a href="/desktop/latihan.html" class="ds-link"><i class="fas fa-gamepad"></i><span>Latihan Analisis</span></a>
+            <a href="/desktop/arena.html" class="ds-link"><i class="fas fa-bolt-lightning"></i><span>Arena Argumen</span></a>
+            <a href="/desktop/kreasi/index.html" class="ds-link"><i class="fas fa-lightbulb"></i><span>Ruang Kreasi AI</span></a>
+
+            <div class="ds-sec-lbl">Pustaka &amp; Kelas</div>
+            <a href="/desktop/handout.html" class="ds-link"><i class="fas fa-file-pdf"></i><span>Handout Buku PDF</span></a>
+            <a href="/desktop/koleksi-flipbook.html" class="ds-link"><i class="fas fa-book-open"></i><span>Flipbook 3D</span></a>
+            <a href="/desktop/class.html" class="ds-link"><i class="fas fa-door-open"></i><span>Ruang Kelas Siswa</span></a>
+            <a href="/desktop/login.html" class="ds-link"><i class="fas fa-user-shield"></i><span>Portal Guru</span></a>
+
+            <div class="ds-sec-lbl">Siswa &amp; Sistem</div>
+            <a href="/desktop/profil.html" class="ds-link"><i class="fas fa-id-card"></i><span>Profil &amp; Kartu ID</span></a>
+            <a href="/desktop/rapor.html" class="ds-link"><i class="fas fa-book-open-reader"></i><span>Buku Rapor Digital</span></a>
+            <a href="/desktop/hadiah.html" class="ds-link"><i class="fas fa-gift"></i><span>Hadiah &amp; Bonus XP</span></a>
+            <a href="/desktop/notifikasi.html" class="ds-link"><i class="fas fa-bell"></i><span>Pusat Notifikasi</span><span id="sbNotifBadge" class="ds-badge hidden">0</span></a>
+            <a href="/desktop/setting.html" class="ds-link"><i class="fas fa-sliders"></i><span>Pengaturan</span></a>
+            <a href="/desktop/panduan-aplikasi.html" class="ds-link"><i class="fas fa-book"></i><span>Panduan Aplikasi (PDF)</span></a>
+            <a href="/desktop/panduan.html" class="ds-link"><i class="fas fa-circle-question"></i><span>Pusat Bantuan</span></a>
+        </nav>
+        <div class="ds-footer">
+            <span>&copy; 2026 Platform Argumentasi</span>
+            <span class="font-bold">Desktop</span>
+        </div>
+    </aside>
+
+    <!-- AREA KERJA UTAMA DESKTOP -->
+    <div class="desk-main">
+        <!-- TOP BAR STICKY -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-8 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+                <div>
+                    <h1 class="text-base font-extrabold text-slate-800 leading-tight">Dashboard Belajar Argumentasi</h1>
+                    <p class="text-xs text-slate-500" id="displayDate">Memuat tanggal…</p>
+                </div>
+            </div>
+
+            <div class="flex-1 max-w-lg">
+                <div class="bg-slate-100 hover:bg-slate-200/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/30 border border-slate-200 rounded-full flex items-center px-4 py-2 transition">
+                    <i class="fas fa-search text-slate-400 text-sm mr-2.5"></i>
+                    <input type="text" id="searchInput" placeholder="Cari teks argumentasi, materi, atau berita lalu tekan Enter…" class="w-full bg-transparent outline-none text-xs font-medium text-slate-700" onkeypress="if(event.key==='Enter') cariMateri()">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <span id="topNetChip" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Online</span>
+                </span>
+                <a href="/desktop/notifikasi.html" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-brand-green flex items-center justify-center relative transition" title="Pusat Notifikasi">
+                    <i class="far fa-bell text-base"></i>
+                    <span id="notifBadgeCount" class="hidden absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-900 font-black text-[10px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                </a>
+                <a href="/desktop/profil.html" class="flex items-center gap-2.5 bg-slate-100 hover:bg-emerald-50 border border-slate-200 rounded-full pl-1.5 pr-3.5 py-1 transition">
+                    <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center overflow-hidden relative">
+                        <i id="profilIconHome" class="fas fa-user text-xs"></i>
+                        <img id="profilImgHome" src="" class="absolute inset-0 w-full h-full object-cover hidden" alt="Foto">
+                    </div>
+                    <span id="displayName" class="text-xs font-bold text-slate-800 max-w-[130px] truncate">Siswa Aktif</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="flex-grow px-8 py-6 space-y-6 max-w-[1440px] w-full mx-auto">
+
+            <!-- ROW 1: HERO XP + RINGKASAN -->
+            <section class="grid grid-cols-12 gap-5">
+                <div class="col-span-8 aurora rounded-3xl p-6 text-white shadow-lg flex flex-col justify-between">
+                    <div class="relative z-10 flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">
+                                <i class="fas fa-sparkles text-amber-300"></i> Mode Komputer &amp; Laptop (Opsi C)
+                            </span>
+                            <h2 class="text-2xl font-extrabold mt-2.5 leading-snug" id="heroGreeting">Selamat Belajar!</h2>
+                            <p class="text-xs text-emerald-100 mt-1 max-w-xl">Seluruh bacaan tersimpan, Peta Materi A–J, Arena Argumen, Profil HD, Rapor PDF, Hadiah, dan Panduan PDF tetap bisa diakses meski perangkat offline.</p>
+                        </div>
+                        <div class="glass-dark rounded-2xl px-4 py-3 text-right shrink-0">
+                            <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-bold">Total Saldo XP</p>
+                            <p id="wXp" class="text-2xl font-black text-amber-300 mt-0.5">0 XP</p>
+                            <p id="wLvNama" class="text-[11px] font-bold text-white/90">Lv.1 Pemula Nalar</p>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 mt-5 glass-dark rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span id="wInfo">Target berikutnya: 500 XP • Penyusun Tesis</span>
+                            <span id="wPct">0%</span>
+                        </div>
+                        <div class="h-2 bg-white/25 rounded-full overflow-hidden">
+                            <div id="wBar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-400" style="width:0;transition:width .9s ease"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 mt-3">
+                            <a href="/desktop/rapor.html" class="bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5"><i class="fas fa-book-open-reader"></i> Buka Buku Rapor</a>
+                            <a href="/desktop/hadiah.html" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5"><i class="fas fa-gift"></i> Cek Jalur Hadiah</a>
+                            <a href="/desktop/panduan-aplikasi.html" class="bg-white/20 hover:bg-white/30 text-white border border-white/30 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5"><i class="fas fa-book-open"></i> Buku Panduan PDF</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-4 desk-card p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-extrabold text-slate-800">Ringkasan Progres</h3>
+                            <button type="button" onclick="bukaModalNama()" class="text-xs font-bold text-brand-green hover:underline">Ubah Nama</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3">
+                                <p class="text-[10px] font-bold text-amber-700 uppercase">XP 7 Hari</p>
+                                <p id="statXpCount" class="text-xl font-black text-slate-800 mt-0.5">0</p>
+                            </div>
+                            <div class="bg-orange-50 border border-orange-200/80 rounded-2xl p-3">
+                                <p class="text-[10px] font-bold text-orange-700 uppercase">Rata-Rata</p>
+                                <p id="statNilaiAvg" class="text-xl font-black text-slate-800 mt-0.5">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800">Siaran &amp; Pengingat HP/PC</p>
+                            <p class="text-[11px] text-slate-500">Aktifkan notifikasi prestasi &amp; siklus 24 jam</p>
+                        </div>
+                        <a href="/desktop/setting.html" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-2 rounded-xl">Atur</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 2: BELAJAR MANDIRI (10 KARTU) -->
+            <section class="desk-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">Belajar Mandiri</h2>
+                        <p class="text-xs text-slate-500">Sepuluh modul belajar, pustaka, kelas, dan portal pendidik dalam satu layar.</p>
+                    </div>
+                    <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">10 Menu Utama</span>
+                </div>
+                <div class="grid grid-cols-5 gap-3.5">
+                    <a href="/desktop/teks.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-layer-group text-xl text-emerald-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Teks Argumen</p><p class="text-[10.5px] text-slate-500 truncate">Koleksi &amp; analisis</p></div>
+                    </a>
+                    <a href="/desktop/materi.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-book-bookmark text-xl text-indigo-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Materi Umum</p><p class="text-[10.5px] text-slate-500 truncate">Peta Pos A–J</p></div>
+                    </a>
+                    <a href="/desktop/artikel.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-newspaper text-xl text-blue-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Artikel Berita</p><p class="text-[10.5px] text-slate-500 truncate">Wacana aktual</p></div>
+                    </a>
+                    <a href="/desktop/latihan.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-gamepad text-xl text-purple-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Latihan Analisis</p><p class="text-[10.5px] text-slate-500 truncate">4 Elemen &amp; AI</p></div>
+                    </a>
+                    <a href="/desktop/handout.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-file-pdf text-xl text-amber-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Handout Buku</p><p class="text-[10.5px] text-slate-500 truncate">Pustaka PDF</p></div>
+                    </a>
+                    <a href="/desktop/koleksi-flipbook.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-book-open text-xl text-orange-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Flipbook 3D</p><p class="text-[10.5px] text-slate-500 truncate">Buku interaktif</p></div>
+                    </a>
+                    <a href="/desktop/kreasi/index.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-lightbulb text-xl text-rose-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Ruang Kreasi</p><p class="text-[10.5px] text-slate-500 truncate">Menulis &amp; AI</p></div>
+                    </a>
+                    <a href="/desktop/class.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-door-open text-xl text-cyan-500"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Masuk Kelas</p><p class="text-[10.5px] text-slate-500 truncate">Kode &amp; 6 Misi</p></div>
+                    </a>
+                    <a href="/desktop/profil.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-user-astronaut text-xl text-emerald-600"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Profil Siswa</p><p class="text-[10.5px] text-slate-500 truncate">Kartu HD &amp; Rapor</p></div>
+                    </a>
+                    <a href="/desktop/login.html" class="desk-tile p-4 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-user-shield text-xl text-slate-700"></i></div>
+                        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-800">Portal Guru</p><p class="text-[10.5px] text-slate-500 truncate">Kelola kelas</p></div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ROW 3: ARENA ARGUMEN (4 CABANG) -->
+            <section class="desk-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2"><i class="fas fa-bolt-lightning text-amber-500"></i> Arena Argumen</h2>
+                        <p class="text-xs text-slate-500">Empat cabang permainan edukatif kilat yang siap dimainkan kapan saja (online maupun offline).</p>
+                    </div>
+                    <a href="/desktop/arena.html" class="text-xs font-bold text-amber-700 hover:underline">Buka Lobby Arena &rsaquo;</a>
+                </div>
+                <div class="grid grid-cols-4 gap-4">
+                    <a href="/desktop/arena-fakta.html" class="arena-tile p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-scale-unbalanced text-2xl text-emerald-600"></i></div>
+                        <div><p class="text-sm font-extrabold text-slate-800">Fakta &amp; Opini</p><p class="text-[11px] text-slate-500">Verifikasi bukti kilat</p></div>
+                    </a>
+                    <a href="/desktop/arena-struktur.html" class="arena-tile p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-sitemap text-2xl text-indigo-600"></i></div>
+                        <div><p class="text-sm font-extrabold text-slate-800">Susun Kerangka</p><p class="text-[11px] text-slate-500">Tesis, Argumen, Simpulan</p></div>
+                    </a>
+                    <a href="/desktop/arena-logika.html" class="arena-tile p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-magnifying-glass text-2xl text-amber-600"></i></div>
+                        <div><p class="text-sm font-extrabold text-slate-800">Detektif Logika</p><p class="text-[11px] text-slate-500">Bongkar sesat pikir</p></div>
+                    </a>
+                    <a href="/desktop/arena-debat.html" class="arena-tile p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0"><i class="fas fa-comments text-2xl text-rose-500"></i></div>
+                        <div><p class="text-sm font-extrabold text-slate-800">Duel Tanggapan</p><p class="text-[11px] text-slate-500">Sanggahan santun &amp; logis</p></div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ROW 4: TEKS PILIHAN & ARTIKEL BERITA BERDAMPINGAN -->
+            <section class="grid grid-cols-2 gap-6">
+                <div class="desk-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-extrabold text-slate-800 text-base">Teks Argumentasi Pilihan</h2>
+                        <a href="/desktop/teks.html" class="text-xs text-brand-green font-bold hover:underline">Lihat Semua &rsaquo;</a>
+                    </div>
+                    <div id="listTeks" class="space-y-3">
+                        <div class="h-24 rounded-2xl bg-slate-100 animate-pulse"></div>
+                        <div class="h-24 rounded-2xl bg-slate-100 animate-pulse"></div>
+                    </div>
+                </div>
+
+                <div class="desk-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-extrabold text-slate-800 text-base">Artikel &amp; Berita Terkini</h2>
+                        <a href="/desktop/artikel.html" class="text-xs text-brand-green font-bold hover:underline">Lihat Semua &rsaquo;</a>
+                    </div>
+                    <div id="listArtikel" class="space-y-3">
+                        <div class="h-24 rounded-2xl bg-slate-100 animate-pulse"></div>
+                        <div class="h-24 rounded-2xl bg-slate-100 animate-pulse"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 5: GRAFIK NILAIKU 3D & ARSIP KELAS + PENGEMBANG -->
+            <section class="grid grid-cols-12 gap-6">
+                <div class="col-span-7 desk-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm"><i class="fas fa-chart-simple text-sm"></i></div>
+                            <div>
+                                <h2 class="font-extrabold text-slate-800 text-base leading-tight">Grafik Nilaiku 3D</h2>
+                                <p class="text-[11px] text-slate-500">Statistik perolehan XP &amp; rata-rata nilai latihan</p>
+                            </div>
+                        </div>
+                        <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button id="btnMode7Hari" type="button" onclick="window.gantiModeGrafik('7hari')" class="px-3 py-1 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-xs">7 Hari</button>
+                            <button id="btnModeHariIni" type="button" onclick="window.gantiModeGrafik('hariini')" class="px-3 py-1 text-xs font-medium text-slate-500 rounded-lg">Hari Ini</button>
+                        </div>
+                    </div>
+                    <div class="h-64 bg-slate-50/70 rounded-2xl p-3 border border-slate-100">
+                        <canvas id="chartNilaikuCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-span-5 flex flex-col gap-5">
+                    <div class="desk-card p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-extrabold text-slate-800 text-sm">Arsip Kelas Saya</h2>
+                            <a href="/desktop/class.html" class="text-xs font-bold text-brand-green hover:underline">Kelola Kelas</a>
+                        </div>
+                        <div id="arsipKelasContainer" class="space-y-2"></div>
+                    </div>
+
+                    <div class="desk-card p-5 flex-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-extrabold text-slate-800 text-sm">Tim Pengembang</h2>
+                            <span id="devCounter" class="text-[11px] font-semibold text-slate-400"></span>
+                        </div>
+                        <div id="devListDesktop" class="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                            <div class="h-16 rounded-xl bg-slate-100 animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-white border-t border-slate-200 py-5 text-center mt-8">
+            <img src="https://i.imgur.com/a9S8h2Z.png" onerror="this.src='/icon-192.png'" alt="Logo" class="h-5 object-contain mx-auto mb-2 grayscale opacity-60">
+            <p class="text-[11px] text-slate-500 font-medium">&copy; 2026 Platform Argumentasi.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL UBAH NAMA CEPAT -->
+    <div id="modalNamaDesk" class="fixed inset-0 z-[100060] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="if(event.target===this) tutupModalNama()">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-emerald-100">
+            <h3 class="text-base font-extrabold text-slate-800">Ubah Nama Tampilan</h3>
+            <p class="text-xs text-slate-500 mt-1">Nama ini digunakan pada Kartu Pelajar, Rapor, dan Klasemen.</p>
+            <input id="inputNamaDesk" type="text" maxlength="60" placeholder="Masukkan nama lengkap..." class="w-full mt-4 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none focus:border-brand-green">
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <button type="button" onclick="tutupModalNama()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Batal</button>
+                <button type="button" onclick="simpanNamaDesk()" class="py-2.5 rounded-xl bg-brand-green text-white font-bold text-xs">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+(function () {
+    'use strict';
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function syncHeaderAndXp() {
+        var nama = localStorage.getItem('namaSiswaCendekia') || 'Siswa Aktif';
+        var foto = localStorage.getItem('fotoSiswaCendekia') || localStorage.getItem('fotoProfilBase64') || '';
+        document.getElementById('displayName').textContent = nama;
+        document.getElementById('sbNama').textContent = nama;
+        document.getElementById('heroGreeting').textContent = 'Halo, ' + nama + '!';
+        if (foto) {
+            var im = document.getElementById('profilImgHome');
+            im.src = foto;
+            im.classList.remove('hidden');
+            document.getElementById('profilIconHome').classList.add('hidden');
+        }
+
+        if (window.ArgXP) {
+            var xp = ArgXP.total(), lv = ArgXP.level(xp), f = ArgXP.fmt || String;
+            document.getElementById('wXp').textContent = f(xp) + ' XP';
+            document.getElementById('sbXp').textContent = f(xp) + ' XP';
+            document.getElementById('wLvNama').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
+            document.getElementById('sbLevel').textContent = 'Lv.' + lv.no + ' ' + lv.nama;
+            document.getElementById('wPct').textContent = lv.persen + '%';
+            document.getElementById('wInfo').textContent = lv.berikut ? ('Target: ' + f(lv.berikut.min) + ' XP • ' + lv.berikut.nama) : 'Gelar tertinggi tercapai';
+            setTimeout(function () { document.getElementById('wBar').style.width = lv.persen + '%'; }, 120);
+        }
+
+        try {
+            var notifs = JSON.parse(localStorage.getItem('arg_notifications_v1') || '[]');
+            var unread = Array.isArray(notifs) ? notifs.filter(function (n) { return n && !n.read; }).length : 0;
+            ['notifBadgeCount', 'sbNotifBadge'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                if (unread > 0) { el.textContent = unread > 9 ? '9+' : String(unread); el.classList.remove('hidden'); }
+                else el.classList.add('hidden');
+            });
+        } catch (e) {}
+
+        var online = navigator.onLine !== false;
+        var chip = document.getElementById('topNetChip');
+        if (chip) {
+            chip.className = online
+                ? 'text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5'
+                : 'text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5';
+            chip.innerHTML = online
+                ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Online</span>'
+                : '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Mode Offline</span>';
+        }
+    }
+
+    function renderTanggal() {
+        var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        var d = new Date();
+        document.getElementById('displayDate').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    window.cariMateri = function () {
+        var q = (document.getElementById('searchInput').value || '').trim();
+        if (!q) return;
+        location.href = '/desktop/search.html?q=' + encodeURIComponent(q);
+    };
+    window.bukaModalNama = function () {
+        document.getElementById('inputNamaDesk').value = localStorage.getItem('namaSiswaCendekia') || '';
+        document.getElementById('modalNamaDesk').classList.replace('hidden', 'flex');
+    };
+    window.tutupModalNama = function () {
+        document.getElementById('modalNamaDesk').classList.replace('flex', 'hidden');
+    };
+    window.simpanNamaDesk = function () {
+        var v = (document.getElementById('inputNamaDesk').value || '').trim();
+        if (!v) return;
+        localStorage.setItem('namaSiswaCendekia', v);
+        tutupModalNama();
+        syncHeaderAndXp();
+    };
+
+    function renderArsipKelas() {
+        var box = document.getElementById('arsipKelasContainer');
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem('riwayatKelasSiswaArg') || '[]') || []; } catch (e) {}
+        if (!Array.isArray(list) || !list.length) {
+            box.innerHTML = '<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center"><p class="text-xs text-slate-500">Belum ada kelas yang diikuti.</p><a href="/desktop/class.html" class="inline-block mt-2 text-xs font-bold text-brand-green hover:underline">Gabung Kelas Sekarang</a></div>';
+            return;
+        }
+        box.innerHTML = list.slice(0, 4).map(function (c) {
+            var arsip = c.status === 'archived' || c.status === 'selesai';
+            return '<a href="/desktop/class.html" class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-brand-green transition">' +
+                '<div class="min-w-0"><p class="text-xs font-bold text-slate-800 truncate">' + esc(c.namaKelas || c.kode || 'Kelas') + '</p><p class="text-[10px] text-slate-500">Kode: ' + esc(c.kode || '-') + '</p></div>' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + (arsip ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700') + '">' + (arsip ? 'Arsip' : 'Aktif') + '</span></a>';
+        }).join('');
+    }
+
+    var chartObj = null, modeGrafik = '7hari';
+    function renderGrafik() {
+        var canvas = document.getElementById('chartNilaikuCanvas');
+        if (!canvas || typeof Chart === 'undefined') return;
+        var log = {};
+        try { log = JSON.parse(localStorage.getItem('arg_grafik_nilaiku_log_v1') || '{}') || {}; } catch (e) {}
+        var daily = log.dailyLog || {};
+        var rec = log.recordedIds || {};
+        var keys = Object.keys(daily).sort();
+        if (modeGrafik === '7hari') keys = keys.slice(-7);
+        else {
+            var today = new Date();
+            var k = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            keys = daily[k] ? [k] : [];
+        }
+        var totalXp = 0, sumNilai = 0, cntNilai = 0;
+        Object.keys(rec).forEach(function (id) {
+            var r = rec[id] || {};
+            totalXp += Number(r.xp) || 0;
+            if (Number(r.nilai) > 0) { sumNilai += Number(r.nilai); cntNilai++; }
+        });
+        document.getElementById('statXpCount').textContent = (window.ArgXP && ArgXP.total ? ArgXP.total() : totalXp).toLocaleString('id-ID');
+        document.getElementById('statNilaiAvg').textContent = cntNilai ? Math.round(sumNilai / cntNilai) : 0;
+
+        var labels = keys.length ? keys.map(function (k) { return k.slice(5); }) : ['Belum ada data'];
+        var xpData = keys.length ? keys.map(function (k) { return Number(daily[k].xp || 0); }) : [0];
+        var nilaiData = keys.length ? keys.map(function (k) { var d = daily[k]; return d.count ? Math.round((d.nilaiSum || 0) / d.count) : 0; }) : [0];
+
+        if (chartObj) chartObj.destroy();
+        chartObj = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'XP', data: xpData, backgroundColor: 'rgba(245,158,11,.85)', borderRadius: 6 },
+                    { label: 'Rata-rata Nilai', data: nilaiData, backgroundColor: 'rgba(5,150,105,.85)', borderRadius: 6 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    window.gantiModeGrafik = function (m) {
+        modeGrafik = m;
+        document.getElementById('btnMode7Hari').className = m === '7hari' ? 'px-3 py-1 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-xs' : 'px-3 py-1 text-xs font-medium text-slate-500 rounded-lg';
+        document.getElementById('btnModeHariIni').className = m === 'hariini' ? 'px-3 py-1 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-xs' : 'px-3 py-1 text-xs font-medium text-slate-500 rounded-lg';
+        renderGrafik();
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderTanggal();
+        syncHeaderAndXp();
+        renderArsipKelas();
+        renderGrafik();
+    });
+    window.addEventListener('online', syncHeaderAndXp);
+    window.addEventListener('offline', syncHeaderAndXp);
+    window.addEventListener('argxp:berubah', syncHeaderAndXp);
+})();
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, query, where, limit, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const db = getFirestore(initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", projectId: "mading-cf676" }));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function renderCard(item, cls, label) {
+        const img = item.coverImage || item.gambarBase64 || "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=300";
+        const desc = item.deskripsiSingkat || item.cuplikan || item.ringkasan || "Baca dan analisis struktur teks argumentasi secara mendalam.";
+        return `
+        <a href="/desktop/baca.html?id=${encodeURIComponent(item.id)}" class="flex gap-3.5 bg-slate-50 hover:bg-white p-3 rounded-2xl border border-slate-200 hover:border-brand-green transition">
+            <img src="${esc(img)}" class="w-24 h-24 rounded-xl object-cover shrink-0 bg-slate-200" alt="">
+            <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                <div>
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${cls}">${label}</span>
+                    <h3 class="text-sm font-bold text-slate-800 line-clamp-2 mt-1 leading-snug">${esc(item.judul || 'Tanpa Judul')}</h3>
+                    <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${esc(desc)}</p>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-bold text-brand-green mt-1">
+                    <span class="text-slate-400 font-medium text-[10px]"><i class="far fa-clock mr-1"></i>${esc(item.waktuBaca || '3 mnt')}</span>
+                    <span>Baca &rsaquo;</span>
+                </div>
+            </div>
+        </a>`;
+    }
+
+    async function loadKategori(kategori, elId, cls, label) {
+        const el = document.getElementById(elId);
+        const cacheKey = 'home_' + kategori;
+        try {
+            const p = getDocs(query(collection(db, "materials"), where("kategori", "==", kategori), orderBy("createdAt", "desc"), limit(10)));
+            const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(p, 4500) : p);
+            const items = [];
+            snap.forEach(d => {
+                const v = d.data();
+                if (v.status !== 'draft' && v.status !== 'dihapus' && items.length < 3) {
+                    items.push({ id: d.id, judul: v.judul, deskripsiSingkat: v.deskripsiSingkat, cuplikan: v.cuplikan, ringkasan: v.ringkasan, coverImage: v.coverImage, gambarBase64: v.gambarBase64, kategori: v.kategori, waktuBaca: v.waktuBaca });
+                }
+            });
+            if (window.ArgOffline && items.length) window.ArgOffline.saveCache(cacheKey, items);
+            el.innerHTML = items.length ? items.map(x => renderCard(x, cls, label)).join('') : '<p class="text-xs text-slate-400 py-4 text-center">Belum ada data.</p>';
+        } catch (err) {
+            const cached = window.ArgOffline ? window.ArgOffline.loadCache(cacheKey) : null;
+            if (Array.isArray(cached) && cached.length) {
+                el.innerHTML = cached.slice(0, 3).map(x => renderCard(x, cls, label)).join('') + '<p class="text-[10px] text-emerald-700 font-semibold text-center mt-1"><i class="fas fa-database mr-1"></i>Tersimpan offline</p>';
+                return;
+            }
+            el.innerHTML = '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center text-xs text-amber-800 font-semibold"><i class="fas fa-wifi mr-1"></i>Sambungkan internet sekali untuk memuat &amp; menyimpan daftar ini offline.</div>';
+        }
+    }
+
+    async function loadDevs() {
+        const box = document.getElementById('devListDesktop');
+        const cnt = document.getElementById('devCounter');
+        const render = (devs) => {
+            cnt.textContent = devs.length + ' anggota';
+            box.innerHTML = devs.map(d => `
+                <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <img src="${esc(d.foto || d.gambarBase64 || '/icon-192.png')}" class="w-10 h-10 rounded-full object-cover bg-white border border-emerald-200 shrink-0" alt="">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">${esc(d.nama || 'Pengembang')}</p>
+                        <p class="text-[10px] font-semibold text-emerald-600 truncate">${esc(d.jabatan || d.kategori || 'Tim Platform')}</p>
+                    </div>
+                </div>`).join('');
+        };
+        try {
+            const p = getDocs(query(collection(db, "developers")));
+            const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(p, 4500) : p);
+            const devs = [];
+            snap.forEach(d => devs.push(d.data()));
+            if (window.ArgOffline && devs.length) window.ArgOffline.saveCache('home_devs', devs);
+            render(devs);
+        } catch (e) {
+            const saved = window.ArgOffline ? window.ArgOffline.loadCache('home_devs') : null;
+            if (Array.isArray(saved) && saved.length) render(saved);
+            else box.innerHTML = '<p class="text-xs text-slate-400">Tim pengembang tersedia saat online.</p>';
+        }
+    }
+
+    loadKategori('argumentasi', 'listTeks', 'bg-emerald-50 text-emerald-700 border border-emerald-200', 'Argumentasi');
+    loadKategori('artikel', 'listArtikel', 'bg-blue-50 text-blue-700 border border-blue-200', 'Artikel');
+    loadDevs();
+</script>
+</body>
+</html>

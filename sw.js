@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v12';
+const CACHE_NAME = 'arg-pwa-otomatis-v13';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -6,6 +6,12 @@ const BG_CHANNEL_NAME = 'arg_latihan_bg';
 const urlsToCache = [
     './',
     './manifest.json',
+    './offline.html',
+    './offline-core.js',
+    './desktop-router.js',
+    './desktop/',
+    './desktop/shell/desktop-shell.css',
+    './desktop/shell/desktop-shell.js',
     './animasi-menarik.gif',
     './icon-192.png',
     './icon-512.png',
@@ -14,24 +20,143 @@ const urlsToCache = [
     './xp-core.js',
     './glass.css',
     './arena-engine.js',
-    './tour-guide.js'
+    './tour-guide.js',
+    './assets/vendor/fa/css/all.min.css',
+    './assets/vendor/fa/webfonts/fa-solid-900.woff2',
+    './assets/vendor/fa/webfonts/fa-regular-400.woff2',
+    './assets/vendor/fa/webfonts/fa-brands-400.woff2',
+    './assets/identitas/card.png',
+    './assets/identitas/icon_nama.png',
+    './assets/identitas/icon_sekolah.png',
+    './assets/identitas/icon_tgl.png',
+    './assets/identitas/icon_setting.png',
+    './assets/identitas/icon_keluar.png',
+    './assets/identitas/icon_hapus.png',
+    './assets/mascot/Happy.png',
+    './assets/mascot/Oke.png',
+    './assets/mascot/Confused.png',
+    './assets/mascot/Annoyed.png',
+    './assets/mascot/Sad.png',
+    './assets/mascot/Sigh.png',
+    './assets/panduan/Buku-Panduan-Argumentasi-App.pdf',
+    './materi',
+    './arena',
+    './arena-fakta',
+    './arena-struktur',
+    './arena-logika',
+    './arena-debat',
+    './profil',
+    './rapor',
+    './hadiah',
+    './notifikasi',
+    './setting',
+    './panduan-aplikasi',
+    './teks',
+    './artikel',
+    './baca',
+    './latihan',
+    './handout',
+    './koleksi-flipbook',
+    './panduan',
+    './class',
+    './kreasi'
 ];
 
-// 1. Proses Install & Langsung Aktif (Skip Waiting)
+const CDN_HOSTS = [
+    'cdn.tailwindcss.com',
+    'cdnjs.cloudflare.com',
+    'fonts.googleapis.com',
+    'fonts.gstatic.com',
+    'cdn.jsdelivr.net',
+    'i.imgur.com',
+    'www.gstatic.com'
+];
+
+async function putCacheSafe(cache, req, res) {
+    if (!res || res.redirected) return;
+    if (res.status === 200 || res.type === 'opaque') {
+        try { await cache.put(req, res.clone()); } catch (_) {}
+    }
+}
+
+function isStaticOrCdn(url) {
+    if (CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) return true;
+    return /\.(css|js|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|pdf|json)$/i.test(url.pathname);
+}
+
+function fetchWithTimeout(req, ms) {
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+            if (!settled) { settled = true; reject(new Error('SW_NET_TIMEOUT')); }
+        }, ms);
+        fetch(req).then((res) => {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(res); }
+        }, (err) => {
+            if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+        });
+    });
+}
+
+async function matchCachedPage(req, url) {
+    const direct = await caches.match(req);
+    if (direct && !direct.redirected) return direct;
+
+    const noSearch = new URL(url.href);
+    noSearch.search = '';
+    const cachedNoSearch = await caches.match(noSearch.href);
+    if (cachedNoSearch && !cachedNoSearch.redirected) return cachedNoSearch;
+
+    if (noSearch.pathname === '/index.html' || noSearch.pathname.endsWith('/index.html')) {
+        const isDeskIdx = noSearch.pathname.startsWith('/desktop/');
+        const targetRoot = new URL(isDeskIdx ? './desktop/' : './', self.location.href);
+        const r = await caches.match(targetRoot.href);
+        if (r && !r.redirected) return r;
+    }
+
+    if (noSearch.pathname.endsWith('.html')) {
+        const cleanUrl = new URL(noSearch.href);
+        cleanUrl.pathname = cleanUrl.pathname.slice(0, -5);
+        const c = await caches.match(cleanUrl.href);
+        if (c && !c.redirected) return c;
+    } else {
+        const htmlUrl = new URL(noSearch.href);
+        htmlUrl.pathname = htmlUrl.pathname.replace(/\/$/, '') + '.html';
+        const c = await caches.match(htmlUrl.href);
+        if (c && !c.redirected) return c;
+    }
+
+    if (noSearch.pathname.startsWith('/desktop/') && noSearch.pathname !== '/desktop/' && noSearch.pathname !== '/desktop/index.html') {
+        const stripped = noSearch.pathname.slice('/desktop'.length);
+        const candidates = [stripped, stripped.replace(/\.html$/, ''), stripped.endsWith('.html') ? stripped : (stripped + '.html')];
+        for (const p of candidates) {
+            const u = new URL(p, self.location.origin);
+            const c = await caches.match(u.href);
+            if (c && !c.redirected) return c;
+        }
+    }
+
+    const offlinePage = await caches.match(new URL('./offline.html', self.location.href).href);
+    if (offlinePage && !offlinePage.redirected) return offlinePage;
+
+    const fallbackHome = await caches.match(new URL('./', self.location.href).href);
+    if (fallbackHome && !fallbackHome.redirected) return fallbackHome;
+
+    return null;
+}
+
+// 1. Proses Install & Precache Seluruh Aset Offline Inti
 self.addEventListener('install', (e) => {
     self.skipWaiting();
     e.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             return Promise.all(
-                urlsToCache.map((u) =>
-                    fetch(new Request(u, { cache: 'no-cache' }))
-                        .then((res) => {
-                            if (res && res.status === 200 && !res.redirected) {
-                                return cache.put(u, res);
-                            }
-                        })
-                        .catch(() => {})
-                )
+                urlsToCache.map((u) => {
+                    const reqUrl = new URL(u, self.location.href).href;
+                    return fetch(reqUrl, { cache: 'no-cache' })
+                        .then((res) => putCacheSafe(cache, reqUrl, res))
+                        .catch(() => {});
+                })
             );
         })
     );
@@ -52,10 +177,9 @@ self.addEventListener('activate', (e) => {
     );
 });
 
-// 3. Strategi "Network First, fallback to Cache" (Internet Dulu, Baru Memori)
-// PENTING: Gunakan fetch(e.request) langsung agar request navigasi (redirect: 'manual')
-// tidak pernah mengembalikan response dengan redirected === true pada Vercel cleanUrls (308),
-// yang menyebabkan Chrome menggagalkan navigasi dengan ERR_FAILED.
+// 3. Strategi Offline-First Cerdas:
+//    - Aset Statis & CDN: Stale-While-Revalidate (cepat & tetap jalan saat offline)
+//    - Navigasi HTML: Network (timeout 3.5 dtk untuk sinyal buruk) -> Cache -> offline.html
 self.addEventListener('fetch', (e) => {
     if (e.request.method !== 'GET') return;
 
@@ -64,6 +188,8 @@ self.addEventListener('fetch', (e) => {
         (url.protocol !== 'http:' && url.protocol !== 'https:') ||
         url.pathname.startsWith('/api/') ||
         url.hostname.includes('firestore.googleapis.com') ||
+        url.hostname.includes('identitytoolkit.googleapis.com') ||
+        url.hostname.includes('securetoken.googleapis.com') ||
         url.pathname === '/admin' ||
         url.pathname.startsWith('/admin/')
     ) {
@@ -74,40 +200,45 @@ self.addEventListener('fetch', (e) => {
         e.waitUntil(resumeLatihanQueueIfIdle());
     }
 
+    if (e.request.mode !== 'navigate' && isStaticOrCdn(url)) {
+        e.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(e.request);
+            const netPromise = fetch(e.request)
+                .then(async (res) => {
+                    await putCacheSafe(cache, e.request, res);
+                    return res;
+                })
+                .catch(() => null);
+
+            if (cached && !cached.redirected) {
+                if (e.waitUntil) e.waitUntil(netPromise);
+                return cached;
+            }
+            const netRes = await netPromise;
+            return netRes || Response.error();
+        })());
+        return;
+    }
+
     e.respondWith(
-        fetch(e.request)
+        fetchWithTimeout(e.request, e.request.mode === 'navigate' ? 3500 : 6000)
             .then((response) => {
-                if (response && response.status === 200 && !response.redirected) {
-                    const resClone = response.clone();
+                if (response && (response.status === 200 || response.type === 'opaque') && !response.redirected) {
                     caches.open(CACHE_NAME).then((cache) => {
-                        return cache.put(e.request, resClone);
+                        return putCacheSafe(cache, e.request, response);
                     }).catch(() => {});
                 }
                 return response;
             })
             .catch(async () => {
-                const cached = await caches.match(e.request);
-                if (cached && !cached.redirected) {
-                    return cached;
-                }
-
                 if (e.request.mode === 'navigate' && url.origin === self.location.origin) {
-                    if (url.pathname === '/index.html' || url.pathname.endsWith('/index.html')) {
-                        const rootUrl = new URL('./', self.location.href);
-                        const rootCached = await caches.match(rootUrl.href);
-                        if (rootCached && !rootCached.redirected) return rootCached;
-                    } else if (url.pathname.endsWith('.html')) {
-                        const cleanUrl = new URL(url.href);
-                        cleanUrl.pathname = cleanUrl.pathname.slice(0, -5);
-                        const cleanCached = await caches.match(cleanUrl.href);
-                        if (cleanCached && !cleanCached.redirected) return cleanCached;
-                    }
-
-                    const fallbackHome = await caches.match(new URL('./', self.location.href).href);
-                    if (fallbackHome && !fallbackHome.redirected) return fallbackHome;
+                    const page = await matchCachedPage(e.request, url);
+                    if (page) return page;
                 }
-
-                return (cached && !cached.redirected) ? cached : Response.error();
+                const cached = await caches.match(e.request);
+                if (cached && !cached.redirected) return cached;
+                return Response.error();
             })
     );
 });

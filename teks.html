@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Teks Argumentasi - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -659,19 +661,20 @@
         const db = getFirestore(app);
 
         async function fetchDataServer() {
+            const withTimeout = (p) => window.ArgOffline ? window.ArgOffline.withTimeout(p, 5000) : p;
             try {
                 // Menarik data Teks Argumentasi
                 let snap;
                 try {
                     const q = query(collection(db, "materials"), where("kategori", "==", "argumentasi"));
-                    snap = await getDocs(q);
+                    snap = await withTimeout(getDocs(q));
                     if (snap.empty) {
                         const qAll = query(collection(db, "materials"));
-                        snap = await getDocs(qAll);
+                        snap = await withTimeout(getDocs(qAll));
                     }
                 } catch (err) {
                     const qAll = query(collection(db, "materials"));
-                    snap = await getDocs(qAll);
+                    snap = await withTimeout(getDocs(qAll));
                 }
 
                 allDataTexts = [];
@@ -707,10 +710,26 @@
                     });
                 });
 
+                if (window.ArgOffline && allDataTexts.length) {
+                    window.ArgOffline.saveCache('teks_list', allDataTexts);
+                }
                 renderAllPanels();
 
             } catch (error) {
+                const cached = window.ArgOffline ? window.ArgOffline.loadCache('teks_list') : null;
+                if (Array.isArray(cached) && cached.length) {
+                    allDataTexts = cached;
+                    renderAllPanels();
+                    return;
+                }
                 console.error("Firebase Error:", error);
+                if (window.ArgOffline && !window.ArgOffline.isOnline()) {
+                    window.ArgOffline.showPopup({
+                        feature: 'Daftar Teks Argumentasi Baru',
+                        desc: 'Belum ada koleksi teks yang tersimpan di perangkat ini. Sambungkan ke internet sekali untuk menyimpan bacaan agar bisa diakses offline.',
+                        onRetry: fetchDataServer
+                    });
+                }
                 ['Terbaru', 'Populer', 'Terbaik'].forEach(p => {
                     const skel = document.getElementById('skel' + p);
                     const empty = document.getElementById('empty' + p);

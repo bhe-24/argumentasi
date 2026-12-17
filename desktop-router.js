@@ -1,0 +1,72 @@
+/* =========================================================================
+   desktop-router.js — Pemisahan Otomatis Opsi C: HP (/) vs Desktop (/desktop/)
+   - Dijalankan sinkron di <head> agar langsung terarah tanpa kedip & tanpa tombol manual
+   - Sistem data, Firebase, API, XP, dan fitur 100% sama; tampilan berdiri sendiri
+   ========================================================================= */
+(function (w, doc) {
+    'use strict';
+
+    try {
+        if (w.self !== w.top) return; // Abaikan di dalam iframe (mis. preview kelas)
+    } catch (e) { return; }
+
+    var path = (w.location && w.location.pathname) ? w.location.pathname : '/';
+    if (path === '/admin' || path.indexOf('/admin/') === 0) return;
+
+    function detectMobile() {
+        var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+            return true;
+        }
+        var width = w.innerWidth || (doc.documentElement && doc.documentElement.clientWidth) || (w.screen && w.screen.width) || 1280;
+        var coarse = false;
+        try {
+            coarse = !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches);
+        } catch (e) {}
+        if (coarse && width < 820) return true;
+        if (width < 820) return true;
+        return false;
+    }
+
+    var isMobile = detectMobile();
+    var inDesktop = path === '/desktop' || path.indexOf('/desktop/') === 0;
+    var search = w.location.search || '';
+    var hash = w.location.hash || '';
+
+    // 1. Desktop di rute root (HP) -> arahkan otomatis ke /desktop/...
+    if (!isMobile && !inDesktop) {
+        var dest = '/desktop' + (path === '/' ? '/' : (path.charAt(0) === '/' ? path : '/' + path)) + search + hash;
+        w.location.replace(dest);
+        return;
+    }
+
+    // 2. HP yang masuk ke rute /desktop/... -> kembalikan otomatis ke rute root HP
+    if (isMobile && inDesktop) {
+        var back = path.replace(/^\/desktop/, '') || '/';
+        w.location.replace(back + search + hash);
+        return;
+    }
+
+    // 3. Jika sedang di subhalaman /desktop/... (selain Beranda desktop/index.html),
+    //    pasang kelas & kerangka Desktop Widescreen Shell secara otomatis
+    var isDesktopHome = path === '/desktop' || path === '/desktop/' || path === '/desktop/index' || path === '/desktop/index.html';
+    if (inDesktop && !isDesktopHome) {
+        doc.documentElement.classList.add('arg-desktop-mode');
+
+        var css = doc.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/desktop/shell/desktop-shell.css';
+        doc.head.appendChild(css);
+
+        var js = doc.createElement('script');
+        js.src = '/desktop/shell/desktop-shell.js';
+        js.defer = true;
+        doc.head.appendChild(js);
+    }
+
+    w.ArgPlatform = {
+        mode: inDesktop ? 'desktop' : 'mobile',
+        isDesktop: inDesktop,
+        isMobile: !inDesktop
+    };
+})(window, document);

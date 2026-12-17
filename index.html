@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Beranda - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -2074,17 +2076,33 @@
         }
 
         async function muatKategori(kategori, el, cls, label, kosong, kosongPublish) {
-            const snap = await getDocs(query(collection(db, "materials"), where("kategori", "==", kategori), orderBy("createdAt", "desc"), limit(10)));
-            if (snap.empty) { el.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">${kosong}</p>`; return; }
-            let html = "", count = 0;
-            snap.forEach(d => {
-                const data = d.data();
-                if (data.status !== 'draft' && data.status !== 'dihapus' && count < MAX_ITEM) {
-                    html += renderHorizontalCard({ id: d.id, ...data }, cls, label);
-                    count++;
+            const cacheKey = 'home_' + kategori;
+            const withLimit = (p) => window.ArgOffline ? window.ArgOffline.withTimeout(p, 4500) : p;
+            try {
+                const snap = await withLimit(getDocs(query(collection(db, "materials"), where("kategori", "==", kategori), orderBy("createdAt", "desc"), limit(10))));
+                if (snap.empty) { el.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">${kosong}</p>`; return; }
+                let html = "", count = 0;
+                const cachedItems = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.status !== 'draft' && data.status !== 'dihapus' && count < MAX_ITEM) {
+                        const obj = { id: d.id, ...data };
+                        html += renderHorizontalCard(obj, cls, label);
+                        cachedItems.push({ id: d.id, judul: data.judul, deskripsiSingkat: data.deskripsiSingkat, cuplikan: data.cuplikan, ringkasan: data.ringkasan, coverImage: data.coverImage, gambarBase64: data.gambarBase64, kategori: data.kategori, waktuBaca: data.waktuBaca, tags: data.tags });
+                        count++;
+                    }
+                });
+                if (window.ArgOffline && cachedItems.length) window.ArgOffline.saveCache(cacheKey, cachedItems);
+                el.innerHTML = html || `<p class="text-xs text-center text-slate-400 py-4">${kosongPublish}</p>`;
+            } catch (err) {
+                const saved = window.ArgOffline ? window.ArgOffline.loadCache(cacheKey) : null;
+                if (Array.isArray(saved) && saved.length) {
+                    el.innerHTML = saved.slice(0, MAX_ITEM).map(item => renderHorizontalCard(item, cls, label)).join('') +
+                        `<p class="text-[10px] text-center text-emerald-600 font-semibold mt-1"><i class="fas fa-database mr-1"></i>Menampilkan data tersimpan offline</p>`;
+                    return;
                 }
-            });
-            el.innerHTML = html || `<p class="text-xs text-center text-slate-400 py-4">${kosongPublish}</p>`;
+                throw err;
+            }
         }
 
         async function fetchMateri() {
@@ -2095,7 +2113,7 @@
                 await muatKategori("artikel", listArtikel, "bg-blue-50 text-blue-600 border border-blue-100", "Artikel Berita", "Belum ada artikel berita.", "Belum ada artikel berita yang dipublikasikan.");
             } catch (error) {
                 console.error("Firebase Error:", error);
-                const errMsg = '<p class="text-xs text-center text-red-400 py-4">Gagal memuat data server.</p>';
+                const errMsg = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center"><p class="text-[11px] font-bold text-amber-800"><i class="fas fa-wifi mr-1"></i>Mode Offline</p><p class="text-[10px] text-amber-700 mt-0.5">Daftar baru belum tersimpan di perangkat. Sambungkan internet untuk memuat materi server.</p></div>`;
                 listTeks.innerHTML = errMsg; listArtikel.innerHTML = errMsg;
             }
         }
@@ -2147,18 +2165,14 @@
             const trackEl = document.getElementById('devSliderTrack');
             const dotsEl = document.getElementById('devDots');
             const counterEl = document.getElementById('devCounter');
-            try {
-                const snap = await getDocs(query(collection(db, "developers")));
-                if (snap.empty) {
+            const renderDevsList = (devs) => {
+                if (!devs.length) {
                     trackEl.innerHTML = `<div class="w-full flex-shrink-0 dev-card bg-white rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center">
                         <i class="fas fa-users-slash text-2xl text-slate-300 mb-2"></i>
                         <p class="text-[10px] text-slate-500 font-medium">Belum ada data pengembang yang ditambahkan.</p></div>`;
                     return;
                 }
-                const devs = [];
-                snap.forEach(d => devs.push(d.data()));
                 const total = devs.length;
-
                 trackEl.innerHTML = devs.map((d, i) => renderDevCard(d, i, total)).join('');
                 counterEl.textContent = total + ' anggota';
 
@@ -2186,10 +2200,23 @@
                         x0 = null; start();
                     }, { passive: true });
                 }
+            };
+            try {
+                const p = getDocs(query(collection(db, "developers")));
+                const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(p, 4500) : p);
+                const devs = [];
+                snap.forEach(d => devs.push(d.data()));
+                if (window.ArgOffline && devs.length) window.ArgOffline.saveCache('home_devs', devs);
+                renderDevsList(devs);
             } catch (error) {
+                const savedDevs = window.ArgOffline ? window.ArgOffline.loadCache('home_devs') : null;
+                if (Array.isArray(savedDevs) && savedDevs.length) {
+                    renderDevsList(savedDevs);
+                    return;
+                }
                 console.error("Firebase Dev Error:", error);
                 trackEl.innerHTML = `<div class="w-full flex-shrink-0 dev-card bg-white rounded-2xl border border-slate-200 flex items-center justify-center">
-                    <p class="text-[10px] text-red-400 font-medium">Gagal memuat tim pengembang.</p></div>`;
+                    <p class="text-[10px] text-amber-600 font-medium">Tim pengembang tersedia saat terhubung ke internet.</p></div>`;
             }
         }
 

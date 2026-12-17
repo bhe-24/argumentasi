@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Koleksi Handout - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -188,15 +190,31 @@ import { getFirestore, collection, getDocs } from "https://www.gstatic.com/fireb
 const db = getFirestore(initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6VfOE2RLVl0", projectId: "mading-cf676" }));
 try {
     // Tanpa orderBy agar dokumen tanpa createdAt tetap tampil; diurutkan di sisi klien.
-    const snap = await getDocs(collection(db, "handouts"));
+    const p = getDocs(collection(db, "handouts"));
+    const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(p, 5000) : p);
     const ms = t => t ? (t.toMillis ? t.toMillis() : new Date(t).getTime() || 0) : 0;
     const list = [];
     snap.forEach(d => { const v = d.data();
         if (!v.fileUrl || v.status === 'draft' || v.status === 'dihapus') return;
         list.push({ id: d.id, judul: v.judul || 'Handout Tanpa Judul', coverImage: v.coverImage || '', fileUrl: v.fileUrl, ukuranFile: v.ukuranFile || '', kategori: v.kategori || 'Bahan Ajar', halaman: v.halaman || '', deskripsi: v.deskripsi || '', t: ms(v.createdAt) }); });
     list.sort((a, b) => b.t - a.t);
+    if (window.ArgOffline && list.length) window.ArgOffline.saveCache('handouts_list', list);
     window.muatData(list);
-} catch (e) { console.error("Firebase Error:", e); window.galat('Terjadi gangguan jaringan saat memuat rak buku. Silakan muat ulang.'); }
+} catch (e) {
+    const cached = window.ArgOffline ? window.ArgOffline.loadCache('handouts_list') : null;
+    if (Array.isArray(cached) && cached.length) {
+        window.muatData(cached);
+    } else {
+        console.error("Firebase Error:", e);
+        if (window.ArgOffline && !window.ArgOffline.isOnline()) {
+            window.ArgOffline.showPopup({
+                feature: 'Daftar Handout & Buku PDF',
+                desc: 'Rak buku handout belum tersimpan di perangkat. Sambungkan internet sekali agar daftar handout dapat diakses offline.'
+            });
+        }
+        window.galat('Terjadi gangguan jaringan saat memuat rak buku. Silakan muat ulang.');
+    }
+}
 </script>
 </body>
 </html>

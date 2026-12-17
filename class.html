@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Gabung Ruang Kelas - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -227,6 +229,7 @@
         /* ---------- GABUNG KELAS ---------- */
         let sedangProses = false;
         async function verifikasiDanMasukKelas(kode) {
+            if (window.ArgOffline && !window.ArgOffline.requireOnline('Gabung Ruang Kelas Baru', 'Memverifikasi kode kelas dari guru membutuhkan koneksi internet aktif.')) return;
             if (sedangProses) return;
             sedangProses = true;
 

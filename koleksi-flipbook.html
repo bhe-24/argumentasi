@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Koleksi Flipbook - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -254,7 +256,8 @@ const db = getFirestore(initializeApp({ apiKey: "AIzaSyDpUWUIzPXIZN6rrNtsIqcL6Vf
 
 try {
     // Mengambil data dari koleksi "flipbooks"
-    const snap = await getDocs(collection(db, "flipbooks"));
+    const p = getDocs(collection(db, "flipbooks"));
+    const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(p, 5000) : p);
     const ms = t => t ? (t.toMillis ? t.toMillis() : new Date(t).getTime() || 0) : 0;
     const list = [];
     snap.forEach(d => { 
@@ -273,10 +276,22 @@ try {
         }); 
     });
     list.sort((a, b) => b.t - a.t); // Urutkan terbaru
+    if (window.ArgOffline && list.length) window.ArgOffline.saveCache('flipbooks_list', list);
     window.muatData(list);
-} catch (e) { 
-    console.error("Firebase Error:", e); 
-    window.galat('Terjadi gangguan jaringan saat memuat data. Silakan muat ulang.'); 
+} catch (e) {
+    const cached = window.ArgOffline ? window.ArgOffline.loadCache('flipbooks_list') : null;
+    if (Array.isArray(cached) && cached.length) {
+        window.muatData(cached);
+    } else {
+        console.error("Firebase Error:", e);
+        if (window.ArgOffline && !window.ArgOffline.isOnline()) {
+            window.ArgOffline.showPopup({
+                feature: 'Koleksi Flipbook Interaktif',
+                desc: 'Daftar flipbook belum tersimpan di perangkat. Sambungkan ke internet sekali untuk membukanya.'
+            });
+        }
+        window.galat('Terjadi gangguan jaringan saat memuat data. Silakan muat ulang.');
+    }
 }
 </script>
 </body>

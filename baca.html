@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script src="desktop-router.js"></script>
+    <script src="offline-core.js"></script>
     <title>Membaca Materi - Argumentasi</title>
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -303,6 +305,7 @@
 
         /* Bagikan: tautan lewat /api/share supaya WhatsApp menampilkan gambar cover + judul + cuplikan */
         window.bagikanKeWhatsApp = function() {
+            if (window.ArgOffline && !window.ArgOffline.requireOnline('Bagikan ke WhatsApp', 'Mengirim tautan bacaan ke WhatsApp membutuhkan koneksi internet aktif.')) return;
             const a = window.currentArticleData; 
             if (!a) return;
             
@@ -571,28 +574,27 @@
         async function fetchMateri() {
             const materiId = new URLSearchParams(window.location.search).get('id');
             if (!materiId) return showError("ID Teks/Artikel tidak valid.");
-            try {
-                const docRef = doc(db, "materials", materiId);
-                const snap = await getDoc(docRef);
-                if (!snap.exists() || snap.data().status === 'dihapus') return showError();
-                const data = snap.data();
+            const tampilkanDokumen = async (data, offlineMode) => {
                 window.currentArticleData = { id: materiId, ...data };
-
-                try { await updateDoc(docRef, { views: increment(1) }); document.getElementById('viewCountMateri').innerText = `${(data.views || 0) + 1}x`; }
-                catch (e) { document.getElementById('viewCountMateri').innerText = `${data.views || 1}x`; }
+                if (!offlineMode) {
+                    try { await updateDoc(doc(db, "materials", materiId), { views: increment(1) }); document.getElementById('viewCountMateri').innerText = `${(data.views || 0) + 1}x`; }
+                    catch (e) { document.getElementById('viewCountMateri').innerText = `${data.views || 1}x`; }
+                } else {
+                    document.getElementById('viewCountMateri').innerText = `${data.views || 1}x`;
+                }
 
                 document.getElementById('labelKategori').innerText = data.kategori === 'artikel' ? 'Artikel Berita' : 'Argumentasi';
                 document.getElementById('judulMateri').innerText = data.judul || "Tanpa Judul";
                 document.title = (data.judul || 'Materi') + ' - Argumentasi';
                 document.getElementById('penulisMateri').innerText = data.penulis || "Admin";
-                const d = data.createdAt ? (data.createdAt.toDate ? data.createdAt.toDate() : new Date(data.createdAt)) : new Date();
+                const createdMs = data.createdAtMs || (data.createdAt ? (data.createdAt.toDate ? data.createdAt.toDate().getTime() : new Date(data.createdAt).getTime()) : Date.now());
+                const d = new Date(createdMs || Date.now());
                 document.getElementById('tanggalMateri').innerText = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
                 const tags = Array.isArray(data.tags) ? data.tags.filter(t => String(t).trim()) : [];
                 document.getElementById('tagsContainer').innerHTML = tags.map(t => tagChip(t, false)).join('');
                 if (tags.length) document.getElementById('tagsBawah').innerHTML = tags.map(t => tagChip(t, true)).join('');
 
-                // Cari gambar materi terbaik: coverImage, gambarBase64, atau gambar pertama di dalam isi teks
                 const htmlIsi = data.isi || data.konten || '';
                 let imgFromContent = '';
                 const mImg = htmlIsi.match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -606,12 +608,11 @@
                     : isB64(data.coverImage) ? data.coverImage
                     : isB64(data.gambarBase64) ? data.gambarBase64
                     : isB64(imgFromContent) ? imgFromContent
-                    : data.coverImage || "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600";
+                    : data.coverImage || data.img || "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600";
 
                 document.getElementById('coverMateri').src = finalImg;
                 document.getElementById('sumberGambar').innerText = "Sumber Foto: " + ((data.sumberGambar || '').trim() || '-');
 
-                // Sinkronisasi meta tag Open Graph & Twitter Card dinamis
                 try {
                     const ogImgUrl = finalImg.startsWith('data:') ? `${window.location.origin}/api/share?id=${encodeURIComponent(materiId)}&img=1` : finalImg;
                     let metaOg = document.querySelector('meta[property="og:image"]');
@@ -641,8 +642,44 @@
 
                 bersihkanRingkasanLama();
                 muatRingkasanTersimpan(materiId);
-                await fetchRekomendasi(materiId, data.kategori, tags);
-            } catch (e) { console.error(e); showError("Gagal mengambil data ke server. Periksa jaringan Anda."); }
+                if (!offlineMode) {
+                    await fetchRekomendasi(materiId, data.kategori, tags);
+                } else {
+                    const box = document.getElementById('rekomendasiList');
+                    if (box) box.innerHTML = "<p class='text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5'><i class='fas fa-database mr-1'></i>Dibaca dari cache offline perangkat.</p>";
+                }
+            };
+
+            try {
+                const docRef = doc(db, "materials", materiId);
+                const snap = await (window.ArgOffline ? window.ArgOffline.withTimeout(getDoc(docRef), 4500) : getDoc(docRef));
+                if (!snap.exists() || snap.data().status === 'dihapus') return showError();
+                const data = snap.data();
+                if (window.ArgOffline) {
+                    const createdMs = data.createdAt ? (data.createdAt.toDate ? data.createdAt.toDate().getTime() : new Date(data.createdAt).getTime()) : Date.now();
+                    window.ArgOffline.saveCache('baca_' + materiId, { ...data, createdAtMs: createdMs });
+                }
+                await tampilkanDokumen(data, false);
+            } catch (e) {
+                let saved = window.ArgOffline ? window.ArgOffline.loadCache('baca_' + materiId) : null;
+                if (!saved && window.ArgOffline) {
+                    const lists = [].concat(window.ArgOffline.loadCache('teks_list') || [], window.ArgOffline.loadCache('artikel_list') || []);
+                    saved = lists.find(x => x && x.id === materiId) || null;
+                }
+                if (saved) {
+                    await tampilkanDokumen(saved, true);
+                    return;
+                }
+                console.error(e);
+                if (window.ArgOffline && !window.ArgOffline.isOnline()) {
+                    window.ArgOffline.showPopup({
+                        feature: 'Membuka Teks Baru dari Server',
+                        desc: 'Teks ini belum pernah disimpan di perangkat Anda. Hubungkan internet sekali untuk mengunduh bacaan ini.',
+                        onRetry: fetchMateri
+                    });
+                }
+                showError("Teks belum tersimpan offline. Periksa koneksi internet Anda lalu coba lagi.");
+            }
         }
 
         async function fetchRekomendasi(currentId, kategori, tags) {
@@ -693,6 +730,7 @@
         document.addEventListener('DOMContentLoaded', fetchMateri);
 
         window.prosesResumeRealAPI = async function() {
+            if (window.ArgOffline && !window.ArgOffline.requireOnline('Bedah Struktur & Ciri Teks AI', 'Analisis struktur kurawal otomatis diproses oleh server AI yang membutuhkan koneksi internet.')) return;
             const art = window.currentArticleData || {};
             const btn = document.getElementById('btnResume');
             btn.disabled = true; btn.classList.add('opacity-60');
