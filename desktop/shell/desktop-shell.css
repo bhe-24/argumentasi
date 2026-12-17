@@ -13,14 +13,14 @@
         overflow-x: clip;
     }
 
-    /* Sidebar Kiri Tetap 264px */
+    /* Sidebar Kiri Tetap 264px (di bawah modal overlay z-[90..99999]) */
     #argDesktopSidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
         width: 264px;
-        z-index: 9990;
+        z-index: 60;
         background: linear-gradient(180deg, #064e3b 0%, #056b4e 52%, #047857 100%);
         color: #ffffff;
         display: flex;
@@ -28,6 +28,14 @@
         border-right: 1px solid rgba(255, 255, 255, 0.14);
         box-shadow: 6px 0 28px rgba(6, 78, 59, 0.16);
         font-family: 'Poppins', 'Segoe UI', sans-serif;
+    }
+
+    html.arg-desktop-admin #argDesktopSidebar {
+        background: linear-gradient(180deg, #0f172a 0%, #11362e 52%, #064e3b 100%);
+    }
+
+    html.arg-desktop-guru #argDesktopSidebar {
+        background: linear-gradient(180deg, #064e3b 0%, #065f46 50%, #0f766e 100%);
     }
 
     #argDesktopSidebar .ds-brand {
@@ -72,8 +80,24 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 6px;
         font-size: 11px;
         font-weight: 800;
+    }
+    #argDesktopSidebar .ds-xp-top span#dsSidebarNama {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #argDesktopSidebar .ds-role-pill {
+        flex-shrink: 0;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(253, 230, 138, 0.2);
+        color: #fde68a;
+        border: 1px solid rgba(253, 230, 138, 0.35);
     }
     #argDesktopSidebar .ds-xp-top b { color: #fde68a; }
     #argDesktopSidebar .ds-xp-sub {
@@ -212,5 +236,184 @@
 
     html.arg-desktop-mode #viewer .pg {
         max-width: 820px;
+    }
+
+    /* Toast mengambang agar tetap terpusat di area kerja kanan sidebar */
+    html.arg-desktop-mode #toastContainer,
+    html.arg-desktop-mode #toast {
+        left: calc(50% + 132px) !important;
+    }
+
+    /* =====================================================================
+       DESKTOP PANEL ADMIN (/desktop/admin/*)
+       ===================================================================== */
+    html.arg-desktop-admin #sidebar {
+        display: none !important;
+    }
+    html.arg-desktop-admin body > div.flex-1.flex.flex-col {
+        margin-left: 264px !important;
+        width: calc(100% - 264px) !important;
+        height: 100vh !important;
+    }
+    html.arg-desktop-admin header button[onclick*="toggleSidebar"] {
+        display: none !important;
+    }
+
+    /* Auth Gate & Floating Action Bar Flipbook */
+    html.arg-desktop-admin #gate {
+        left: 264px !important;
+        width: calc(100% - 264px) !important;
+        justify-content: flex-start !important;
+    }
+    html.arg-desktop-admin #gate > div.max-w-md {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    html.arg-desktop-admin #bar.fixed.bottom-0.max-w-md {
+        left: 264px !important;
+        transform: none !important;
+        width: calc(100% - 264px) !important;
+        max-width: none !important;
+    }
+
+    /* Padding lega untuk Dashboard Admin */
+    html.arg-desktop-admin #viewContent > div.px-4,
+    html.arg-desktop-admin #viewSkeleton > div.px-4 {
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+    }
+
+    /* 5 Kartu Statistik Sejajar */
+    html.arg-desktop-admin .admin-stats-grid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    html.arg-desktop-admin .admin-stat-handout {
+        grid-column: span 1 !important;
+    }
+
+    /* 3 Grafik Analitik: Utama lebar penuh + 2 berdampingan */
+    html.arg-desktop-admin .admin-charts-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+    }
+    html.arg-desktop-admin .admin-charts-grid > * {
+        margin-top: 0 !important;
+    }
+    html.arg-desktop-admin .admin-chart-primary {
+        grid-column: span 2 !important;
+    }
+    html.arg-desktop-admin .admin-charts-grid canvas {
+        min-height: 220px;
+    }
+
+    /* Navigasi Utama Admin 5 Kolom + Banner Siaran Notifikasi Lebar Penuh */
+    html.arg-desktop-admin .admin-nav-grid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    html.arg-desktop-admin .admin-nav-wide {
+        grid-column: 1 / -1 !important;
+    }
+
+    /* Subhalaman Daftar & Koleksi Admin */
+    html.arg-desktop-admin #listContainer,
+    html.arg-desktop-admin #list,
+    html.arg-desktop-admin #tesList,
+    html.arg-desktop-admin #riwayatListContainer,
+    html.arg-desktop-admin #lib-list,
+    html.arg-desktop-admin #yt-list {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+        gap: 16px !important;
+    }
+    html.arg-desktop-admin #listContainer > *,
+    html.arg-desktop-admin #list > *,
+    html.arg-desktop-admin #tesList > *,
+    html.arg-desktop-admin #riwayatListContainer > *,
+    html.arg-desktop-admin #lib-list > *,
+    html.arg-desktop-admin #yt-list > * {
+        margin-top: 0 !important;
+    }
+
+    /* Halaman Formulir, Profil & Editor Admin Nyaman di Tengah */
+    html.arg-desktop-admin main:has(> div > form#materiForm),
+    html.arg-desktop-admin main:has(> div > form#developForm),
+    html.arg-desktop-admin main#main,
+    html.arg-desktop-admin #pane-upload,
+    html.arg-desktop-admin main#viewContent:has(#boxViewMode) {
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+    }
+    html.arg-desktop-admin div:has(> form#formNotifikasi) {
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+    }
+
+    /* =====================================================================
+       DESKTOP PANEL GURU (/desktop/guru/*)
+       ===================================================================== */
+    html.arg-desktop-guru body > .mobile-frame {
+        height: 100vh !important;
+        max-height: 100vh !important;
+        border: none !important;
+        border-radius: 0 !important;
+    }
+    html.arg-desktop-guru #panelGuru > div.px-4,
+    html.arg-desktop-guru #panelGuru > section.px-4 {
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+    }
+    html.arg-desktop-guru .guru-stats-grid {
+        gap: 16px !important;
+    }
+    html.arg-desktop-guru .guru-menu-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    html.arg-desktop-guru .guru-menu-cta {
+        grid-column: 1 / -1 !important;
+    }
+    html.arg-desktop-guru #activeClassesGrid,
+    html.arg-desktop-guru #archivedClassesGrid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+        gap: 16px !important;
+    }
+
+    /* Halaman Editor Level, Buat Kelas, Preview & Profil Guru */
+    html.arg-desktop-guru #mainContainer > div,
+    html.arg-desktop-guru .swipe-panel > div,
+    html.arg-desktop-guru main:has(> #skeletonState) > div,
+    html.arg-desktop-guru main#viewContent > div.px-4 {
+        max-width: 1040px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+    }
+}
+
+@media (min-width: 820px) and (max-width: 1180px) {
+    html.arg-desktop-admin .admin-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    html.arg-desktop-admin .admin-nav-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+    html.arg-desktop-admin .admin-charts-grid {
+        grid-template-columns: 1fr !important;
+    }
+    html.arg-desktop-admin .admin-chart-primary {
+        grid-column: span 1 !important;
     }
 }

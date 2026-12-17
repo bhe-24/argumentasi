@@ -11,7 +11,6 @@
     } catch (e) { return; }
 
     var path = (w.location && w.location.pathname) ? w.location.pathname : '/';
-    if (path === '/admin' || path.indexOf('/admin/') === 0) return;
 
     function detectMobile() {
         var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
@@ -48,7 +47,11 @@
 
     // 1. Desktop di rute root (HP) -> arahkan otomatis ke /desktop/...
     if (!isMobile && !inDesktop) {
-        var dest = '/desktop' + (path === '/' ? '/' : (path.charAt(0) === '/' ? path : '/' + path)) + search + hash;
+        var mappedPath = path === '/' ? '/' : (path.charAt(0) === '/' ? path : '/' + path);
+        if (mappedPath === '/admin' || mappedPath === '/guru' || mappedPath === '/kreasi') {
+            mappedPath += '/';
+        }
+        var dest = '/desktop' + mappedPath + search + hash;
         w.location.replace(dest);
         return;
     }
@@ -60,11 +63,21 @@
         return;
     }
 
+    // 2b. Normalisasi trailing slash akar sub-panel desktop agar tautan relatif konsisten
+    if (inDesktop && (path === '/desktop/admin' || path === '/desktop/guru' || path === '/desktop/kreasi')) {
+        w.location.replace(path + '/' + search + hash);
+        return;
+    }
+
     // 3. Jika sedang di subhalaman /desktop/... (selain Beranda desktop/index.html),
     //    pasang kelas & kerangka Desktop Widescreen Shell secara otomatis
     var isDesktopHome = path === '/desktop' || path === '/desktop/' || path === '/desktop/index' || path === '/desktop/index.html';
+    var isAdmin = path === '/desktop/admin' || path.indexOf('/desktop/admin/') === 0;
+    var isGuru = path === '/desktop/guru' || path.indexOf('/desktop/guru/') === 0;
     if (inDesktop && !isDesktopHome) {
         doc.documentElement.classList.add('arg-desktop-mode');
+        if (isAdmin) doc.documentElement.classList.add('arg-desktop-admin');
+        if (isGuru) doc.documentElement.classList.add('arg-desktop-guru');
 
         var css = doc.createElement('link');
         css.rel = 'stylesheet';
@@ -79,6 +92,7 @@
 
     w.ArgPlatform = {
         mode: inDesktop ? 'desktop' : 'mobile',
+        role: isAdmin ? 'admin' : (isGuru ? 'guru' : 'student'),
         isDesktop: inDesktop,
         isMobile: !inDesktop
     };

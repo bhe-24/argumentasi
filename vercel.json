@@ -22,6 +22,14 @@
     { "source": "/desktop/kreasi/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/desktop/kelas/assets/(.*)", "destination": "/assets/$1" },
 
+    { "source": "/desktop/admin/admin/(.*)", "destination": "/admin/$1" },
+    { "source": "/desktop/admin/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/desktop/admin", "destination": "/admin" },
+    { "source": "/desktop/admin/", "destination": "/admin" },
+    { "source": "/desktop/admin/([^/.]+)\\.html", "destination": "/admin/$1" },
+    { "source": "/desktop/admin/([^/.]+)", "destination": "/admin/$1" },
+    { "source": "/desktop/admin/([^/]+\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|json|pdf|woff2))", "destination": "/$1" },
+
     { "source": "/desktop/guru", "destination": "/guru" },
     { "source": "/desktop/guru/", "destination": "/guru" },
     { "source": "/desktop/guru/([^/.]+)\\.html", "destination": "/guru/$1" },

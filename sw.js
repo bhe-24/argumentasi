@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v14';
+const CACHE_NAME = 'arg-pwa-otomatis-v15';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -191,7 +191,9 @@ self.addEventListener('fetch', (e) => {
         url.hostname.includes('identitytoolkit.googleapis.com') ||
         url.hostname.includes('securetoken.googleapis.com') ||
         url.pathname === '/admin' ||
-        url.pathname.startsWith('/admin/')
+        url.pathname.startsWith('/admin/') ||
+        url.pathname === '/desktop/admin' ||
+        url.pathname.startsWith('/desktop/admin/')
     ) {
         return;
     }
