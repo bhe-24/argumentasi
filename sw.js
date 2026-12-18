@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arg-pwa-otomatis-v17';
+const CACHE_NAME = 'arg-pwa-otomatis-v18';
 const LATIHAN_DB = 'latihan-db';
 const LATIHAN_STORE = 'kv';
 const BG_CHANNEL_NAME = 'arg_latihan_bg';
@@ -19,6 +19,7 @@ const urlsToCache = [
     './notifikasi.js',
     './xp-core.js',
     './glass.css',
+    './arena-bank.js',
     './arena-engine.js',
     './tour-guide.js',
     './assets/vendor/fa/css/all.min.css',

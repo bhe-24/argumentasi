@@ -2318,15 +2318,28 @@ KELUARAN: HANYA JSON valid:
 /* =========================================================================
    10. HANDLER: PAKET SOAL OTOMATIS 4 CABANG ARENA ARGUMEN
    Menarik data dari Teks Argumentasi Pilihan, Artikel Berita, dan Handout
-   secara paralel lalu meracik soal segar untuk 4 cabang Arena di belakang layar.
+   secara paralel dengan rotasi batchSeed & excludeTitles agar selalu segar.
    ========================================================================= */
+function arenaDetHash(str) {
+    let h = 2166136261;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
 async function ambilSumberLintasBidang() {
+    if (LATIHAN_CACHE.arenaSumber && Date.now() - LATIHAN_CACHE.arenaSumber.ts < 15 * 60 * 1000) {
+        return LATIHAN_CACHE.arenaSumber.items;
+    }
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 5000);
+    const timer = setTimeout(() => ac.abort(), 5500);
     try {
         const [rMat, rHan] = await Promise.all([
-            fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/materials?pageSize=24&key=${WEB_API_KEY}`, { signal: ac.signal }).catch(() => null),
-            fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/handouts?pageSize=12&key=${WEB_API_KEY}`, { signal: ac.signal }).catch(() => null)
+            fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/materials?pageSize=50&key=${WEB_API_KEY}`, { signal: ac.signal }).catch(() => null),
+            fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/handouts?pageSize=20&key=${WEB_API_KEY}`, { signal: ac.signal }).catch(() => null)
         ]);
         const sumber = [];
         if (rMat && rMat.ok) {
@@ -2340,10 +2353,9 @@ async function ambilSumberLintasBidang() {
                 const judul = clSpace(v('judul'), 95);
                 const plain = (v('isi') || v('konten') || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
                 if (!judul || plain.length < 90) continue;
-                const sents = plain.split(/(?<=[.!?])\s+/).filter(s => s.length >= 24);
-                const kutip = clSpace(sents.slice(0, 3).join(' '), 280);
-                sumber.push({ bidang: kat === 'artikel' ? 'Artikel Berita' : 'Teks Argumentasi Pilihan', judul, kutipan: kutip });
-                if (sumber.length >= 9) break;
+                const sents = plain.split(/(?<=[.!?])\s+/).map(s => clSpace(s, 220)).filter(s => s.length >= 26);
+                if (!sents.length) continue;
+                sumber.push({ bidang: kat === 'artikel' ? 'Artikel Berita' : 'Teks Argumentasi Pilihan', judul, sents });
             }
         }
         if (rHan && rHan.ok) {
@@ -2354,155 +2366,156 @@ async function ambilSumberLintasBidang() {
                 const st = v('status').toLowerCase();
                 if (st === 'draft' || st === 'dihapus') continue;
                 const judul = clSpace(v('judul'), 95);
-                const desk = clSpace(v('deskripsi') || v('ringkasan'), 220);
+                const desk = clSpace(v('deskripsi') || v('ringkasan'), 240);
                 if (!judul) continue;
-                sumber.push({ bidang: 'Handout Buku', judul, kutipan: desk || judul });
-                if (sumber.length >= 13) break;
+                sumber.push({ bidang: 'Handout Buku', judul, sents: [desk || judul] });
             }
+        }
+        if (sumber.length) {
+            LATIHAN_CACHE.arenaSumber = { ts: Date.now(), items: sumber };
         }
         return sumber;
     } catch (e) {
-        return [];
+        return (LATIHAN_CACHE.arenaSumber && LATIHAN_CACHE.arenaSumber.items) || [];
     } finally {
         clearTimeout(timer);
     }
 }
 
-function bangunArenaFallback(sumber) {
-    const srcJudul = (i) => (sumber[i % Math.max(sumber.length, 1)] && sumber[i % sumber.length].judul) || 'Materi Argumentasi';
-    return {
-        fakta: [
-            { t: 'Teks argumentasi yang sahih selalu menyertakan data atau fakta yang dapat diperiksa kebenarannya.', j: 'fakta', pen: 'Pernyataan ini sesuai kaidah baku penulisan teks argumentasi.', src: srcJudul(0) },
-            { t: 'Menurut pendapat saya, membaca buku cetak selalu jauh lebih seru daripada membaca artikel digital.', j: 'opini', pen: 'Frasa "menurut pendapat saya" dan "lebih seru" bersifat subjektif.', src: srcJudul(1) },
-            { t: 'Struktur teks argumentasi tersusun atas pernyataan pendapat (tesis), rangkaian argumen, dan penegasan ulang.', j: 'fakta', pen: 'Susunan tiga bagian ini merupakan ciri struktural objektif teks argumentasi.', src: srcJudul(2) },
-            { t: 'Seharusnya setiap pelajar diwajibkan mengikuti lomba debat minimal dua kali dalam satu semester.', j: 'opini', pen: 'Kata "seharusnya" menunjukkan usulan atau penilaian pribadi.', src: srcJudul(3) }
-        ],
-        struktur: [
-            { t: 'Pemanfaatan transportasi publik ramah lingkungan perlu menjadi prioritas utama di kawasan pelajar.', j: 'tesis', pen: 'Memperkenalkan isu utama sekaligus menyatakan posisi penulis di awal teks.', src: srcJudul(0) },
-            { t: 'Penggunaan bus sekolah terpadu terbukti mengurangi kepadatan kendaraan bermotor serta menekan emisi gas buang.', j: 'argumen', pen: 'Memberikan alasan logis dan dampak nyata untuk memperkuat tesis.', src: srcJudul(1) },
-            { t: 'Oleh karena itu, kerja sama sekolah, siswa, dan pemerintah daerah sangat dibutuhkan untuk mewujudkannya.', j: 'kesimpulan', pen: 'Konjungsi "Oleh karena itu" menegaskan kembali simpulan akhir.', src: srcJudul(2) }
-        ],
-        logika: [
-            { t: 'Dua teman sebangkuku tidak menyukai diskusi kelompok, jadi semua siswa di sekolah ini pasti membenci diskusi.', j: 0, pen: 'Menarik simpulan menyeluruh dari sampel sangat kecil disebut generalisasi tergesa-gesa.', src: srcJudul(0) },
-            { t: 'Usulanmu tentang pengelolaan sampah sekolah tidak perlu dipertimbangkan karena kemarin kamu datang terlambat.', j: 1, pen: 'Menyerang pribadi pembicara alih-alih isi argumennya disebut serangan pribadi (ad hominem).', src: srcJudul(1) },
-            { t: 'Semua orang mengikuti tren tantangan itu, jadi pasti kegiatan tersebut aman dan bermanfaat bagi semua pelajar.', j: 4, pen: 'Menganggap benar sesuatu hanya karena ramai diikuti disebut ikut-ikutan (bandwagon).', src: srcJudul(2) }
-        ],
-        debat: [
-            {
-                konteks: 'Diskusi OSIS membahas pembatasan penggunaan gawai saat jam istirahat di sekolah.',
-                klaim: 'Melarang gawai di jam istirahat tidak ada gunanya karena siswa tetap bisa membuka ponsel di luar sekolah.',
-                opsi: [
-                    'Pembatasan di jam istirahat justru memberi jeda layar 30 menit agar siswa berinteraksi langsung dan fokus belajar meningkat.',
-                    'Kamu bicara begitu karena kamu sendiri kecanduan bermain gim di ponsel setiap hari.',
-                    'Semua aturan sekolah memang tidak pernah ada yang benar-benar dipatuhi siswa.',
-                    'Kalau begitu lebih baik seluruh pelajaran juga tidak usah memakai buku catatan.'
-                ],
-                j: 0,
-                pen: 'Sanggahan terbaik menjawab inti klaim secara santun dengan manfaat konkret, tanpa menyerang pribadi.',
-                src: srcJudul(0)
-            },
-            {
-                konteks: 'Forum literasi kelas menanggapi program wajib baca 15 menit sebelum pelajaran dimulai.',
-                klaim: 'Membaca 15 menit terlalu singkat sehingga tidak akan berpengaruh pada kemampuan menulis siswa.',
-                opsi: [
-                    'Jika dilakukan rutin 5 hari seminggu, 15 menit setara lebih dari 50 jam membaca per tahun yang memperkaya kosakata dan struktur argumen.',
-                    'Orang yang menolak program membaca berarti tidak peduli pada masa depan bangsa.',
-                    'Program ini harus jalan terus tanpa perlu mendengarkan keberatan siapa pun.',
-                    'Kalau tidak suka membaca, lebih baik tidak usah ikut pelajaran Bahasa Indonesia.'
-                ],
-                j: 0,
-                pen: 'Menjawab keberatan lawan menggunakan perhitungan logis yang terukur dan nada yang santun.',
-                src: srcJudul(1)
-            }
-        ]
-    };
+function pilihSumberTerrotasi(semuaSumber, batchSeed, excludeTitles) {
+    const excl = new Set((excludeTitles || []).map(x => String(x || '').trim().toLowerCase()).filter(Boolean));
+    const fresh = [];
+    const old = [];
+    for (const s of semuaSumber) {
+        if (excl.has(String(s.judul || '').trim().toLowerCase())) old.push(s);
+        else fresh.push(s);
+    }
+    const sortBySeed = (arr, salt) => arr
+        .map(s => ({ s, key: arenaDetHash(`${batchSeed}:${salt}:${s.judul}`) }))
+        .sort((a, b) => a.key - b.key)
+        .map(x => x.s);
+
+    const dipilih = sortBySeed(fresh, 'f').concat(sortBySeed(old, 'o')).slice(0, 9);
+    return dipilih.map((s, idx) => {
+        const len = s.sents.length;
+        const start = len > 3 ? (arenaDetHash(`${batchSeed}:${s.judul}`) % Math.max(1, len - 2)) : 0;
+        const kutipan = clSpace(s.sents.slice(start, start + 3).join(' '), 280);
+        return { idx: idx + 1, bidang: s.bidang, judul: s.judul, kutipan };
+    });
 }
 
 async function handleArenaPack(body = {}) {
     const force = Boolean(body.force);
-    if (!force && LATIHAN_CACHE.arenaPack && Date.now() - LATIHAN_CACHE.arenaPack.ts < 6 * 3600 * 1000) {
-        return { ...LATIHAN_CACHE.arenaPack.data, cached: true };
+    const batchSeed = Math.abs(parseInt(body.batchSeed, 10) || Math.floor(Date.now() / (30 * 60 * 1000))) % 1000000;
+    const excludeTitles = Array.isArray(body.excludeTitles) ? body.excludeTitles.slice(0, 24) : [];
+
+    if (!(LATIHAN_CACHE.arenaBatches instanceof Map)) LATIHAN_CACHE.arenaBatches = new Map();
+    if (!(LATIHAN_CACHE.inFlightArenaMap instanceof Map)) LATIHAN_CACHE.inFlightArenaMap = new Map();
+
+    const exclSig = excludeTitles.slice(0, 6).map(x => String(x || '').slice(0, 18)).join('|');
+    const batchKey = `${batchSeed}:${arenaDetHash(exclSig) % 10000}`;
+
+    const cached = LATIHAN_CACHE.arenaBatches.get(batchKey);
+    if (!force && cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+        return { ...cached.data, cached: true };
     }
-    if (!force && LATIHAN_CACHE.inFlightArena) {
-        return await LATIHAN_CACHE.inFlightArena;
+    if (!force && LATIHAN_CACHE.inFlightArenaMap.has(batchKey)) {
+        return await LATIHAN_CACHE.inFlightArenaMap.get(batchKey);
     }
 
     const job = (async () => {
-        const sumber = await ambilSumberLintasBidang();
-        const ringkasSumber = sumber.slice(0, 8).map((s, i) => `[${i + 1}] (${s.bidang}) ${s.judul}: ${s.kutipan}`).join('\n');
-        const prompt = `Kamu guru Bahasa Indonesia kreatif penyusun soal permainan edukatif "Arena Argumen" untuk siswa SMP/SMA.
-Bahan lintas bidang dari aplikasi (Teks Argumentasi Pilihan, Artikel Berita, dan Handout):
-${ringkasSumber || 'Topik literasi, lingkungan, pendidikan digital, transportasi publik, dan teks argumentasi SMA/SMP.'}
+        const semuaSumber = await ambilSumberLintasBidang();
+        const terpilih = pilihSumberTerrotasi(semuaSumber, batchSeed, excludeTitles);
+        const ringkasSumber = terpilih.map(s => `[${s.idx}] (${s.bidang}) ${s.judul}: ${s.kutipan}`).join('\n');
+        const hindariTxt = excludeTitles.length
+            ? `\nHINDARI mengulang sudut pandang yang persis sama dengan topik lama berikut jika ada sumber lain: ${excludeTitles.slice(0, 10).join(', ')}.`
+            : '';
 
-TUGAS: Buat paket soal SEGAR, EKSPRESIF, dan APLIKATIF berbasis topik nyata di atas untuk 4 cabang permainan (masing-masing 6 soal):
-1. "fakta": 6 kalimat (3 "fakta" terverifikasi, 3 "opini" subjektif). Field: {"t":"kalimat","j":"fakta|opini","pen":"penjelasan 1 kalimat","src":"judul sumber singkat"}
-2. "struktur": 6 kalimat (2 "tesis", 2 "argumen", 2 "kesimpulan"). Field: {"t":"kalimat","j":"tesis|argumen|kesimpulan","pen":"penjelasan 1 kalimat","src":"judul sumber singkat"}
-3. "logika": 6 kutipan sesat pikir debat nyata. "j" angka integer 0-8 sesuai indeks:
+        const prompt = `Kamu guru Bahasa Indonesia kreatif penyusun soal permainan edukatif "Arena Argumen" (Batch #${batchSeed}) untuk siswa SMP/SMA.
+Bahan lintas bidang segar dari aplikasi (Teks Argumentasi Pilihan, Artikel Berita, dan Handout):
+${ringkasSumber || 'Topik literasi, lingkungan, pendidikan digital, transportasi publik, dan teks argumentasi SMA/SMP.'}${hindariTxt}
+
+TUGAS: Buat paket soal BARU, BERAGAM, EKSPRESIF, dan APLIKATIF berbasis topik nyata di atas untuk 4 cabang permainan (masing-masing tepat 8 soal unik dan TIDAK meniru klise buku teks umum):
+1. "fakta": 8 kalimat (4 "fakta" terverifikasi dengan rincian spesifik, 4 "opini" bernuansa subjektif alami). Field: {"t":"kalimat","j":"fakta|opini","pen":"penjelasan 1 kalimat","src":"judul sumber singkat"}
+2. "struktur": 8 kalimat (berimbang antara "tesis", "argumen", "kesimpulan"). Field: {"t":"kalimat","j":"tesis|argumen|kesimpulan","pen":"penjelasan 1 kalimat","src":"judul sumber singkat"}
+3. "logika": 8 kutipan sesat pikir debat nyata. "j" angka integer 0-8 sesuai indeks:
    0=Generalisasi tergesa-gesa, 1=Serangan pribadi (ad hominem), 2=Lereng licin, 3=Dilema palsu, 4=Ikut-ikutan (bandwagon), 5=Sebab-akibat keliru, 6=Dari ketidaktahuan, 7=Orang-orangan sawah (straw man), 8=Otoritas tidak relevan.
    Field: {"t":"kutipan debat","j":0,"pen":"penjelasan 1 kalimat","src":"judul sumber singkat"}
-4. "debat": 6 skenario Duel Tanggapan. Siswa membaca "konteks" & "klaim" lawan lalu memilih 1 dari 4 "opsi" sanggahan paling logis, kuat buktinya, dan santun ("j" integer 0-3, acak posisinya jangan selalu 0).
+4. "debat": 8 skenario Duel Tanggapan. Siswa membaca "konteks" & "klaim" lawan lalu memilih 1 dari 4 "opsi" sanggahan paling logis, kuat buktinya, dan santun ("j" integer 0-3, acak posisinya jangan selalu 0).
    Field: {"konteks":"situasi singkat","klaim":"klaim lawan","opsi":["","","",""],"j":1,"pen":"alasan pilihan terbaik","src":"judul sumber singkat"}
 
 Keluaran HANYA JSON valid murni tanpa markdown:
 {"fakta":[...],"struktur":[...],"logika":[...],"debat":[...]}`;
 
-        const fb = bangunArenaFallback(sumber);
-        let pack = fb;
-        let modelUsed = 'fallback/lokal';
+        let pack = null;
+        let modelUsed = 'bank-10k-lokal';
+        let aiAvailable = false;
 
         try {
             const { data, model } = await callAIJsonSmart({
                 systemPrompt: 'Kamu pembuat paket soal game edukasi Teks Argumentasi berbahasa Indonesia. Balas HANYA JSON valid murni.',
                 userPrompt: prompt,
-                temperature: 0.5,
-                maxTokens: 3200,
+                temperature: 0.65,
+                maxTokens: 3600,
                 timeoutMs: 18000
             });
             modelUsed = model || 'ai';
             const cleanFakta = (Array.isArray(data.fakta) ? data.fakta : [])
-                .map(x => ({ t: clSpace(x && x.t, 220), j: String(x && x.j || '').toLowerCase() === 'opini' ? 'opini' : 'fakta', pen: clSpace(x && x.pen, 180), src: clSpace(x && x.src, 60) }))
+                .map(x => ({ t: clSpace(x && x.t, 240), j: String(x && x.j || '').toLowerCase() === 'opini' ? 'opini' : 'fakta', pen: clSpace(x && x.pen, 200), src: clSpace(x && x.src, 60) }))
                 .filter(x => x.t.length >= 20 && x.pen.length >= 10);
             const cleanStruktur = (Array.isArray(data.struktur) ? data.struktur : [])
                 .map(x => {
                     const raw = String(x && x.j || '').toLowerCase();
-                    const j = raw.includes('tesis') ? 'tesis' : raw.includes('simp') ? 'kesimpulan' : 'argumen';
-                    return { t: clSpace(x && x.t, 220), j, pen: clSpace(x && x.pen, 180), src: clSpace(x && x.src, 60) };
+                    const j = raw.includes('tesis') ? 'tesis' : (raw.includes('simp') ? 'kesimpulan' : 'argumen');
+                    return { t: clSpace(x && x.t, 240), j, pen: clSpace(x && x.pen, 200), src: clSpace(x && x.src, 60) };
                 }).filter(x => x.t.length >= 20 && x.pen.length >= 10);
             const cleanLogika = (Array.isArray(data.logika) ? data.logika : [])
-                .map(x => ({ t: clSpace(x && x.t, 240), j: Math.max(0, Math.min(8, parseInt(x && x.j, 10) || 0)), pen: clSpace(x && x.pen, 180), src: clSpace(x && x.src, 60) }))
+                .map(x => ({ t: clSpace(x && x.t, 240), j: Math.max(0, Math.min(8, parseInt(x && x.j, 10) || 0)), pen: clSpace(x && x.pen, 200), src: clSpace(x && x.src, 60) }))
                 .filter(x => x.t.length >= 20 && x.pen.length >= 10);
             const cleanDebat = (Array.isArray(data.debat) ? data.debat : [])
                 .map(x => {
-                    const opsi = Array.isArray(x && x.opsi) ? x.opsi.map(o => clSpace(o, 210)).filter(Boolean) : [];
+                    const opsi = Array.isArray(x && x.opsi) ? x.opsi.map(o => clSpace(o, 220)).filter(Boolean) : [];
                     const j = parseInt(x && x.j, 10);
-                    return { konteks: clSpace(x && x.konteks, 160), klaim: clSpace(x && x.klaim, 220), opsi: opsi.slice(0, 4), j: (j >= 0 && j < 4) ? j : 0, pen: clSpace(x && x.pen, 180), src: clSpace(x && x.src, 60) };
+                    return { konteks: clSpace(x && x.konteks, 160), klaim: clSpace(x && x.klaim, 220), opsi: opsi.slice(0, 4), j: (j >= 0 && j < 4) ? j : 0, pen: clSpace(x && x.pen, 200), src: clSpace(x && x.src, 60) };
                 }).filter(x => x.klaim.length >= 20 && x.opsi.length === 4 && x.pen.length >= 10);
 
-            pack = {
-                fakta: cleanFakta.length >= 4 ? cleanFakta : fb.fakta,
-                struktur: cleanStruktur.length >= 4 ? cleanStruktur : fb.struktur,
-                logika: cleanLogika.length >= 4 ? cleanLogika : fb.logika,
-                debat: cleanDebat.length >= 3 ? cleanDebat : fb.debat
-            };
+            if (cleanFakta.length >= 4 || cleanStruktur.length >= 4 || cleanLogika.length >= 4 || cleanDebat.length >= 3) {
+                pack = {
+                    fakta: cleanFakta,
+                    struktur: cleanStruktur,
+                    logika: cleanLogika,
+                    debat: cleanDebat
+                };
+                aiAvailable = true;
+            }
         } catch (e) {
-            console.warn('Arena pack pakai fallback lokal:', e.message);
+            console.warn('Arena pack AI tidak tersedia, menggunakan bank 10.000 soal lokal:', e.message);
         }
 
         const result = {
             pack,
-            sumber: sumber.slice(0, 6).map(s => ({ bidang: s.bidang, judul: s.judul })),
+            isFallback: !aiAvailable,
+            aiAvailable,
+            batchSeed,
+            sumber: terpilih.slice(0, 6).map(s => ({ bidang: s.bidang, judul: s.judul })),
             model: modelUsed,
             generatedAt: Date.now()
         };
-        LATIHAN_CACHE.arenaPack = { ts: Date.now(), data: result };
+
+        if (aiAvailable) {
+            LATIHAN_CACHE.arenaBatches.set(batchKey, { ts: Date.now(), data: result });
+            if (LATIHAN_CACHE.arenaBatches.size > 6) {
+                LATIHAN_CACHE.arenaBatches.delete(LATIHAN_CACHE.arenaBatches.keys().next().value);
+            }
+        }
         return result;
     })();
 
-    LATIHAN_CACHE.inFlightArena = job;
+    LATIHAN_CACHE.inFlightArenaMap.set(batchKey, job);
     try {
         return await job;
     } finally {
-        LATIHAN_CACHE.inFlightArena = null;
+        LATIHAN_CACHE.inFlightArenaMap.delete(batchKey);
     }
 }
 

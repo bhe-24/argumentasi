@@ -11,9 +11,11 @@
     'use strict';
 
     var AI_PACK_KEY = 'arg_arena_ai_pack_v1';
+    var AI_POOL_KEY = 'arg_arena_ai_pool_v2';
     var BEST_KEY = 'arg_arena_best_v1';
     var LOG_KEY = 'arg_grafik_nilaiku_log_v1';
     var RONDE = 10, NYAWA = 3;
+    var inFlightAiSync = false;
 
     var FALASI = [
         'Generalisasi tergesa-gesa',
@@ -216,8 +218,39 @@
     function predikat(n) { return n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : 'D'; }
     var NAMA_PRED = { A: 'Sangat Baik', B: 'Baik', C: 'Cukup', D: 'Perlu Latihan' };
 
-    /* ---- SINKRONISASI AI LATAR BELAKANG (TANPA MEMBLOKIR LAYAR) ---- */
+    /* ---- ANTRIAN AI SEGAR NON-REPEATING + BANK 10.000 SOAL ANTI-ULANG ---- */
+    function sigOf(item) {
+        if (w.ArenaBank && w.ArenaBank.normalizeSig) return w.ArenaBank.normalizeSig(item);
+        var raw = typeof item === 'string' ? item : (item && (item.t || item.klaim)) || '';
+        return String(raw).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 96);
+    }
+
+    function bacaPoolAi() {
+        var def = { seed: Math.floor(Math.random() * 900000) + 100000, lastSyncTs: 0, sumber: [], usedTitles: [], pool: { fakta: [], struktur: [], logika: [], debat: [] } };
+        try {
+            var raw = JSON.parse(localStorage.getItem(AI_POOL_KEY) || 'null');
+            if (raw && raw.pool) {
+                def.seed = raw.seed || def.seed;
+                def.lastSyncTs = raw.lastSyncTs || 0;
+                def.sumber = Array.isArray(raw.sumber) ? raw.sumber : [];
+                def.usedTitles = Array.isArray(raw.usedTitles) ? raw.usedTitles : [];
+                ['fakta', 'struktur', 'logika', 'debat'].forEach(function (m) {
+                    def.pool[m] = Array.isArray(raw.pool[m]) ? raw.pool[m] : [];
+                });
+            }
+        } catch (e) {}
+        return def;
+    }
+
+    function simpanPoolAi(p) {
+        try { localStorage.setItem(AI_POOL_KEY, JSON.stringify(p)); } catch (e) {}
+    }
+
     function bacaPackAi() {
+        var p = bacaPoolAi();
+        if (p.sumber.length || ['fakta', 'struktur', 'logika', 'debat'].some(function (m) { return p.pool[m].length > 0; })) {
+            return { sumber: p.sumber, pack: p.pool, ts: p.lastSyncTs };
+        }
         try {
             var raw = JSON.parse(localStorage.getItem(AI_PACK_KEY) || 'null');
             if (raw && raw.pack) return raw;
@@ -225,48 +258,164 @@
         return null;
     }
 
-    function segarkanPackAiLatar(cb) {
+    function perluSyncAi(p, focusMode) {
+        var modes = focusMode ? [focusMode] : ['fakta', 'struktur', 'logika', 'debat'];
+        var stokMenipis = modes.some(function (m) { return (p.pool[m] || []).length < 4; });
+        var kadaluarsa = !p.lastSyncTs || (Date.now() - p.lastSyncTs > 12 * 3600 * 1000);
+        return stokMenipis || kadaluarsa;
+    }
+
+    function segarkanPackAiLatar(cb, opts) {
+        opts = opts || {};
         try {
-            var cache = bacaPackAi();
-            var today = (w.ArgXP && ArgXP.hariIni) ? ArgXP.hariIni() : new Date().toISOString().slice(0, 10);
-            if (cache && cache.date === today && cache.pack) {
-                if (cb) cb(cache);
+            var p = bacaPoolAi();
+            if (!opts.force && !perluSyncAi(p, opts.mode)) {
+                if (cb) cb(p);
                 return;
             }
-            if (sessionStorage.getItem('arg_arena_fetching')) return;
-            sessionStorage.setItem('arg_arena_fetching', '1');
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                if (cb) cb(p);
+                return;
+            }
+            if (inFlightAiSync) return;
+            inFlightAiSync = true;
+
+            var nextSeed = opts.nextSeed ? ((Number(p.seed) || 100000) + 1 + Math.floor(Math.random() * 97)) : (Number(p.seed) || 100000);
             fetch('/api/central', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'arena_pack' })
+                body: JSON.stringify({
+                    action: 'arena_pack',
+                    force: Boolean(opts.force),
+                    batchSeed: nextSeed,
+                    excludeTitles: p.usedTitles || []
+                })
             }).then(function (r) { return r.ok ? r.json() : null; })
               .then(function (d) {
-                  if (d && d.pack) {
-                      var obj = { date: today, ts: Date.now(), sumber: d.sumber || [], pack: d.pack };
-                      localStorage.setItem(AI_PACK_KEY, JSON.stringify(obj));
-                      if (cb) cb(obj);
+                  if (!d) return;
+                  var cur = bacaPoolAi();
+                  cur.seed = nextSeed;
+                  if (Array.isArray(d.sumber) && d.sumber.length) {
+                      cur.sumber = d.sumber;
+                      d.sumber.forEach(function (s) {
+                          if (s && s.judul && cur.usedTitles.indexOf(s.judul) === -1) cur.usedTitles.push(s.judul);
+                      });
+                      if (cur.usedTitles.length > 24) cur.usedTitles = cur.usedTitles.slice(cur.usedTitles.length - 24);
                   }
-              }).catch(function () {}).finally(function () {
-                  try { sessionStorage.removeItem('arg_arena_fetching'); } catch (_) {}
+                  if (d.pack && !d.isFallback) {
+                      cur.lastSyncTs = Date.now();
+                      ['fakta', 'struktur', 'logika', 'debat'].forEach(function (m) {
+                          var incoming = Array.isArray(d.pack[m]) ? d.pack[m] : [];
+                          var qMap = {};
+                          cur.pool[m].forEach(function (x) { qMap[sigOf(x)] = true; });
+                          incoming.forEach(function (item) {
+                              var sg = sigOf(item);
+                              if (!sg || qMap[sg]) return;
+                              if (w.ArenaBank && w.ArenaBank.isAiSeen && w.ArenaBank.isAiSeen(sg)) return;
+                              qMap[sg] = true;
+                              var copy = Object.assign({}, item, { asal: 'ai', sig: sg, uid: 'ai_' + m + '_' + sg.slice(0, 14) });
+                              cur.pool[m].push(copy);
+                          });
+                          if (cur.pool[m].length > 24) cur.pool[m] = cur.pool[m].slice(cur.pool[m].length - 24);
+                      });
+                  }
+                  simpanPoolAi(cur);
+                  if (cb) cb(cur, d);
+              }).catch(function () {
+                  if (cb) cb(bacaPoolAi(), null);
+              }).finally(function () {
+                  inFlightAiSync = false;
               });
-        } catch (e) {}
+        } catch (e) {
+            inFlightAiSync = false;
+        }
+    }
+
+    function ambilSoalRonde(modeKey, count) {
+        count = count || RONDE;
+        var p = bacaPoolAi();
+        var aiQueue = p.pool[modeKey] || [];
+        var aiPicked = [];
+        var maxAiPerRonde = Math.min(3, count);
+
+        while (aiQueue.length && aiPicked.length < maxAiPerRonde) {
+            var cand = aiQueue.shift();
+            var sg = (cand && cand.sig) || sigOf(cand);
+            if (!sg) continue;
+            if (w.ArenaBank && w.ArenaBank.isAiSeen && w.ArenaBank.isAiSeen(sg)) continue;
+            if (w.ArenaBank && w.ArenaBank.markAiSeen) w.ArenaBank.markAiSeen(sg);
+            cand.asal = 'ai';
+            aiPicked.push(cand);
+        }
+        p.pool[modeKey] = aiQueue;
+        simpanPoolAi(p);
+
+        var sisaNeed = count - aiPicked.length;
+        var bankPicked = [];
+        if (w.ArenaBank && w.ArenaBank.takeUnique) {
+            bankPicked = w.ArenaBank.takeUnique(modeKey, sisaNeed);
+        } else {
+            bankPicked = acak(BANK[modeKey] || []).slice(0, sisaNeed).map(function (q, idx) {
+                return Object.assign({}, q, { asal: 'bank', nomor: idx + 1 });
+            });
+        }
+
+        // Hindari bentrok kalimat antara AI & bank dalam ronde yang sama
+        var usedSig = {};
+        aiPicked.forEach(function (q) { usedSig[sigOf(q)] = true; });
+        var finalList = aiPicked.slice();
+        bankPicked.forEach(function (q) {
+            var sg = sigOf(q);
+            if (!usedSig[sg]) {
+                usedSig[sg] = true;
+                finalList.push(q);
+            }
+        });
+        if (finalList.length < count && w.ArenaBank && w.ArenaBank.takeUnique) {
+            var extra = w.ArenaBank.takeUnique(modeKey, count - finalList.length);
+            extra.forEach(function (q) { finalList.push(q); });
+        }
+
+        // Jika stok AI segar untuk cabang ini mulai menipis (< 4), tarik batch rotasi baru di latar belakang
+        if (aiQueue.length < 4) {
+            segarkanPackAiLatar(null, { force: false, nextSeed: true, mode: modeKey });
+        }
+
+        return acak(finalList).slice(0, count);
     }
 
     function gabungBank(modeKey) {
-        var base = BANK[modeKey] || [];
-        var ai = bacaPackAi();
-        var aiList = (ai && ai.pack && Array.isArray(ai.pack[modeKey])) ? ai.pack[modeKey] : [];
-        if (!aiList.length) return base.slice();
-        // Prioritaskan soal segar dari AI lintas bidang lalu lengkapi dengan bank lokal hingga >= 10 soal unik
+        var p = bacaPoolAi();
+        var aiList = p.pool[modeKey] || [];
+        var sampleBank = [];
+        if (w.ArenaBank && w.ArenaBank.getQuestionByIndex) {
+            var st = w.ArenaBank.getStats(modeKey);
+            for (var i = 0; i < 12; i++) {
+                sampleBank.push(w.ArenaBank.getQuestionByIndex(modeKey, (st.cursor + i) % w.ArenaBank.PER_BRANCH));
+            }
+        } else {
+            sampleBank = BANK[modeKey] || [];
+        }
         var seen = {};
         var merged = [];
-        aiList.concat(base).forEach(function (item) {
-            var sig = String(item.t || item.klaim || '').toLowerCase().slice(0, 48);
+        aiList.concat(sampleBank).forEach(function (item) {
+            var sig = sigOf(item);
             if (!sig || seen[sig]) return;
             seen[sig] = true;
             merged.push(item);
         });
         return merged;
+    }
+
+    function getBankStats(modeKey) {
+        var p = bacaPoolAi();
+        var aiCount = modeKey ? (p.pool[modeKey] || []).length : ['fakta', 'struktur', 'logika', 'debat'].reduce(function (a, k) { return a + (p.pool[k] || []).length; }, 0);
+        if (w.ArenaBank && w.ArenaBank.getStats) {
+            var st = w.ArenaBank.getStats(modeKey);
+            st.aiQueueCount = aiCount;
+            return st;
+        }
+        return { cursor: 0, perBranch: 2500, totalBank: 10000, cycle: 1, seenTotalAll: 0, seenAiCount: 0, aiQueueCount: aiCount };
     }
 
     /* ---- AUDIO & HAPTIK ---- */
@@ -361,13 +510,27 @@
                         '<div class="glass rounded-2xl p-2.5 text-center"><p id="stKuota" class="font-black text-lg text-amber-600 leading-none">300</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Kuota XP/Hari</p></div>' +
                         '<div class="glass rounded-2xl p-2.5 text-center"><p class="font-black text-lg text-emerald-600 leading-none">' + M.waktu + ' dtk</p><p class="text-[8.5px] font-semibold text-slate-500 mt-1">Waktu/Soal</p></div>' +
                     '</div>' +
-                    '<div class="bg-white rounded-2xl border border-slate-200 p-3.5 rise">' +
-                        '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-                            '<p class="text-[11px] font-extrabold text-slate-800"><i class="fas fa-lightbulb text-amber-500 mr-1"></i>Strategi Maskot</p>' +
-                            '<span id="aiSyncPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fas fa-sparkles mr-1"></i>Sinkron AI Lintas Bidang</span>' +
+                    '<div class="bg-white rounded-2xl border border-slate-200 p-3.5 rise space-y-2.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<p class="text-[11px] font-extrabold text-slate-800"><i class="fas fa-database text-emerald-600 mr-1"></i>Bank 10.000 Soal Anti-Ulang</p>' +
+                            '<span id="aiSyncPill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fas fa-sparkles mr-1"></i><span id="aiQueueBadge">AI Siap</span></span>' +
                         '</div>' +
-                        '<p class="text-[11px] text-slate-600 leading-relaxed">' + esc(M.tip) + '</p>' +
-                        '<p id="aiSumberTxt" class="text-[9.5px] text-slate-400 mt-2">Sumber: Teks Argumentasi Pilihan, Artikel Berita &amp; Handout</p>' +
+                        '<div>' +
+                            '<div class="flex items-center justify-between text-[10px] text-slate-600 mb-1">' +
+                                '<span>Terjawab unik: <strong id="bankProgTxt" class="text-slate-900">0 / 2.500</strong></span>' +
+                                '<span id="bankCycTxt" class="font-bold text-emerald-700">Putaran #1</span>' +
+                            '</div>' +
+                            '<div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="bankProgBar" class="h-full rounded-full transition-all duration-300" style="width:0%;background:' + M.aksen + '"></div></div>' +
+                            '<p class="text-[9.5px] text-slate-400 mt-1">Rasio anti-ulang <strong class="text-slate-600">1:10.000</strong> — soal yang sudah dijawab tidak diulang hingga satu siklus tuntas.</p>' +
+                        '</div>' +
+                        '<div class="pt-2 border-t border-slate-100 flex items-start justify-between gap-2">' +
+                            '<div class="min-w-0">' +
+                                '<p class="text-[10.5px] font-bold text-slate-700"><i class="fas fa-lightbulb text-amber-500 mr-1"></i>Strategi Maskot</p>' +
+                                '<p class="text-[10.5px] text-slate-500 leading-relaxed mt-0.5">' + esc(M.tip) + '</p>' +
+                                '<p id="aiSumberTxt" class="text-[9px] text-slate-400 mt-1 truncate">Sumber AI: Teks Pilihan, Artikel Berita &amp; Handout</p>' +
+                            '</div>' +
+                            '<button id="btnSyncAi" type="button" title="Tarik batch soal AI segar baru" class="shrink-0 text-[9.5px] font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95 flex items-center gap-1"><i class="fas fa-arrows-rotate"></i> Segarkan</button>' +
+                        '</div>' +
                     '</div>' +
                     '<button id="btnMulai" type="button" class="shine w-full text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2" style="background:' + M.warna + '"><i class="fas fa-play"></i> Mulai Ronde (10 Soal)</button>' +
                     '<div class="pt-1"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Cabang Arena Lainnya</p><div class="grid grid-cols-3 gap-2">' + lainnya + '</div></div>' +
@@ -445,6 +608,13 @@
             if ($('hdXp')) $('hdXp').textContent = fmt(w.ArgXP ? ArgXP.total() : 0);
             if ($('stBest')) $('stBest').textContent = b[modeKey] || 0;
             if ($('stKuota')) $('stKuota').textContent = fmt(w.ArgXP ? ArgXP.sisaKuotaGame() : 300);
+            var st = getBankStats(modeKey);
+            if ($('bankProgTxt')) $('bankProgTxt').textContent = fmt(st.cursor) + ' / ' + fmt(st.perBranch);
+            if ($('bankCycTxt')) $('bankCycTxt').textContent = 'Putaran #' + (st.cycle || 1);
+            if ($('bankProgBar')) $('bankProgBar').style.width = Math.min(100, Math.max(2, Math.round((st.cursor / Math.max(1, st.perBranch)) * 100))) + '%';
+            if ($('aiQueueBadge')) {
+                $('aiQueueBadge').textContent = st.aiQueueCount > 0 ? (st.aiQueueCount + ' AI Segar Siap') : 'Bank 10K Aktif';
+            }
             var ai = bacaPackAi();
             if (ai && ai.sumber && ai.sumber.length && $('aiSumberTxt')) {
                 $('aiSumberTxt').textContent = 'Sumber AI aktif: ' + ai.sumber.slice(0, 3).map(function (x) { return x.judul; }).join(' • ');
@@ -516,9 +686,13 @@
             setLiveMascot(G.combo >= 2 ? 'Happy.png' : 'Oke.png', G.combo >= 2 ? 'Keren! Pertahankan kombomu!' : (q.src ? 'Diambil dari: ' + q.src : 'Baca baik-baik sebelum menjawab ya!'));
 
             var st = $('stage'), html = '';
+            var provChip = q.asal === 'ai'
+                ? '<span class="inline-flex items-center gap-1 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full mb-1.5"><i class="fas fa-sparkles"></i>AI Segar</span>'
+                : '<span class="inline-flex items-center gap-1 text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full mb-1.5"><i class="fas fa-layer-group"></i>Soal #' + (q.nomor || (G.i + 1)) + ' / 2.500</span>';
             if (modeKey === 'fakta') {
                 html = '<p class="text-[10.5px] font-bold text-slate-500 mb-2 text-center">Geser kiri <span class="text-rose-500">Opini</span> / kanan <span class="text-emerald-600">Fakta</span>, atau ketuk tombol</p>' +
-                    '<div id="kartu" class="card-q glass rounded-3xl p-5 text-center glass-pop mx-1 relative" style="background:rgba(255,255,255,.9);min-height:160px;display:flex;align-items:center;justify-content:center">' +
+                    '<div id="kartu" class="card-q glass rounded-3xl p-5 pt-9 text-center glass-pop mx-1 relative" style="background:rgba(255,255,255,.9);min-height:168px;display:flex;align-items:center;justify-content:center">' +
+                        '<span class="absolute top-3 left-1/2 -translate-x-1/2 text-[9px] font-bold px-2 py-0.5 rounded-full ' + (q.asal === 'ai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200') + '">' + (q.asal === 'ai' ? '✨ AI Segar' : 'Bank #' + (q.nomor || (G.i + 1)) + '/2.500') + '</span>' +
                         '<span id="tagKiri" class="absolute top-3 left-3 text-[10px] font-black text-rose-500 border-2 border-rose-400 rounded-lg px-2 py-0.5 opacity-0">OPINI</span>' +
                         '<span id="tagKanan" class="absolute top-3 right-3 text-[10px] font-black text-emerald-600 border-2 border-emerald-500 rounded-lg px-2 py-0.5 opacity-0">FAKTA</span>' +
                         '<p class="text-[14.5px] font-bold text-slate-800 leading-relaxed">' + esc(q.t) + '</p>' +
@@ -529,7 +703,10 @@
                     '</div>';
             } else if (modeKey === 'struktur') {
                 html = '<div class="glass rounded-3xl p-4 mb-3 glass-pop" style="background:rgba(255,255,255,.88)">' +
-                        '<p class="text-[10px] uppercase tracking-widest font-bold text-sky-600 mb-1.5"><i class="fas fa-quote-left mr-1"></i>Penggalan Teks</p>' +
+                        '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+                            '<p class="text-[10px] uppercase tracking-widest font-bold text-sky-600"><i class="fas fa-quote-left mr-1"></i>Penggalan Teks</p>' +
+                            provChip +
+                        '</div>' +
                         '<p class="text-[14px] font-semibold text-slate-800 leading-relaxed">' + esc(q.t) + '</p>' +
                     '</div>' +
                     '<p class="text-[11px] font-bold text-slate-500 mb-2 text-center">Kalimat ini masuk bagian struktur…</p>' +
@@ -540,7 +717,10 @@
                     '</div>';
             } else if (modeKey === 'logika') {
                 html = '<div class="glass rounded-3xl p-4 mb-3 glass-pop" style="background:rgba(255,255,255,.88)">' +
-                        '<p class="text-[10px] uppercase tracking-widest font-bold text-amber-600 mb-1.5"><i class="fas fa-comments mr-1"></i>Kasus Debat</p>' +
+                        '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+                            '<p class="text-[10px] uppercase tracking-widest font-bold text-amber-600"><i class="fas fa-comments mr-1"></i>Kasus Debat</p>' +
+                            provChip +
+                        '</div>' +
                         '<p class="text-[13.5px] font-semibold text-slate-800 leading-relaxed">“' + esc(q.t) + '”</p>' +
                     '</div>' +
                     '<p class="text-[11px] font-bold text-slate-500 mb-2 text-center">Kesalahan logika apa yang terjadi?</p>' +
@@ -551,7 +731,10 @@
                     '</div>';
             } else {
                 html = '<div class="glass rounded-3xl p-3.5 mb-2.5 glass-pop" style="background:rgba(255,255,255,.9)">' +
-                        '<p class="text-[9.5px] uppercase tracking-wider font-extrabold text-rose-600 mb-1"><i class="fas fa-bullhorn mr-1"></i>' + esc(q.konteks || 'Situasi Debat') + '</p>' +
+                        '<div class="flex items-center justify-between gap-2 mb-1">' +
+                            '<p class="text-[9.5px] uppercase tracking-wider font-extrabold text-rose-600 truncate"><i class="fas fa-bullhorn mr-1"></i>' + esc(q.konteks || 'Situasi Debat') + '</p>' +
+                            provChip +
+                        '</div>' +
                         '<p class="text-[13px] font-bold text-slate-800 leading-relaxed">“' + esc(q.klaim) + '”</p>' +
                     '</div>' +
                     '<p class="text-[10.5px] font-bold text-slate-500 mb-1.5 text-center">Pilih tanggapan paling logis &amp; santun:</p>' +
@@ -613,17 +796,17 @@
         }
 
         function mulaiRonde() {
-            var pool = gabungBank(modeKey);
-            var soal = acak(pool).slice(0, Math.min(RONDE, pool.length)).map(function (q) {
+            var pool = ambilSoalRonde(modeKey, RONDE);
+            var soal = pool.map(function (q) {
                 if (modeKey === 'logika') {
                     var salah = acak(FALASI.map(function (_, idx) { return idx; }).filter(function (idx) { return idx !== q.j; })).slice(0, 3);
                     var idxList = acak([q.j].concat(salah));
-                    return { t: q.t, pen: q.pen, src: q.src, opsi: idxList.map(function (idx) { return FALASI[idx]; }), j: idxList.indexOf(q.j) };
+                    return { t: q.t, pen: q.pen, src: q.src, uid: q.uid, nomor: q.nomor, asal: q.asal, opsi: idxList.map(function (idx) { return FALASI[idx]; }), j: idxList.indexOf(q.j) };
                 }
                 if (modeKey === 'debat') {
                     var pasangan = q.opsi.map(function (teks, idx) { return { teks: teks, benar: idx === q.j }; });
                     var acakOpsi = acak(pasangan);
-                    return { konteks: q.konteks, klaim: q.klaim, pen: q.pen, src: q.src, opsi: acakOpsi.map(function (x) { return x.teks; }), j: acakOpsi.findIndex(function (x) { return x.benar; }) };
+                    return { konteks: q.konteks, klaim: q.klaim, pen: q.pen, src: q.src, uid: q.uid, nomor: q.nomor, asal: q.asal, opsi: acakOpsi.map(function (x) { return x.teks; }), j: acakOpsi.findIndex(function (x) { return x.benar; }) };
                 }
                 return q;
             });
@@ -710,6 +893,18 @@
             $('btnSuara').innerHTML = '<i class="fas ' + (suara ? 'fa-volume-high' : 'fa-volume-xmark') + '"></i>';
             if (suara) bunyi(660, 0.1);
         });
+        if ($('btnSyncAi')) {
+            $('btnSyncAi').addEventListener('click', function () {
+                var btn = $('btnSyncAi');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Memuat...';
+                segarkanPackAiLatar(function () {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-arrows-rotate"></i> Segarkan';
+                    segarkanInfoIntro();
+                }, { force: true, nextSeed: true, mode: modeKey });
+            });
+        }
         document.addEventListener('keydown', function (e) {
             if (!G || $('scrPlay').classList.contains('hidden')) return;
             if (G.kunci) { if (e.key === 'Enter' || e.key === ' ') { G.i++; soalBerikut(); } return; }
@@ -721,12 +916,12 @@
         w.addEventListener('beforeunload', function () { clearInterval(timerId); });
 
         // Expose untuk uji otomatis & debug
-        w.ArenaCtrl = { mulai: mulaiRonde, jawab: jawab, lanjut: function () { if (G && G.kunci) { G.i++; soalBerikut(); } } };
+        w.ArenaCtrl = { mulai: mulaiRonde, jawab: jawab, lanjut: function () { if (G && G.kunci) { G.i++; soalBerikut(); } }, stats: function () { return getBankStats(modeKey); } };
 
         segarkanInfoIntro();
         tampil('scrIntro');
-        segarkanPackAiLatar(function () { segarkanInfoIntro(); });
+        segarkanPackAiLatar(function () { segarkanInfoIntro(); }, { mode: modeKey });
     }
 
-    w.ArenaEngine = { MODES: MODES, initBranch: initBranch, segarkanPackAiLatar: segarkanPackAiLatar, gabungBank: gabungBank };
+    w.ArenaEngine = { MODES: MODES, initBranch: initBranch, segarkanPackAiLatar: segarkanPackAiLatar, gabungBank: gabungBank, ambilSoalRonde: ambilSoalRonde, getBankStats: getBankStats };
 })(window);

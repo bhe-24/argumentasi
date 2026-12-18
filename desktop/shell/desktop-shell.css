@@ -219,6 +219,10 @@
         gap: 14px !important;
     }
 
+    html.arg-desktop-mode #rekomendasiList {
+        align-items: start !important;
+    }
+
     html.arg-desktop-mode #kartu {
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         gap: 14px !important;

@@ -49,7 +49,7 @@
                 <div class="w-9 h-9 rounded-xl bg-amber-400 text-amber-900 flex items-center justify-center"><i class="fas fa-bolt"></i></div>
                 <div>
                     <p class="text-[11px] font-extrabold text-slate-800 leading-tight">Kuota XP Arena Hari Ini</p>
-                    <p class="text-[10px] text-slate-500"><span id="kuotaTxt">300</span> XP tersisa • tercatat otomatis di Rapor</p>
+                    <p class="text-[10px] text-slate-500"><span id="kuotaTxt">300</span> XP tersisa • <span id="lobbyBankTxt">Bank 10.000 Soal (1:10.000)</span></p>
                 </div>
             </div>
             <a href="rapor.html" class="text-[10px] font-bold text-brand-green shrink-0">Rapor <i class="fas fa-chevron-right text-[8px]"></i></a>
@@ -65,16 +65,23 @@
 </div>
 
 <script src="xp-core.js"></script>
+<script src="arena-bank.js"></script>
 <script src="arena-engine.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var f = ArgXP.fmt || String;
     document.getElementById('hdXp').textContent = f(ArgXP.total());
     document.getElementById('kuotaTxt').textContent = f(ArgXP.sisaKuotaGame());
+    var stats = window.ArenaBank ? ArenaBank.getStats() : null;
+    if (stats && document.getElementById('lobbyBankTxt')) {
+        document.getElementById('lobbyBankTxt').textContent = f(stats.seenTotalAll) + ' / 10.000 soal unik (Anti-Ulang)';
+    }
     var best = {}; try { best = JSON.parse(localStorage.getItem('arg_arena_best_v1') || '{}') || {}; } catch (e) {}
     var keys = ['fakta', 'struktur', 'logika', 'debat'];
     document.getElementById('branchList').innerHTML = keys.map(function (k, i) {
         var m = ArenaEngine.MODES[k];
+        var pm = stats && stats.perMode && stats.perMode[k];
+        var progTxt = pm ? (f(pm.cursor) + '/2.500') : '2.500 Soal';
         return '<a href="' + m.file + '" class="rise block rounded-3xl p-4 text-white shadow-lg active:scale-[.98] transition relative overflow-hidden" style="background:' + m.warna + ';animation-delay:' + (i * 80) + 'ms">' +
             '<div class="absolute -right-5 -bottom-5 text-[88px] opacity-15"><i class="fas ' + m.ikon + '"></i></div>' +
             '<div class="relative z-10 flex items-start gap-3">' +
@@ -83,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<p class="font-extrabold text-[15px] leading-tight">' + m.nama + '</p>' +
                     '<p class="text-[10.5px] text-white/90 mt-0.5 leading-snug">' + m.ket + '</p>' +
                     '<div class="flex flex-wrap gap-1.5 mt-2">' +
-                        '<span class="text-[9px] font-bold bg-white/25 rounded-full px-2 py-0.5">' + m.sub + '</span>' +
+                        '<span class="text-[9px] font-bold bg-white/25 rounded-full px-2 py-0.5">' + progTxt + ' Anti-Ulang</span>' +
                         '<span class="text-[9px] font-bold bg-black/20 rounded-full px-2 py-0.5"><i class="fas fa-trophy text-amber-300 mr-1"></i>Terbaik ' + (best[k] || 0) + '</span>' +
                     '</div>' +
                 '</div>' +

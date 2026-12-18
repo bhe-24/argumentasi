@@ -266,7 +266,7 @@
                     <h3 class="font-bold text-slate-800 text-sm">Mungkin Anda Suka</h3>
                     <p id="rekomInfo" class="text-[10px] text-slate-400 mt-0.5 mb-3"></p>
                     <div id="rekomendasiList" class="flex flex-col gap-3">
-                        <div class="flex gap-3 bg-white p-3 rounded-xl shadow-sm border border-slate-100 animate-pulse"><div class="w-16 h-16 bg-slate-200 rounded-lg shrink-0"></div><div class="flex-1 py-1"><div class="h-3 bg-slate-200 w-16 mb-2"></div><div class="h-3 bg-slate-200 w-full mb-1"></div><div class="h-3 bg-slate-200 w-3/4"></div></div></div>
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80 animate-pulse"><div class="w-24 h-24 bg-slate-200 rounded-xl shrink-0"></div><div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5 py-0.5"><div class="h-3 bg-slate-200 w-20 rounded"></div><div class="h-3.5 bg-slate-200 w-full rounded"></div><div class="h-3.5 bg-slate-200 w-3/4 rounded"></div><div class="h-3 bg-slate-200 w-24 rounded mt-1"></div></div></div>
                     </div>
                 </div>
             </main>
@@ -710,17 +710,20 @@
                 box.innerHTML = daftar.map(({ id, data: d, cocok }) => {
                     const img = d.coverImage || d.gambarBase64 || "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=300";
                     const art = d.kategori === 'artikel';
-                    const chips = (d.tags || []).slice(0, 3).map(t => `<span class="text-[8px] px-1.5 py-0.5 rounded border ${cocok.includes(t) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold' : 'bg-slate-50 text-slate-400 border-slate-100'}">#${esc(t)}</span>`).join('');
+                    const chips = (d.tags || []).slice(0, 2).map(t => `<span class="text-[8.5px] px-1.5 py-0.5 rounded-md border ${cocok.includes(t) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold' : 'bg-slate-50 text-slate-500 border-slate-200'}">#${esc(t)}</span>`).join('');
                     return `
-                    <a href="baca.html?id=${id}" class="flex gap-3 bg-white p-3 rounded-xl shadow-sm border border-slate-100 hover:border-brand-green transition-colors active:scale-[0.98]">
-                        <img src="${img}" draggable="false" class="w-20 h-20 object-cover rounded-lg shrink-0 bg-slate-100">
-                        <div class="flex-1 flex flex-col justify-between py-0.5 min-w-0">
-                            <div>
-                                <span class="text-[8px] font-bold ${art ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'} px-1.5 py-0.5 rounded uppercase tracking-widest">${art ? 'Artikel Berita' : 'Argumentasi'}</span>
-                                <h4 class="font-bold text-xs text-slate-800 line-clamp-2 mt-1.5 leading-snug">${esc(d.judul)}</h4>
-                                <div class="flex flex-wrap gap-1 mt-1">${chips}</div>
+                    <a href="baca.html?id=${id}" class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-xs border border-slate-200/90 hover:border-brand-green transition-colors active:scale-[0.98] group">
+                        <img src="${img}" alt="${esc(d.judul)}" draggable="false" class="w-24 h-24 object-cover rounded-xl shrink-0 bg-slate-100 border border-slate-100">
+                        <div class="flex-1 min-w-0 flex flex-col justify-center">
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span class="text-[8.5px] font-bold ${art ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100'} border px-2 py-0.5 rounded-md uppercase tracking-wider">${art ? 'Artikel Berita' : 'Argumentasi'}</span>
+                                ${chips}
                             </div>
-                            <span class="text-[9px] text-slate-400 font-medium mt-1"><i class="far fa-eye"></i> ${d.views || 0} Kali dibaca</span>
+                            <h4 class="font-bold text-[12.5px] text-slate-800 line-clamp-2 leading-snug group-hover:text-brand-green transition-colors">${esc(d.judul)}</h4>
+                            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 text-[10px] text-slate-400">
+                                <span class="flex items-center gap-1 font-medium"><i class="far fa-eye text-emerald-500"></i> ${d.views || 0}x dibaca</span>
+                                <span class="text-[10.5px] font-bold text-brand-green flex items-center gap-0.5 shrink-0 group-hover:translate-x-0.5 transition-transform">Baca <i class="fas fa-chevron-right text-[8px]"></i></span>
+                            </div>
                         </div>
                     </a>`;
                 }).join('');
